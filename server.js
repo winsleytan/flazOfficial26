@@ -35,6 +35,10 @@ app.get('/', (req, res) => {
     res.render('index', { user: userId }); 
 });
 
+// coming soon route
+app.get('/comingSoon', (req, res) => {
+    res.render('comingSoon');
+});
 
 // Login routes
 app.get('/login', (req, res) => res.render('login'));
