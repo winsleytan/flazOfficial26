@@ -1,5 +1,5 @@
 const { MongoClient, ServerApiVersion } = require('mongodb');
-const uri = "mongodb+srv://flaschon1111_db_user:TUHvbGnC3AVIN1F1@flazofficialdb.fq8jbs8.mongodb.net/?appName=flazOfficialDB";
+const uri = process.env.MONGO_URI;
 if (!uri) throw new Error("MONGO_URI is not defined. Refer to .env file.");
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
