@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+<form action="/login" method="POST" class="authForm">
+  <div class="imgcontainer">
+    <img src="#" alt="logo" class="logo">
+  </div>
+
+  <div class="authContainer">
+    <label for="id"><b>ID</b></label>
+    <input type="text" placeholder="Enter ID" id="id" required>
+
+    <label for="password"><b>Password</b></label>
+    <input type="password" placeholder="Enter Password" name="password" required>
+
+    <button type="submit">Login</button>
+    <!-- <label>
+      <input type="checkbox" checked="checked" name="remember"> Remember me
+    </label> -->
+  </div>
+
+  <div class="authFooter" style="background-color:#f1f1f1">
+    <a href="/register">Register</a>
+    <span class="psw"><a href="#">Forgot password?</a></span>
+  </div>
+
+</form>
+
+</body>
