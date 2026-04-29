@@ -2,7 +2,7 @@ const { ObjectId } = require('mongodb');
 
 const {
     connectDB,
-    login, 
+    getUsers
 } = require('./db');
 
 const express = require('express');
@@ -12,8 +12,8 @@ const port = process.env.PORT || 3000;
 app.get('/login', (req, res) => res.render('login'));
 app.post('/login', async (req, res) => {
     const { id, password } = req.body;
-    const user = await login(id, password);
-    if (user) {
+    const users = await getUsers().findOne({ id, password });
+    if (users) {
         alert("Login successful!");
         res.redirect('/');
     }else {

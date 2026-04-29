@@ -15,23 +15,28 @@ let db;
 let users;
 
 
-async function connetDB() {
+async function connectDB() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
     db = client.db("flazOfficialDB");
+    users = db.collection("users");
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
-  } finally {
-    // Ensures that the client will close when you finish/error
-    await client.close();
+
+  } catch (err) {
     console.log("Disconnected from MongoDB due to error");
   }
 }
-// connectDB().catch(console.dir);
+
+function getUsers() {
+  if (!db) throw new Error("Database not connected. Call connectDB() first.");
+  return db.collection("users");
+}
 
 module.exports = {
   connectDB,
-  users,
+  getUsers,
 };
