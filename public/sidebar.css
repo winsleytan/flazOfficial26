@@ -1,0 +1,380 @@
+ /* From Uiverse.io by ZstarPanda0210 */ 
+#btn-message {
+  --text-color: #000;
+  --bg-color-sup: #d2d2d2;
+  --bg-color: #f4f4f4;
+  --bg-hover-color: #ffffff;
+  --online-status: #00da00;
+  --font-size: 16px;
+  --btn-transition: all 0.2s ease-out;
+}
+
+.button-message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font: 400 var(--font-size) Helvetica Neue, sans-serif;
+  box-shadow: 0 0 2.17382px rgba(0, 0, 0, 0.049),
+    0 1.75px 6.01034px rgba(0, 0, 0, 0.07),
+    0 3.63px 14.4706px rgba(0, 0, 0, 0.091), 0 22px 48px rgba(0, 0, 0, 0.14);
+  background-color: var(--bg-color);
+  border-radius: 68px;
+  cursor: pointer;
+  padding: 6px 10px 6px 6px;
+  width: fit-content;
+  height: 40px;
+  border: 0;
+  overflow: hidden;
+  position: relative;
+  transition: var(--btn-transition);
+  margin: 20px;
+}
+
+.button-message:hover {
+  height: 56px;
+  padding: 8px 20px 8px 8px;
+  background-color: var(--bg-hover-color);
+  transition: var(--btn-transition);
+}
+
+.button-message:active {
+  transform: scale(0.99);
+}
+
+.content-avatar {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  transition: var(--btn-transition);
+  position: relative;
+}
+
+.button-message:hover .content-avatar {
+  width: 40px;
+  height: 40px;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: var(--bg-color-sup);
+}
+
+.user-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.status-user {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  right: 1px;
+  bottom: 1px;
+  border-radius: 50%;
+  outline: solid 2px var(--bg-color);
+  background-color: var(--online-status);
+  transition: var(--btn-transition);
+  animation: active-status 2s ease-in-out infinite;
+}
+
+.button-message:hover .status-user {
+  width: 10px;
+  height: 10px;
+  right: 1px;
+  bottom: 1px;
+  outline: solid 3px var(--bg-hover-color);
+}
+
+.notice-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding-left: 8px;
+  text-align: initial;
+  color: var(--text-color);
+}
+
+.username {
+  letter-spacing: -6px;
+  height: 0;
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: var(--btn-transition);
+}
+
+.user-id {
+  font-size: 12px;
+  letter-spacing: -6px;
+  height: 0;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: var(--btn-transition);
+}
+
+.lable-message {
+  display: flex;
+  align-items: center;
+  opacity: 1;
+  transform: scaleY(1);
+  transition: var(--btn-transition);
+}
+
+.button-message:hover .username {
+  height: auto;
+  letter-spacing: normal;
+  opacity: 1;
+  transform: translateY(0);
+  transition: var(--btn-transition);
+}
+
+.button-message:hover .user-id {
+  height: auto;
+  letter-spacing: normal;
+  opacity: 1;
+  transform: translateY(0);
+  transition: var(--btn-transition);
+}
+
+.button-message:hover .lable-message {
+  height: 0;
+  transform: scaleY(0);
+  transition: var(--btn-transition);
+}
+
+.lable-message,
+.username {
+  font-weight: 600;
+}
+
+.number-message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  margin-left: 8px;
+  font-size: 12px;
+  width: 16px;
+  height: 16px;
+  background-color: var(--bg-color-sup);
+  border-radius: 20px;
+}
+@keyframes active-status {
+  0% {
+    background-color: var(--online-status);
+  }
+
+  33.33% {
+    background-color: #93e200;
+  }
+
+  66.33% {
+    background-color: #93e200;
+  }
+
+  100% {
+    background-color: var(--online-status);
+  }
+}
+
+
+        .tree-container {
+            width: 320px;
+            border: 1px solid #e4e4e7;
+            border-radius: 8px;
+            padding: 24px;
+            background: #fff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            margin: 20px;
+            box-sizing: border-box; /* Ensures padding doesn't break width */
+            font-family: sans-serif;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        ul ul {
+            margin-left: 11px;
+            padding-left: 11px;
+            border-left: 1px solid #e4e4e7;
+        }
+
+        .tree-item {
+            position: relative;
+            margin-top: 4px;
+        }
+
+        ul ul .tree-item::before {
+            content: "";
+            position: absolute;
+            left: -11px;
+            top: 14px;
+            width: 11px;
+            height: 1px;
+            background-color: #e4e4e7;
+        }
+
+        .tree-label,
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #09090b;
+            transition: background-color 0.2s;
+            user-select: none;
+            text-decoration: none;
+            height: 28px;
+        }
+
+        .tree-label:hover,
+        .file-item:hover {
+            background-color: #f4f4f5;
+        }
+
+        .icon {
+            width: 16px;
+            height: 16px;
+            color: #71717a;
+            flex-shrink: 0;
+        }
+
+        .folder-open-icon { display: none; }
+        .folder-closed-icon { display: block; }
+
+        .tree-toggle:checked ~ .tree-label .folder-open-icon {
+            display: block;
+            color: #09090b;
+        }
+        .tree-toggle:checked ~ .tree-label .folder-closed-icon {
+            display: none;
+        }
+
+        .tree-toggle { display: none; }
+
+        .tree-children-wrapper {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.3s ease-in-out;
+        }
+
+        .tree-children { overflow: hidden; }
+
+        .tree-toggle:checked ~ .tree-children-wrapper {
+            grid-template-rows: 1fr;
+        }
+
+        /* MOBILE RESPONSIVE FEATURE */
+        @media (max-width: 768px) {
+            .page-wrapper {
+                flex-direction: column; /* Stack vertically */
+            }
+
+            .sidebar {
+                position: static; /* Remove fixed position */
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid #e4e4e7;
+            }
+
+            .tree-container {
+                width: calc(100% - 40px); /* Fit mobile screen */
+                margin: 20px auto;
+            }
+
+            .main-content {
+                margin-left: 0; /* Content flows under the tree */
+                padding: 20px;
+            }
+        }
+
+
+
+
+  /* log in button */
+
+.Btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 45px;
+  height: 45px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition-duration: .3s;
+  box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.199);
+  background-color: rgb(75, 149, 246);
+}
+
+/* plus sign */
+.sign {
+  width: 100%;
+  transition-duration: .3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+}
+
+.sign svg {
+  width: 17px;
+  background-color: transparent;
+  margin: 5px;
+}
+
+.sign svg path {
+  fill: rgb(0, 0, 0);
+}
+/* text */
+.text {
+  position: absolute;
+  right: 0%;
+  width: 0%;
+  opacity: 0;
+  color: rgb(0, 0, 0);
+  font-size: 1.2em;
+  font-weight: 600;
+  transition-duration: .3s;
+  background-color: transparent;
+}
+/* hover effect on button width */
+.Btn:hover {
+  width: 125px;
+  border-radius: 40px;
+  transition-duration: .3s;
+  background-color: transparent;
+}
+
+.Btn:hover .sign {
+  width: 30%;
+  transition-duration: .3s;
+  padding-left: 20px;
+  background-color: transparent;
+}
+
+/* hover effect button's text */
+.Btn:hover .text {
+  opacity: 1;
+  width: 70%;
+  transition-duration: .3s;
+  /* padding-right: 10px; */
+  background-color: transparent;
+}
+/* button click effect*/
+.Btn:active {
+  transform: translate(2px ,2px);
+}

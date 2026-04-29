@@ -14,6 +14,7 @@ const app = express();
 app.set('view engine', 'ejs');
 app.use(express.json()); // For parsing application/json
 app.use(express.urlencoded({ extended: true }));
+app.use(express.static('public'));
 
 async function startApp() {
     try {
@@ -31,7 +32,7 @@ startApp();
 
 // homepage route
 app.get('/', (req, res) => {
-    const userId = req.query.id; // Grabs user id
+    const userId = req.query.id || "Guest";
     res.render('index', { user: userId }); 
 });
 
@@ -52,10 +53,10 @@ app.post('/login', async (req, res) => {
             console.log(error);
         }
 
-        const users = await getUsers().findOne({ id, password });
+        const user = await getUsers().findOne({ id, password });
         
-        if (users) {
-            res.redirect(`/?id=${users.id}`);
+        if (user) {
+            res.redirect(`/?id=${user.id}`);
         } else {
             // Send an error message back to the browser
             res.status(401).send("Login failed. Invalid ID or password.");
