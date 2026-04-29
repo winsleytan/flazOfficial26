@@ -15,7 +15,7 @@ app.post('/login', async (req, res) => {
     const users = await getUsers().findOne({ id, password });
     if (users) {
         alert("Login successful!");
-        res.redirect('/');
+        res.redirect('/home');
     }else {
         alert("Login failed. Please try again.");
     }

@@ -32,7 +32,7 @@ async function connectDB() {
 }
 
 function getUsers() {
-  if (!db) throw new Error("Database not connected. Call connectDB() first.");
+  if (!db) throw new Error("Database not connected.");
   return db.collection("users");
 }
 
