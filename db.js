@@ -29,7 +29,7 @@ async function connetDB() {
     console.log("Disconnected from MongoDB due to error");
   }
 }
-connectDB().catch(console.dir);
+// connectDB().catch(console.dir);
 
 module.exports = {
   connectDB,
