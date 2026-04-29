@@ -30,7 +30,10 @@ async function startApp() {
 startApp();
 
 // homepage route
-app.get('/', (req, res) => res.render('index'));
+app.get('/', (req, res) => {
+    const userId = req.query.id; // Grabs user id
+    res.render('index', { user: userId }); 
+});
 
 
 // Login routes
@@ -48,7 +51,7 @@ app.post('/login', async (req, res) => {
         const users = await getUsers().findOne({ id, password });
         
         if (users) {
-            res.redirect('/');
+            res.redirect(`/?id=${users.id}`);
         } else {
             // Send an error message back to the browser
             res.status(401).send("Login failed. Invalid ID or password.");
