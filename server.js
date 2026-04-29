@@ -9,6 +9,13 @@ const express = require('express');
 const app = express();
 const port = process.env.PORT || 3000;
 
+connectDB();
+
+app.get('/', (req, res) => {
+  res.send('API is running successfully!');
+});
+
+// Login routes
 app.get('/login', (req, res) => res.render('login'));
 app.post('/login', async (req, res) => {
     const { id, password } = req.body;
@@ -22,7 +29,6 @@ app.post('/login', async (req, res) => {
 });
 
 
-
-connectDB().then(() => {
-    app.listen(port, () => console.log(`Server running on http://localhost:${port}`));
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
 });

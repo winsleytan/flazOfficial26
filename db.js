@@ -27,7 +27,7 @@ async function connectDB() {
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
 
   } catch (err) {
-    console.log("Disconnected from MongoDB due to error");
+    console.error("MongoDB Connection Error:", err.message);
   }
 }
 
