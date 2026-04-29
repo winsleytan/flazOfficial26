@@ -15,6 +15,7 @@ app.post('/login', async (req, res) => {
     const user = await login(id, password);
     if (user) {
         alert("Login successful!");
+        res.redirect('/');
     }else {
         alert("Login failed. Please try again.");
     }

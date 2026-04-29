@@ -31,7 +31,7 @@ async function connetDB() {
 }
 connectDB().catch(console.dir);
 
-module.export = {
+module.exports = {
   connectDB,
   users,
 };
