@@ -1,5 +1,4 @@
 const { ObjectId } = require('mongodb');
-require('dotenv').config();
 
 const {
     connectDB,
