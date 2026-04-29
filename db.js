@@ -1,5 +1,5 @@
 const { MongoClient, ServerApiVersion } = require('mongodb');
-const uri = process.env.MONGO_URI;
+const uri = "mongodb+srv://flaschon1111_db_user:TUHvbGnC3AVIN1F1@flazofficialdb.fq8jbs8.mongodb.net/?appName=flazOfficialDB";
 if (!uri) throw new Error("MONGO_URI is not defined. Refer to .env file.");
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
@@ -19,7 +19,7 @@ async function connectDB() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
-    db = client.db("flazOfficialDB");
+    db = client.db("webDB");
     users = db.collection("users");
 
     // Send a ping to confirm a successful connection
