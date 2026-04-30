@@ -1,5 +1,6 @@
 require('dotenv').config();
 const { ObjectId } = require('mongodb');
+const session = require('express-session'); //save user sessions
 
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
@@ -16,6 +17,12 @@ app.use(express.json()); // For parsing application/json
 app.use(express.urlencoded({ extended: true }));
 const path = require('path');
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(session({
+    secret: process.env.SESSION_SECRET, 
+    resave: false,
+    saveUninitialized: false,
+    cookie: { secure: false } 
+}));
 
 async function startApp() {
     try {
@@ -70,5 +77,37 @@ app.post('/login', async (req, res) => {
 
 // Logout route
 app.get('/logout', (req, res) => {
-    res.redirect('/');
+    req.session.destroy(() => {
+        res.redirect('/');
+    });
+});
+
+// About page route
+app.get('/about', (req, res) => {
+    // 1. Check the URL query, then the session, then default to Guest
+    let userId = req.query.id || req.session.userId || "Guest";
+
+    // 2. Save the current ID to the session so it's "remembered" for the next page[cite: 9]
+    if (userId !== "Guest") {
+        req.session.userId = userId;
+    }
+    res.render('about', { 
+        user: userId, 
+        isLoggedIn: userId !== "Guest" 
+    });
+});
+
+// Announcements page route
+app.get('/announcements', (req, res) => {
+    // 1. Check the URL query, then the session, then default to Guest
+    let userId = req.query.id || req.session.userId || "Guest";
+
+    // 2. Save the current ID to the session so it's "remembered" for the next page[cite: 9]
+    if (userId !== "Guest") {
+        req.session.userId = userId;
+    }
+    res.render('announcements', { 
+        user: userId, 
+        isLoggedIn: userId !== "Guest" 
+    });
 });

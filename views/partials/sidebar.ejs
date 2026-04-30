@@ -89,7 +89,7 @@
 
         <!-- HOME -->
         <li>
-            <a href="./index.html">
+            <a href="/?id=<%= user %>">
                 <button id="home" type="button">
                     <i class="ai-home-alt1"></i>
                     <p>Home</p>
@@ -99,7 +99,7 @@
 
         <!-- FLAZ AI -->
         <li>
-            <a href="https://flazwebapp.onrender.com/" target="_blank">
+            <a href="/ai/?id=<%= user %>">
                 <button id="chat" type="button">
                     <i class="ai-cloud"></i>
                     <p>FlazAI</p>
@@ -109,7 +109,7 @@
 
         <!-- Feeds -->
         <li>
-            <a href="./post/index.html">
+            <a href="/feeds/?id=<%= user %>">
                 <button id="post" type="button">
                     <i class="ai-hashtag"></i>
                     <p>Feeds</p>
@@ -119,7 +119,7 @@
 
         <!-- ANNOUNCEMENTS -->
         <li>
-            <a href="./articles/index.html">
+            <a href="/announcements/?id=<%= user %>">
                 <button id="articles" type="button">
                     <i class="ai-newspaper"></i>
                     <p>Announcements</p>
@@ -231,7 +231,7 @@
 
         <!-- ABOUT -->
         <li>
-            <a href="./about/index.html">
+            <a href="/about/?id=<%= user %>">
                 <button id="about" type="button">
                     <i class='ai-history'></i>
                     <p>About</p>
@@ -243,7 +243,7 @@
         <li>
             <a
                 target="_blank"
-                href="https://flazwebapp.onrender.com/feedback"
+                href="feedback/?id=<%= user %>"
             >
                 <button id="feedback" type="button">
                     <i class="ai-bug"></i>
