@@ -1,167 +1,26 @@
-<meta http-equiv="refresh" content="0; url=/comingSoon" />
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <title>Home</title>
+
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/sidebar.css">
+
+    <script src="https://unpkg.com/akar-icons-fonts"></script>
 </head>
 
 <body>
-    <div class="sidebar">
-         <img src="../src/flazLogo.svg" alt="logo" class="logo" style="width: 180px; height: 50px; margin: 10px auto; display: block;">
-        <div class="topSidebar">
-            <button id="btn-message" class="button-message">
-  <div class="content-avatar">
-    <div class="status-user"></div>
-    <div class="avatar">
-      <svg
-        class="user-img"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-      >
-        <path
-          d="M12,12.5c-3.04,0-5.5,1.73-5.5,3.5s2.46,3.5,5.5,3.5,5.5-1.73,5.5-3.5-2.46-3.5-5.5-3.5Zm0-.5c1.66,0,3-1.34,3-3s-1.34-3-3-3-3,1.34-3,3,1.34,3,3,3Z"
-        ></path>
-      </svg>
-    </div>
-  </div>
-  <div class="notice-content">
-    <div class="username"><%= user %></div>
-    <div class="lable-message">
-      <%=user%><span class="number-message">67</span>
-    </div>
-    <div class="user-id">@<%= user %></div>
-  </div>
-</button>
 
+    <%- include('partials/sidebar', { isLoggedIn }) %>
 
-<button type="button" class="Btn" onclick="window.location.href='/login'">
-  
-  <div class="sign"><svg viewBox="0 0 512 512"><path d="M217.9 105.9L340.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L217.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1L32 320c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM352 416l64 0c17.7 0 32-14.3 32-32l0-256c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c53 0 96 43 96 96l0 256c0 53-43 96-96 96l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path></svg></div>
-  
-  <div class="text">Login</div>
-</button>
-        </div>
-
-        <div class="tree-container">
-            <ul>
-                <li class="tree-item">
-                    <input type="checkbox" id="folder-src" class="tree-toggle" checked />
-                    <label for="folder-src" class="tree-label">
-                        <svg class="icon folder-closed-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
-                        </svg>
-                        <svg class="icon folder-open-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
-                            <path d="M2 10h20"></path>
-                        </svg>
-                        flazOfficial26.0
-                    </label>
-
-                    <div class="tree-children-wrapper">
-                        <ul class="tree-children">
-                            <li class="tree-item">
-                                <input type="checkbox" id="folder-app" class="tree-toggle" checked />
-                                <label for="folder-app" class="tree-label">
-                                    <svg class="icon folder-closed-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
-                                    </svg>
-                                    <svg class="icon folder-open-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
-                                        <path d="M2 10h20"></path>
-                                    </svg>
-                                    Dashboard
-                                </label>
-                                <div class="tree-children-wrapper">
-                                    <ul class="tree-children">
-                                        <li class="tree-item">
-                                            <div class="file-item">
-                                                <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-                                                    <polyline points="14 2 14 8 20 8"></polyline>
-                                                </svg>
-                                                post.67
-                                            </div>
-                                        </li>
-                                        <li class="tree-item">
-                                            <div class="file-item">
-                                                <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-                                                    <polyline points="14 2 14 8 20 8"></polyline>
-                                                </svg>
-                                                analysis.js
-                                            </div>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </li>
-
-                            <li class="tree-item">
-                                <input type="checkbox" id="folder-components" class="tree-toggle" checked />
-                                <label for="folder-components" class="tree-label">
-                                    <svg class="icon folder-closed-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
-                                    </svg>
-                                    <svg class="icon folder-open-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
-                                        <path d="M2 10h20"></path>
-                                    </svg>
-                                    components
-                                </label>
-                                <div class="tree-children-wrapper">
-                                    <ul class="tree-children">
-                                        <li class="tree-item">
-                                            <input type="checkbox" id="folder-ui" class="tree-toggle" checked />
-                                            <label for="folder-ui" class="tree-label">
-                                                <svg class="icon folder-closed-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
-                                                </svg>
-                                                <svg class="icon folder-open-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
-                                                    <path d="M2 10h20"></path>
-                                                </svg>
-                                                ui
-                                            </label>
-                                            <div class="tree-children-wrapper">
-                                                <ul class="tree-children">
-                                                    <li class="tree-item">
-                                                        <div class="file-item is-selected">
-                                                            <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-                                                                <polyline points="14 2 14 8 20 8"></polyline>
-                                                            </svg>
-                                                            button.tsx
-                                                        </div>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </li>
-                                        <li class="tree-item">
-                                            <div class="file-item">
-                                                <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-                                                    <polyline points="14 2 14 8 20 8"></polyline>
-                                                </svg>
-                                                header.tsx
-                                            </div>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </li>
-            </ul>
-        </div>
-    </div>
     <div class="content">
         <h1>Welcome,<%= user %>!</h1>
         <p>This is your dashboard.</p>
     </div>
+
+    <script src="/js/global.js"></script>
+
 </body>
 
 </html>
-
- 

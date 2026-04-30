@@ -14,7 +14,8 @@ const app = express();
 app.set('view engine', 'ejs');
 app.use(express.json()); // For parsing application/json
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static('public'));
+const path = require('path');
+app.use(express.static(path.join(__dirname, 'public')));
 
 async function startApp() {
     try {
@@ -33,7 +34,7 @@ startApp();
 // homepage route
 app.get('/', (req, res) => {
     const userId = req.query.id || "Guest";
-    res.render('index', { user: userId }); 
+    res.render('index', { user: userId, isLoggedIn: userId !== "Guest" });
 });
 
 // coming soon route
@@ -65,4 +66,9 @@ app.post('/login', async (req, res) => {
         console.error("Login Error Details:", error.message);
         res.status(500).send("Internal Server Error: " + error.message);
     }
+});
+
+// Logout route
+app.get('/logout', (req, res) => {
+    res.redirect('/');
 });

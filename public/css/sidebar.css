@@ -1,0 +1,574 @@
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar {
+  width: 290px;
+  height: 100vh;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  background: rgba(4, 10, 25, 0.7);
+
+  backdrop-filter: blur(16px);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 18px 14px;
+
+  box-sizing: border-box;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  transition: .3s ease;
+
+  z-index: 1000;
+}
+
+/* scrollbar */
+
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.15);
+  border-radius: 20px;
+}
+
+/* =========================
+   TOGGLE BUTTON
+========================= */
+
+.toggleSidebar {
+  width: 42px;
+  height: 42px;
+
+  border: none;
+  border-radius: 12px;
+
+  background: rgba(255,255,255,0.08);
+
+  color: white;
+
+  font-size: 22px;
+
+  cursor: pointer;
+
+  align-self: flex-end;
+
+  margin-bottom: 12px;
+
+  transition: .25s ease;
+}
+
+.toggleSidebar:hover {
+  background: rgba(59,130,246,0.25);
+}
+
+/* =========================
+   COLLAPSED SIDEBAR
+========================= */
+
+.sidebar.collapsed {
+  width: 90px;
+}
+
+.sidebar.collapsed .logo,
+.sidebar.collapsed .username,
+.sidebar.collapsed .user-id,
+.sidebar.collapsed p,
+.sidebar.collapsed .text,
+.sidebar.collapsed .sub-menu,
+.sidebar.collapsed .ai-chevron-down-small {
+  display: none;
+}
+
+.sidebar.collapsed ul li button {
+  justify-content: center;
+}
+
+.sidebar.collapsed .button-message,
+.sidebar.collapsed .Btn {
+  width: 58px;
+  height: 58px;
+  padding: 0;
+}
+
+.sidebar.collapsed .notice-content {
+  display: none;
+}
+
+/* =========================
+   LOGO
+========================= */
+
+.sidebar .logo {
+  width: 180px !important;
+  height: auto !important;
+
+  object-fit: contain;
+
+  margin-top: 8px !important;
+  margin-bottom: 22px !important;
+
+  display: block;
+
+  transition: .3s ease;
+
+  filter:
+    drop-shadow(0 0 12px rgba(59,130,246,0.35));
+}
+
+/* =========================
+   TOP SECTION
+========================= */
+
+.sidebar .topSidebar {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 16px;
+
+  margin-bottom: 26px;
+}
+
+/* =========================
+   PROFILE CARD
+========================= */
+
+#btn-message {
+  --text-color: #ffffff;
+  --bg-color-sup: rgba(255,255,255,0.12);
+  --bg-color: rgba(255,255,255,0.06);
+  --bg-hover-color: rgba(255,255,255,0.12);
+  --online-status: #22c55e;
+  --font-size: 15px;
+  --btn-transition: all .25s ease;
+}
+
+.sidebar .button-message {
+  width: 240px;
+  min-height: 68px;
+
+  display: flex;
+  align-items: center;
+
+  padding: 12px;
+
+  border-radius: 22px;
+
+  border: 1px solid rgba(255,255,255,0.08);
+
+  background: rgba(255,255,255,0.05);
+
+  backdrop-filter: blur(12px);
+
+  cursor: pointer;
+
+  transition: .25s ease;
+
+  box-shadow:
+    0 10px 30px rgba(0,0,0,0.25);
+
+  overflow: hidden;
+
+  position: relative;
+}
+
+.sidebar .button-message:hover {
+  transform: translateY(-2px);
+
+  background: rgba(255,255,255,0.08);
+
+  border-color: rgba(59,130,246,0.3);
+}
+
+.sidebar .content-avatar {
+  width: 48px;
+  height: 48px;
+
+  position: relative;
+
+  flex-shrink: 0;
+}
+
+.sidebar .avatar {
+  width: 100%;
+  height: 100%;
+
+  border-radius: 50%;
+
+  overflow: hidden;
+
+  background: linear-gradient(
+    135deg,
+    #4f46e5,
+    #3b82f6
+  );
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar .user-img {
+  width: 75%;
+  height: 75%;
+
+  fill: white;
+}
+
+.sidebar .status-user {
+  position: absolute;
+
+  right: 2px;
+  bottom: 2px;
+
+  width: 10px;
+  height: 10px;
+
+  border-radius: 50%;
+
+  background: var(--online-status);
+
+  border: 2px solid #071129;
+
+  box-shadow: 0 0 10px rgba(34,197,94,.8);
+}
+
+.sidebar .notice-content {
+  display: flex;
+  flex-direction: column;
+
+  margin-left: 12px;
+
+  overflow: hidden;
+
+  color: white;
+}
+
+.sidebar .username {
+  font-size: 15px;
+  font-weight: 700;
+
+  margin-bottom: 2px;
+
+  letter-spacing: normal !important;
+  opacity: 1 !important;
+  transform: none !important;
+  height: auto !important;
+}
+
+.sidebar .user-id {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+
+  letter-spacing: normal !important;
+  opacity: 1 !important;
+  transform: none !important;
+  height: auto !important;
+}
+
+.sidebar .lable-message {
+  display: none;
+}
+
+/* =========================
+   LOGIN BUTTON
+========================= */
+
+.sidebar .Btn {
+  width: 240px;
+  height: 50px;
+
+  border: none;
+
+  border-radius: 16px;
+
+  background: linear-gradient(
+    135deg,
+    #3b82f6,
+    #2563eb
+  );
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  cursor: pointer;
+
+  transition: .25s ease;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 10px 25px rgba(37,99,235,0.3);
+}
+
+.sidebar .Btn:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 16px 30px rgba(37,99,235,0.4);
+}
+
+.sidebar .sign {
+  width: auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar .sign svg {
+  width: 17px;
+}
+
+.sidebar .sign svg path {
+  fill: white;
+}
+
+.sidebar .text {
+  position: relative !important;
+
+  width: auto !important;
+
+  opacity: 1 !important;
+
+  color: white;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* =========================
+   NAVIGATION
+========================= */
+
+.sidebar ul {
+  width: 100%;
+
+  list-style: none;
+
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar ul li {
+  width: 100%;
+
+  margin-bottom: 8px;
+}
+
+.sidebar ul li a {
+  text-decoration: none;
+}
+
+/* =========================
+   SIDEBAR BUTTONS
+========================= */
+
+.sidebar ul li button {
+  width: 100%;
+  min-height: 52px;
+
+  border: none;
+  outline: none;
+
+  border-radius: 14px;
+
+  background: transparent;
+
+  color: rgba(255,255,255,0.82);
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 0 16px;
+
+  cursor: pointer;
+
+  transition: .22s ease;
+
+  font-size: 14px;
+}
+
+.sidebar ul li button:hover {
+  background: rgba(255,255,255,0.07);
+
+  color: white;
+
+  transform: translateX(4px);
+}
+
+.sidebar ul li button i {
+  font-size: 20px;
+}
+
+.sidebar ul li button p {
+  margin: 0;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* =========================
+   SUB MENU
+========================= */
+
+.sidebar .sub-menu {
+  max-height: 0;
+
+  overflow: hidden;
+
+  opacity: 0;
+
+  transition:
+    max-height .35s ease,
+    opacity .25s ease;
+
+  margin-left: 14px;
+
+  border-left: 1px solid rgba(255,255,255,0.08);
+
+  padding-left: 10px;
+}
+
+.sidebar .sub-menu.active {
+  max-height: 500px;
+  opacity: 1;
+}
+
+.sidebar .sub-menu button {
+  min-height: 42px;
+
+  font-size: 13px;
+
+  color: rgba(255,255,255,0.72);
+}
+
+.sidebar .sub-menu button:hover {
+  background: rgba(59,130,246,0.15);
+}
+
+/* =========================
+   VERSION SECTION
+========================= */
+
+.sidebar .frame hr {
+  border: none;
+
+  height: 1px;
+
+  background: rgba(255,255,255,0.08);
+
+  margin: 14px 0;
+}
+
+/* =========================
+   SOCIAL ICONS
+========================= */
+
+.sidebar .socialCard {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-top: 16px;
+}
+
+.sidebar .socialContainer {
+  width: 42px;
+  height: 42px;
+
+  border-radius: 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(255,255,255,0.06);
+
+  border: 1px solid rgba(255,255,255,0.08);
+
+  transition: .25s ease;
+}
+
+.sidebar .socialContainer:hover {
+  transform: translateY(-3px);
+
+  background: rgba(59,130,246,0.18);
+
+  box-shadow:
+    0 8px 18px rgba(59,130,246,0.2);
+}
+
+.sidebar .socialSvg {
+  width: 20px;
+  height: 20px;
+}
+
+/* =========================
+   CONTENT
+========================= */
+
+.content {
+  margin-left: 290px;
+
+  padding: 40px;
+
+  transition: .3s ease;
+
+  background: transparent !important;
+
+  color: white;
+}
+
+.sidebar.collapsed ~ .content {
+  margin-left: 90px;
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 768px) {
+
+  .sidebar {
+    width: 90px;
+  }
+
+  .content {
+    margin-left: 90px;
+    padding: 24px;
+  }
+
+  .sidebar .logo,
+  .sidebar p,
+  .sidebar .text,
+  .sidebar .username,
+  .sidebar .user-id,
+  .sidebar .sub-menu {
+    display: none;
+  }
+
+  .sidebar ul li button {
+    justify-content: center;
+  }
+
+}
