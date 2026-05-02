@@ -1,300 +1,141 @@
 <link rel="stylesheet" href="/css/sidebar.css">
 <script src="/js/sidebar.js"></script>
 
-<div class="sidebar">
-
-    <!-- TOGGLE BUTTON -->
+<div class="sidebar no-transition">
     <button id="toggleSidebar" class="toggleSidebar">
         ☰
     </button>
 
-    <!-- LOGO -->
-    <img
-        src="/assets/flazLogo.svg"
-        alt="logo"
-        class="logo"
-    >
+    <img src="/assets/flazLogo.svg" alt="logo" class="logo">
 
-    <!-- TOP PROFILE SECTION -->
     <div class="topSidebar">
-
-        <!-- PROFILE CARD -->
         <button id="btn-message" class="button-message">
-
             <div class="content-avatar">
-
                 <div class="status-user"></div>
-
                 <div class="avatar">
-                    <svg
-                        class="user-img"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            d="M12,12.5c-3.04,0-5.5,1.73-5.5,3.5s2.46,3.5,5.5,3.5,5.5-1.73,5.5-3.5-2.46-3.5-5.5-3.5Zm0-.5c1.66,0,3-1.34,3-3s-1.34-3-3-3-3,1.34-3,3,1.34,3,3,3Z"
-                        ></path>
+                    <svg class="user-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path d="M12,12.5c-3.04,0-5.5,1.73-5.5,3.5s2.46,3.5,5.5,3.5,5.5-1.73,5.5-3.5-2.46-3.5-5.5-3.5Zm0-.5c1.66,0,3-1.34,3-3s-1.34-3-3-3-3,1.34-3,3,1.34,3,3,3Z"></path>
                     </svg>
                 </div>
-
             </div>
-
             <div class="notice-content">
                 <div class="username"><%= user %></div>
                 <div class="user-id">@<%= user %></div>
             </div>
-
         </button>
 
-        <!-- LOGIN/LOGOUT BUTTON -->
          <% if (isLoggedIn) { %>
-    <button
-            type="button"
-            class="Btn"
-            onclick="window.location.href='/logout'"
-        >
-
+    <button type="button" class="Btn" onclick="window.location.href='/logout'">
             <div class="sign">
                 <svg viewBox="0 0 512 512">
                     <path d="M217.9 105.9L340.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L217.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1L32 320c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM352 416l64 0c17.7 0 32-14.3 32-32l0-256c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c53 0 96 43 96 96l0 256c0 53-43 96-96 96l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path>
                 </svg>
             </div>
-
             <div class="text">Logout</div>
-
         </button>
 <% } else { %>
-    <button
-            type="button"
-            class="Btn"
-            onclick="window.location.href='/login'"
-        >
-
+    <button type="button" class="Btn" onclick="window.location.href='/login'">
             <div class="sign">
                 <svg viewBox="0 0 512 512">
                     <path d="M217.9 105.9L340.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L217.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1L32 320c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM352 416l64 0c17.7 0 32-14.3 32-32l0-256c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c53 0 96 43 96 96l0 256c0 53-43 96-96 96l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path>
                 </svg>
             </div>
-
             <div class="text">Login</div>
-
         </button>
 <% } %>
-        
-
     </div>
 
-    <!-- NAVIGATION -->
     <ul>
-
-        <!-- HOME -->
         <li>
             <a href="/?id=<%= user %>">
                 <button id="home" type="button">
-                    <i class="ai-home-alt1"></i>
+                    <i class="fa-regular fa-house"></i>
                     <p>Home</p>
                 </button>
             </a>
         </li>
-
-        <!-- FLAZ AI -->
         <li>
-            <a href="/ai/?id=<%= user %>">
-                <button id="chat" type="button">
-                    <i class="ai-cloud"></i>
+            <a href="/flazai/?id=<%= user %>">
+                <button id="flazai" type="button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-stars" viewBox="0 0 16 16">
+                    <path d="M7.657 6.247c.11-.33.576-.33.686 0l.645 1.937a2.89 2.89 0 0 0 1.829 1.828l1.936.645c.33.11.33.576 0 .686l-1.937.645a2.89 2.89 0 0 0-1.828 1.829l-.645 1.936a.361.361 0 0 1-.686 0l-.645-1.937a2.89 2.89 0 0 0-1.828-1.828l-1.937-.645a.361.361 0 0 1 0-.686l1.937-.645a2.89 2.89 0 0 0 1.828-1.828zM3.794 1.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387A1.73 1.73 0 0 0 4.593 5.69l-.387 1.162a.217.217 0 0 1-.412 0L3.407 5.69A1.73 1.73 0 0 0 2.31 4.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387A1.73 1.73 0 0 0 3.407 2.31zM10.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732L9.1 2.137a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z"/>
+                    </svg>
                     <p>FlazAI</p>
                 </button>
             </a>
         </li>
-
-        <!-- Feeds -->
         <li>
             <a href="/feeds/?id=<%= user %>">
                 <button id="post" type="button">
-                    <i class="ai-hashtag"></i>
+                    <i class="fa-solid fa-rss"></i>
                     <p>Feeds</p>
                 </button>
             </a>
         </li>
-
-        <!-- ANNOUNCEMENTS -->
         <li>
             <a href="/announcements/?id=<%= user %>">
                 <button id="articles" type="button">
-                    <i class="ai-newspaper"></i>
+                    <i class="fa-solid fa-bullhorn"></i>
                     <p>Announcements</p>
                 </button>
             </a>
         </li>
-
-        <!-- PROJECTS -->
         <li>
-
-            <button
-                type="button"
-                class="dropdown-toggle"
-            >
-                <i class="ai-file"></i>
-
+            <button type="button" class="dropdown-toggle">
+                <i class="fa-solid fa-diagram-project"></i>
                 <p>Projects</p>
-
-                <i class="ai-chevron-down-small"></i>
+                <i class="fa-solid fa-angle-down"></i>
             </button>
-
             <div class="sub-menu">
-
                 <ul>
-
-                    <li>
-                        <a href="./projects/ordering-homepage.html">
-                            <button type="button">
-                                Online Ordering Page
-                            </button>
-                        </a>
-                    </li>
-
-                    <li>
-                        <a
-                            href="https://flazofficialwebsite-legacy.pages.dev/"
-                            target="_blank"
-                        >
-                            <button type="button">
-                                Flaz Official ver1.0
-                            </button>
-                        </a>
-                    </li>
-
-                    <li>
-                        <a
-                            href="https://flazofficialwebsite-alpha.pages.dev/"
-                            target="_blank"
-                        >
-                            <button type="button">
-                                Flaz Official Alpha
-                            </button>
-                        </a>
-                    </li>
-
+                    <li><a href="./projects/ordering-homepage.html"><button type="button">Online Ordering Page</button></a></li>
+                    <li><a href="https://flazofficialwebsite-legacy.pages.dev/" target="_blank"><button type="button">Flaz Official ver1.0</button></a></li>
+                    <li><a href="https://flazofficialwebsite-alpha.pages.dev/" target="_blank"><button type="button">Flaz Official Alpha</button></a></li>
                 </ul>
-
             </div>
-
         </li>
-
-        <!-- GAMES -->
         <li>
-
-            <button
-                type="button"
-                class="dropdown-toggle"
-            >
-                <i class="ai-sword"></i>
-
+            <button type="button" class="dropdown-toggle">
+                <i class="fa-solid fa-gamepad"></i>
                 <p>Games</p>
-
-                <i class="ai-chevron-down-small"></i>
+                <i class="fa-solid fa-angle-down"></i>
             </button>
-
             <div class="sub-menu">
-
                 <ul>
-
-                    <li>
-                        <a href="./games/tictactoe/index.html">
-                            <button type="button">
-                                Tic Tac Toe
-                            </button>
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="./games/rockPaperScissors/index.html">
-                            <button type="button">
-                                Rock Paper Scissors
-                            </button>
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="./games/towerBlocks/index.html">
-                            <button type="button">
-                                Tower Blocks
-                            </button>
-                        </a>
-                    </li>
-
+                    <li><a href="./games/tictactoe/index.html"><button type="button">Tic Tac Toe</button></a></li>
+                    <li><a href="./games/rockPaperScissors/index.html"><button type="button">Rock Paper Scissors</button></a></li>
+                    <li><a href="./games/towerBlocks/index.html"><button type="button">Tower Blocks</button></a></li>
                 </ul>
-
             </div>
-
         </li>
-
-        <!-- ABOUT -->
         <li>
             <a href="/about/?id=<%= user %>">
                 <button id="about" type="button">
-                    <i class='ai-history'></i>
+                    <i class="fa-solid fa-info"></i>
                     <p>About</p>
                 </button>
             </a>
         </li>
-
-        <!-- FEEDBACK -->
         <li>
-            <a
-                target="_blank"
-                href="feedback/?id=<%= user %>"
-            >
+            <a href="/feedback/?id=<%= user %>">
                 <button id="feedback" type="button">
-                    <i class="ai-bug"></i>
+                    <i class="fa-solid fa-bug"></i>
                     <p>Feedback</p>
                 </button>
             </a>
         </li>
-
-            <!-- SOCIAL -->
+        <li>
             <div class="socialCard">
-
-                <!-- DISCORD -->
-                <a
-                    class="socialContainer containerOne"
-                    href="https://discord.gg/A725pd8b5j"
-                    target="_blank"
-                >
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        class="socialSvg discordSvg"
-                        style="fill: rgba(255, 255, 255, 1);"
-                    >
-                        <path d="M14.82 4.26a10.14 10.14 0 0 0-.53 1.1 14.66 14.66 0 0 0-4.58 0 10.14 10.14 0 0 0-.53-1.1 16 16 0 0 0-4.13 1.3 17.33 17.33 0 0 0-3 11.59 16.6 16.6 0 0 0 5.07 2.59A12.89 12.89 0 0 0 8.23 18a9.65 9.65 0 0 1-1.71-.83 3.39 3.39 0 0 0 .42-.33 11.66 11.66 0 0 0 10.12 0q.21.18.42.33a10.84 10.84 0 0 1-1.71.84 12.41 12.41 0 0 0 1.08 1.78 16.44 16.44 0 0 0 5.06-2.59 17.22 17.22 0 0 0-3-11.59 16.09 16.09 0 0 0-4.09-1.35z"></path>
-                    </svg>
+                <a class="socialContainer containerOne" href="https://discord.gg/A725pd8b5j" target="_blank">
+                    <i class="fa-brands fa-discord"></i>
                 </a>
-
-                <!-- GITHUB -->
-                <a
-                    class="socialContainer containerTwo"
-                    href="https://github.com/winsleytan"
-                    target="_blank"
-                >
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        class="socialSvg githubSvg"
-                        style="fill: rgba(255, 255, 255, 1);"
-                    >
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12.026 2c-5.509 0-9.974 4.465-9.974 9.974 0 4.406 2.857 8.145 6.821 9.465.499.09.679-.217.679-.481 0-.237-.008-.865-.011-1.696-2.775.602-3.361-1.338-3.361-1.338-.452-1.152-1.107-1.459-1.107-1.459-.905-.619.069-.605.069-.605 1.002.07 1.527 1.028 1.527 1.028.89 1.524 2.336 1.084 2.902.829.091-.645.351-1.085.635-1.334-2.214-.251-4.542-1.107-4.542-4.93 0-1.087.389-1.979 1.024-2.675-.101-.253-.446-1.268.099-2.64 0 0 .837-.269 2.742 1.021a9.582 9.582 0 0 1 2.496-.336 9.554 9.554 0 0 1 2.496.336c1.906-1.291 2.742-1.021 2.742-1.021.545 1.372.203 2.387.099 2.64.64.696 1.024 1.587 1.024 2.675 0 3.833-2.33 4.675-4.552 4.922.355.308.675.916.675 1.846 0 1.334-.012 2.41-.012 2.737 0 .267.178.577.687.479C19.146 20.115 22 16.379 22 11.974 22 6.465 17.535 2 12.026 2z"></path>
-                    </svg>
+                <a class="socialContainer containerTwo" href="https://github.com/winsleytan" target="_blank">
+                    <i class="fa-brands fa-github"></i>
                 </a>
-
+                <a class="socialContainer containerThree" href="#" target="_blank">
+                    <i class="fa-brands fa-youtube"></i>
+                </a>
             </div>
-
         </li>
-
     </ul>
-
 </div>

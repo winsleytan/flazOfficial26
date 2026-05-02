@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Register | FlazOfficial26 </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/pages/register.css">
+    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon" sizes="16x16">
+
+    <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+   <%- include('partials/sidebar', { isLoggedIn }) %>
+<div class="content">
+<img src="/assets/flazLogo.svg" alt="logo" class="logo" />
+<div class="authentication">
+<div class="glitch-form-wrapper">
+  <form class="glitch-card" action="/register" method="POST">
+    <div class="card-header">
+      <div class="card-title">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+          <path d="M14 3v4a1 1 0 0 0 1 1h4"></path>
+          <path
+            d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"
+          ></path>
+          <path
+            d="M12 11.5a3 3 0 0 0 -3 2.824v1.176a3 3 0 0 0 6 0v-1.176a3 3 0 0 0 -3 -2.824z"
+          ></path>
+        </svg>
+        <span>REGISTER</span>
+      </div>
+
+      <div class="card-dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="card-body">
+
+      <% if (locals.errorMessage) { %>
+        <div class="error-message"><%= errorMessage %></div>
+      <% } %>
+      <% if (locals.successMessage) { %>
+        <div class="success-message"><%= successMessage %></div>
+      <% } %>
+
+      <div class="form-group">
+        <input
+          type="text"
+          id="id"
+          name="id"
+          required=""
+          placeholder=""
+        />
+        <label for="id" class="form-label" data-text="ID">ID</label>
+      </div>
+
+      <div class="form-group">
+        <input
+          type="password"
+          id="password"
+          name="password"
+          required=""
+          placeholder=""
+        />
+        <label for="password" class="form-label" data-text="password">PASSWORD</label>
+      </div>
+
+      <div class="form-group">
+        <input
+          type="password"
+          id="confirmPassword"
+          name="confirmPassword"
+          required=""
+          placeholder=""
+        />
+        <label for="confirmPassword" class="form-label" data-text="confirm password">CONFIRM PASSWORD</label>
+      </div>
+
+      <div class="form-group">
+        <input
+          type="text"
+          id="psw-hint"
+          name="psw-hint"
+          required=""
+          placeholder=""
+        />
+        <label for="psw-hint" class="form-label" data-text="hint">PSW HINT</label>
+        <h4 style="margin-top: 1rem; color: red;">Make sure to remember your password hint!!</h4>
+      </div>
+
+      <button data-text="SIGN UP" type="submit" class="submit-btn">
+        <span class="btn-text">SIGN UP</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+</div>
+<%- include('partials/footer') %>
+
+<script src="/js/global.js"></script>
+</div>
+
+</body>
+
+</html>

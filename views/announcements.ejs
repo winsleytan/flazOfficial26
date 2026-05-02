@@ -3,18 +3,57 @@
 
 <head>
     <title>Announcements | FlazOfficial26 </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <link rel="stylesheet" href="/css/global.css">
     <link rel="stylesheet" href="/css/pages/announcements.css">
     <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon" sizes="16x16">
 
-    <script src="https://unpkg.com/akar-icons-fonts"></script>
+    <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
 </head>
 
 <body>
     <%- include('partials/sidebar', { isLoggedIn }) %>
 <div class="content">
 
+  <!-- pre26.0.2 -->
+   <div class="post-card">
+    <div class="post-header">
+      <div class="author">
+        <img src="/assets/pfp.jpg" alt="Flaschon">
+        <span class="author-name">Flaschon</span>
+      </div>
+      <span class="version-tag">pre26.0.2</span>
+    </div>
+
+     <div class="post-title-row">
+  <h2 class="title">Improved Authentication & Bug Fixes</h2>
+<div id="previewModal" class="image-preview-modal">
+  <span class="close-preview">&times;</span>
+  <img class="modal-content" id="fullImage">
+</div>
+  <div class="post-image-large">
+    <img src="/assets/version_ss/pre26.0.2.png" alt="pre26.0.2 Update" onclick="openPreview(this.src)">
+  </div>
+</div>
+
+    <div class="post-body">
+      <ul class="changes">
+        <li>Added login, register and reset password pages</li>
+        <li>Fixed sidebar issues and changed new icons</li>
+
+      </ul>
+      <div class="issues">
+        <strong>Known issues</strong>
+        <p>Curerntly still under development.</p>
+      </div>
+    </div>
+
+    <div class="post-footer">
+      <span class="tag">pre26.0.2</span>
+      <span class="tag">dev-020526</span>
+    </div>
+  </div>
 
   <!-- pre26.0.1 -->
    <div class="post-card">
@@ -51,7 +90,7 @@
 
     <div class="post-footer">
       <span class="tag">pre26.0.1</span>
-      <span class="tag">dev-050126</span>
+      <span class="tag">dev-010526</span>
     </div>
   </div>
 
