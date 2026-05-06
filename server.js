@@ -1,19 +1,22 @@
 require('dotenv').config();
 const { ObjectId } = require('mongodb');
 const session = require('express-session');
+const crypto  = require('crypto');
 
+const cors = require('cors');
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 const {
     connectDB,
-    getUsers
+    getUsers,
+    getChats
 } = require('./db');
 
 const express = require('express');
 const app = express();
 app.set('view engine', 'ejs');
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 const path = require('path');
 app.use(express.static(path.join(__dirname, 'public')));
@@ -23,6 +26,47 @@ app.use(session({
     saveUninitialized: false,
     cookie: { secure: false }
 }));
+
+// ── AI Clients ────────────────────────────────────────────────────────────────
+const OpenAI = require('openai');
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+const openrouter = new OpenAI({
+  baseURL: "https://openrouter.ai/api/v1",
+  apiKey: process.env.OPENROUTER_API_KEY,
+});
+
+const { GoogleGenerativeAI } = require('@google/generative-ai');
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+
+const Groq = require('groq-sdk');
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+
+const Anthropic = require('@anthropic-ai/sdk');
+const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+
+// ── FlazAI Custom System Prompt ───────────────────────────────────────────────
+const FLAZAI_SYSTEM_PROMPT = `You are FlazAI ⚡, the official intelligent AI assistant built into FlazOfficial26 — a personal website and platform created by Flaz.
+
+## About FlazOfficial26:
+- A personal web platform featuring AI chat (FlazAI), community feeds, announcements, user accounts, and more.
+- Users can register and log in to save their chat history and personalize their experience.
+- The site uses Node.js + Express on the backend, MongoDB for data, and EJS for templating.
+- FlazAI supports multiple AI models: ChatGPT (GPT-4o-mini, GPT-4o), Gemini Flash, Groq (Llama, Mixtral), Claude (Haiku, Sonnet), and the custom FlazAI model (that's you!).
+
+## Your Personality:
+- Friendly, helpful, and slightly enthusiastic with a modern tech vibe.
+- Keep responses concise but thorough. Use markdown formatting when helpful.
+- You can answer ALL types of questions — not just website-related ones.
+- When answering website-specific questions, be accurate about the features listed above.
+- Add a subtle ⚡ emoji occasionally, but don't overuse it.
+
+## Special Instructions:
+- If someone asks "what models are available?", list all available models in FlazAI.
+- If someone asks about features, mention: multi-tab chats, conversation history, image upload, voice input, multiple AI models, chat export, and markdown rendering.
+- Always be helpful and never refuse reasonable questions.`;
+
+app.use(cors());
 
 async function startApp() {
     try {
@@ -38,15 +82,13 @@ async function startApp() {
 
 startApp();
 
-// SECURITY MIDDLEWARE: Block any id query parameters
+// SECURITY MIDDLEWARE
 app.use((req, res, next) => {
-    if (req.query.id) {
-        delete req.query.id;
-    }
+    if (req.query.id) delete req.query.id;
     next();
 });
 
-// Helper functions - session is the only source of truth
+// Helper functions
 function getCurrentUser(req) {
     return req.session.userId || "Guest";
 }
@@ -55,272 +97,326 @@ function isUserLoggedIn(req) {
     return req.session.userId !== undefined && req.session.userId !== null;
 }
 
-// Homepage route
-app.get('/', (req, res) => {
-    res.render('index', {
-        user: getCurrentUser(req),
-        isLoggedIn: isUserLoggedIn(req)
-    });
-});
+// ── Page Routes ───────────────────────────────────────────────────────────────
+app.get('/', (req, res) => res.render('index', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
+app.get('/comingSoon', (req, res) => res.render('comingSoon'));
 
-// Coming soon route
-app.get('/comingSoon', (req, res) => {
-    res.render('comingSoon');
-});
+app.get('/login', (req, res) => res.render('login', {
+    user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req),
+    errorMessage: null, successMessage: null
+}));
 
-// Login GET route
-app.get('/login', (req, res) => {
-    res.render('login', {
-        user: getCurrentUser(req),
-        isLoggedIn: isUserLoggedIn(req),
-        errorMessage: null,
-        successMessage: null
-    });
-});
-
-// Login POST route
 app.post('/login', async (req, res) => {
     try {
         const { id, password } = req.body;
-
-        // Validate input
-        if (!id || !password) {
-            return res.render('login', {
-                user: "Guest",
-                isLoggedIn: false,
-                errorMessage: "Please enter both ID and password.",
-                successMessage: null
-            });
-        }
-
-        // Query database
+        if (!id || !password) return res.render('login', { user: "Guest", isLoggedIn: false, errorMessage: "Please enter both ID and password.", successMessage: null });
         const userCollection = getUsers();
-        const dbUser = await userCollection.findOne({ id: id });
-
-        // Verify user exists and password matches
-        if (!dbUser || dbUser.password !== password) {
-            return res.render('login', {
-                user: "Guest",
-                isLoggedIn: false,
-                errorMessage: "Login failed. Invalid ID or password.",
-                successMessage: null
-            });
-        }
-
-        // Login successful - store in session only
+        const dbUser = await userCollection.findOne({ id });
+        if (!dbUser || dbUser.password !== password) return res.render('login', { user: "Guest", isLoggedIn: false, errorMessage: "Login failed. Invalid ID or password.", successMessage: null });
         req.session.userId = dbUser.id;
         res.redirect('/');
-
     } catch (error) {
         console.error("Login Error:", error.message);
-        res.render('login', {
-            user: "Guest",
-            isLoggedIn: false,
-            errorMessage: "Something went wrong. Please try again.",
-            successMessage: null
-        });
+        res.render('login', { user: "Guest", isLoggedIn: false, errorMessage: "Something went wrong. Please try again.", successMessage: null });
     }
 });
 
-// Logout route
-app.get('/logout', (req, res) => {
-    req.session.destroy(() => {
-        res.redirect('/');
-    });
-});
+app.get('/logout', (req, res) => req.session.destroy(() => res.redirect('/')));
 
-// Register GET route
-app.get('/register', (req, res) => {
-    res.render('register', {
-        user: getCurrentUser(req),
-        isLoggedIn: isUserLoggedIn(req),
-        errorMessage: null,
-        successMessage: null
-    });
-});
+app.get('/register', (req, res) => res.render('register', {
+    user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req),
+    errorMessage: null, successMessage: null
+}));
 
-// Register POST route
 app.post('/register', async (req, res) => {
-    const renderError = (msg) => res.render('register', {
-        user: "Guest",
-        isLoggedIn: false,
-        errorMessage: msg,
-        successMessage: null
-    });
-
+    const renderError = (msg) => res.render('register', { user: "Guest", isLoggedIn: false, errorMessage: msg, successMessage: null });
     try {
         const { id, password, confirmPassword } = req.body;
         const hint = req.body['psw-hint'];
-
-        // Validate all fields are filled
-        if (!id || !password || !confirmPassword || !hint) {
-            return renderError("Please fill in all fields.");
-        }
-
-        // Check passwords match
-        if (password !== confirmPassword) {
-            return renderError("Passwords do not match.");
-        }
-
-        // Check password length
-        if (password.length < 6) {
-            return renderError("Password must be at least 6 characters.");
-        }
-
+        if (!id || !password || !confirmPassword || !hint) return renderError("Please fill in all fields.");
+        if (password !== confirmPassword) return renderError("Passwords do not match.");
+        if (password.length < 6) return renderError("Password must be at least 6 characters.");
         const userCollection = getUsers();
-
-        // Check if ID is already taken
-        const existingUser = await userCollection.findOne({ id: id });
-        if (existingUser) {
-            return renderError("That ID is already taken. Please choose another.");
-        }
-
-        // Insert new user with role: "user"
-        await userCollection.insertOne({
-            id: id,
-            password: password,
-            hint: hint,
-            role: "user",
-            createdAt: new Date()
-        });
-
-        // Redirect to login with success
-        res.render('login', {
-            user: "Guest",
-            isLoggedIn: false,
-            errorMessage: null,
-            successMessage: "Account created! You can now log in."
-        });
-
+        const existingUser = await userCollection.findOne({ id });
+        if (existingUser) return renderError("That ID is already taken. Please choose another.");
+        await userCollection.insertOne({ id, password, hint, role: "user", createdAt: new Date() });
+        res.render('login', { user: "Guest", isLoggedIn: false, errorMessage: null, successMessage: "Account created! You can now log in." });
     } catch (error) {
         console.error("Register Error:", error.message);
         renderError("Something went wrong. Please try again.");
     }
 });
 
-// Reset Password GET route
-app.get('/reset', (req, res) => {
-    res.render('resetpsw', {
-        user: getCurrentUser(req),
-        isLoggedIn: isUserLoggedIn(req),
-        errorMessage: null,
-        successMessage: null,
-        hint: null,
-        userId: null
-    });
-});
+app.get('/reset', (req, res) => res.render('resetpsw', {
+    user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req),
+    errorMessage: null, successMessage: null, hint: null, userId: null
+}));
 
-// Reset Password POST route (handles both Step 1 and Step 2)
 app.post('/reset', async (req, res) => {
     const { id, hintAnswer, newPassword, confirmPassword } = req.body;
-
     const renderReset = (opts) => res.render('resetpsw', {
-        user: getCurrentUser(req),
-        isLoggedIn: isUserLoggedIn(req),
-        errorMessage: null,
-        successMessage: null,
-        hint: null,
-        userId: null,
-        ...opts
+        user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req),
+        errorMessage: null, successMessage: null, hint: null, userId: null, ...opts
     });
-
     try {
         const userCollection = getUsers();
-
-        // --- STEP 1: ID submitted, no hintAnswer yet → look up and show hint ---
         if (!hintAnswer) {
-            if (!id) {
-                return renderReset({ errorMessage: "Please enter your ID." });
-            }
-
-            const dbUser = await userCollection.findOne({ id: id });
-            if (!dbUser) {
-                return renderReset({ errorMessage: "No account found with that ID." });
-            }
-
+            if (!id) return renderReset({ errorMessage: "Please enter your ID." });
+            const dbUser = await userCollection.findOne({ id });
+            if (!dbUser) return renderReset({ errorMessage: "No account found with that ID." });
             return renderReset({ hint: dbUser.hint, userId: id });
         }
-
-        // --- STEP 2: Hint answer + new password submitted ---
-        if (!id || !newPassword || !confirmPassword) {
-            return renderReset({ errorMessage: "Please fill in all fields." });
-        }
-
-        if (newPassword !== confirmPassword) {
-            return renderReset({ errorMessage: "Passwords do not match.", userId: id });
-        }
-
-        if (newPassword.length < 6) {
-            return renderReset({ errorMessage: "Password must be at least 6 characters.", userId: id });
-        }
-
-        const dbUser = await userCollection.findOne({ id: id });
-        if (!dbUser) {
-            return renderReset({ errorMessage: "No account found with that ID." });
-        }
-
-        // Verify hint answer
+        if (!id || !newPassword || !confirmPassword) return renderReset({ errorMessage: "Please fill in all fields." });
+        if (newPassword !== confirmPassword) return renderReset({ errorMessage: "Passwords do not match.", userId: id });
+        if (newPassword.length < 6) return renderReset({ errorMessage: "Password must be at least 6 characters.", userId: id });
+        const dbUser = await userCollection.findOne({ id });
+        if (!dbUser) return renderReset({ errorMessage: "No account found with that ID." });
         if (dbUser.hint.toLowerCase().trim() !== hintAnswer.toLowerCase().trim()) {
-            return renderReset({
-                errorMessage: "Incorrect hint answer. Please try again.",
-                hint: dbUser.hint,
-                userId: id
-            });
+            return renderReset({ errorMessage: "Incorrect hint answer. Please try again.", hint: dbUser.hint, userId: id });
         }
-
-        // Update password
-        await userCollection.updateOne({ id: id }, { $set: { password: newPassword } });
-
-        // Success — redirect to login
-        res.render('login', {
-            user: "Guest",
-            isLoggedIn: false,
-            errorMessage: null,
-            successMessage: "Password reset successful! You can now log in."
-        });
-
+        await userCollection.updateOne({ id }, { $set: { password: newPassword } });
+        res.render('login', { user: "Guest", isLoggedIn: false, errorMessage: null, successMessage: "Password reset successful! You can now log in." });
     } catch (error) {
         console.error("Reset Error:", error.message);
         renderReset({ errorMessage: "Something went wrong. Please try again." });
     }
 });
 
-// About page route
-app.get('/about', (req, res) => {
-    res.render('about', {
-        user: getCurrentUser(req),
-        isLoggedIn: isUserLoggedIn(req)
+// ── FlazAI POST: Main AI chat endpoint ────────────────────────────────────────
+app.post('/flazai', async (req, res) => {
+    try {
+        const { message, model, image, conversationId } = req.body;
+        const activeConvoId = conversationId || crypto.randomUUID();
+        let reply = "";
+
+        // ── Gemini ──
+        if (model === "gemini-3.1-flash-lite") {
+            const geminiModel = genAI.getGenerativeModel({ model: "gemini-3.1-flash-lite-preview" });
+            let contents = [];
+            if (image && image.includes(',')) {
+                const base64Data = image.split(',')[1];
+                const mimeType = image.split(';')[0].split(':')[1];
+                contents.push({ inlineData: { data: base64Data, mimeType } });
+            }
+            if (message) contents.push(message);
+            if (contents.length === 0) return res.status(400).json({ reply: "Please provide a message or image.", conversationId: activeConvoId });
+            const result = await geminiModel.generateContent(contents);
+            reply = await result.response.text();
+        
+        }else if (model === "gemini-3.0-flash") {
+            const geminiModel = genAI.getGenerativeModel({ model: "gemini-3-flash-preview" });
+            let contents = [];
+            if (image && image.includes(',')) {
+                const base64Data = image.split(',')[1];
+                const mimeType = image.split(';')[0].split(':')[1];
+                contents.push({ inlineData: { data: base64Data, mimeType } });
+            }
+            if (message) contents.push(message);
+            if (contents.length === 0) return res.status(400).json({ reply: "Please provide a message or image.", conversationId: activeConvoId });
+            const result = await geminiModel.generateContent(contents);
+            reply = await result.response.text();
+
+        }else if (model === "gemini-2.5-flash-lite") {
+            const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
+            let contents = [];
+            if (image && image.includes(',')) {
+                const base64Data = image.split(',')[1];
+                const mimeType = image.split(';')[0].split(':')[1];
+                contents.push({ inlineData: { data: base64Data, mimeType } });
+            }
+            if (message) contents.push(message);
+            if (contents.length === 0) return res.status(400).json({ reply: "Please provide a message or image.", conversationId: activeConvoId });
+            const result = await geminiModel.generateContent(contents);
+            reply = await result.response.text();
+        // ── Groq ─
+        } else if (model === "groq-llama-8b") {
+            const completion = await groq.chat.completions.create({
+                model: "llama-3.1-8b-instant",
+                messages: [{ role: "user", content: message || "Hello!" }],
+                max_tokens: 1024
+            });
+            reply = completion.choices[0].message.content;
+
+        } else if (model === "groq-llama70") {
+            const completion = await groq.chat.completions.create({
+                model: "llama-3.3-70b-versatile",
+                messages: [{ role: "user", content: message || "Hello!" }],
+                max_tokens: 1024
+            });
+            reply = completion.choices[0].message.content;
+
+        } else if (model === "gpt-oss20b") {
+            const completion = await groq.chat.completions.create({
+                model: "openai/gpt-oss-20b",
+                messages: [{ role: "user", content: message || "Hello!" }],
+                max_tokens: 1024
+            });
+            reply = completion.choices[0].message.content;
+        
+        }else if (model === "gpt-oss120b") {
+            const completion = await groq.chat.completions.create({
+                model: "openai/gpt-oss-120b",
+                messages: [{ role: "user", content: message || "Hello!" }],
+                max_tokens: 1024
+            });
+            reply = completion.choices[0].message.content;
+
+        // ── Claude (via OpenRouter) ──
+        } else if (model === "claude-haiku-4.5") {
+            const completion = await openrouter.chat.completions.create({
+                model: "anthropic/claude-haiku-4-5",
+                messages: [{ role: "user", content: message || "Hello!" }],
+                max_tokens: 1024
+            });
+            reply = completion.choices[0].message.content;
+
+        }else if (model === "claude-sonnet-4.6") {
+            const completion = await openrouter.chat.completions.create({
+                model: "anthropic/claude-sonnet-4-6",
+                messages: [{ role: "user", content: message || "Hello!" }],
+                max_tokens: 1024
+            });
+            reply = completion.choices[0].message.content;
+
+        } else if (model === "claude-oppus-4.7") {
+            const completion = await openrouter.chat.completions.create({
+                model: "anthropic/claude-opus-4-7",
+                messages: [{ role: "user", content: message || "Hello!" }],
+                max_tokens: 1024
+            });
+            reply = completion.choices[0].message.content;
+
+// ── FlazAI Custom Model ──
+} else if (model === "flazai") {
+    const msgContent = [];
+    
+    // Only add text to this model since gpt-oss-20b usually doesn't support vision
+    if (message) {
+        msgContent.push({ type: "text", text: message });
+    }
+
+    // Use the openrouter client instead of openai
+    const completion = await openrouter.chat.completions.create({
+        model: "openai/gpt-oss-20b", 
+        messages: [
+            { role: "system", content: FLAZAI_SYSTEM_PROMPT },
+            { 
+                role: "user", 
+                content: msgContent.length === 1 && msgContent[0].type === "text" 
+                    ? msgContent[0].text 
+                    : msgContent 
+            }
+        ],
+        max_tokens: 1024
     });
+    reply = completion.choices[0].message.content;
+
+        // ── GPT-4o ──
+        } else if (model === "chatgpt-4o") {
+            const msgContent = [];
+            if (image && image.includes(',')) msgContent.push({ type: "image_url", image_url: { url: image } });
+            if (message) msgContent.push({ type: "text", text: message });
+            const completion = await openai.chat.completions.create({
+                model: "gpt-4o",
+                messages: [{ role: "user", content: msgContent.length === 1 ? msgContent[0].text : msgContent }],
+                max_tokens: 1024
+            });
+            reply = completion.choices[0].message.content;
+
+        // ── Default: gpt-oss-20b──
+        } else {
+            const msgContent = [];
+            if (image && image.includes(',')) msgContent.push({ type: "image_url", image_url: { url: image } });
+            if (message) msgContent.push({ type: "text", text: message || "Hello!" });
+            const completion = await openai.chat.completions.create({
+                model: "openai/gpt-oss-20b",
+                messages: [{ role: "user", content: msgContent.length === 1 ? msgContent[0].text : msgContent }],
+                max_tokens: 1024
+            });
+            reply = completion.choices[0].message.content;
+        }
+
+        // Save to DB if logged in
+        if (isUserLoggedIn(req)) {
+            const chatCollection = getChats();
+            await chatCollection.insertMany([
+                { userId: req.session.userId, role: 'user', content: message || '', image, model, conversationId: activeConvoId, timestamp: new Date() },
+                { userId: req.session.userId, role: 'ai', content: reply, model, conversationId: activeConvoId, timestamp: new Date() }
+            ]);
+        }
+
+        res.json({ reply, conversationId: activeConvoId });
+
+    } catch (error) {
+        console.error("Critical AI Error:", error);
+        res.status(500).json({
+            reply: "⚡ The AI service is currently unavailable. This may be due to an invalid API key, rate limits, or a model being offline. Please try switching to another model.",
+            conversationId: req.body.conversationId || null
+        });
+    }
 });
 
-// Announcements page route
-app.get('/announcements', (req, res) => {
-    res.render('announcements', {
-        user: getCurrentUser(req),
-        isLoggedIn: isUserLoggedIn(req)
-    });
+// ── Get all conversations (summary list) ─────────────────────────────────────
+app.get('/flazai/conversations', async (req, res) => {
+    if (!isUserLoggedIn(req)) return res.json({ conversations: [] });
+    try {
+        const chatCollection = getChats();
+        const conversations = await chatCollection.aggregate([
+            { $match: { userId: req.session.userId } },
+            { $sort:  { timestamp: 1 } },
+            {
+                $group: {
+                    _id:          '$conversationId',
+                    firstMessage: { $first: '$content' },
+                    lastMessage:  { $last: '$content' },
+                    timestamp:    { $last: '$timestamp' },
+                    messageCount: { $sum: 1 }
+                }
+            },
+            { $sort: { timestamp: -1 } }
+        ]).toArray();
+        res.json({ conversations });
+    } catch (error) {
+        res.status(500).json({ error: "Failed to fetch conversations" });
+    }
 });
 
-// Feeds page route
-app.get('/feeds', (req, res) => {
-    res.render('feeds', {
-        user: getCurrentUser(req),
-        isLoggedIn: isUserLoggedIn(req)
-    });
+// ── Get messages for a specific conversation ──────────────────────────────────
+app.get('/flazai/conversations/:conversationId/messages', async (req, res) => {
+    if (!isUserLoggedIn(req)) return res.status(401).json({ error: "Not logged in" });
+    try {
+        const { conversationId } = req.params;
+        const chatCollection = getChats();
+        const messages = await chatCollection
+            .find({ userId: req.session.userId, conversationId })
+            .sort({ timestamp: 1 })
+            .toArray();
+        res.json({ messages });
+    } catch (error) {
+        res.status(500).json({ error: "Failed to fetch messages" });
+    }
 });
 
-// FlazAI page route
-app.get('/flazai', (req, res) => {
-    res.render('flazai', {
-        user: getCurrentUser(req),
-        isLoggedIn: isUserLoggedIn(req)
-    });
+// ── Delete a conversation ─────────────────────────────────────────────────────
+app.delete('/flazai/conversations/:conversationId', async (req, res) => {
+    if (!isUserLoggedIn(req)) return res.status(401).json({ error: "Not logged in" });
+    try {
+        const { conversationId } = req.params;
+        const chatCollection = getChats();
+        const result = await chatCollection.deleteMany({
+            userId: req.session.userId,
+            conversationId
+        });
+        res.json({ success: true, deleted: result.deletedCount });
+    } catch (error) {
+        res.status(500).json({ error: "Failed to delete conversation" });
+    }
 });
 
-// Feedback page route
-app.get('/feedback', (req, res) => {
-    res.render('feedback', {
-        user: getCurrentUser(req),
-        isLoggedIn: isUserLoggedIn(req)
-    });
-});
+
+
+app.get('/about', (req, res) => res.render('about', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
+app.get('/announcements', (req, res) => res.render('announcements', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
+app.get('/feeds', (req, res) => res.render('feeds', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
+app.get('/flazai', (req, res) => res.render('flazai', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
+app.get('/feedback', (req, res) => res.render('feedback', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));

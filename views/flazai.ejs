@@ -1,26 +1,171 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <title>FlazAI | FlazOfficial26 </title>
+    <title>FlazAI | FlazOfficial26</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <link rel="stylesheet" href="/css/global.css">
-    <link rel="stylesheet" href="/css/pages/smth.css">
+    <link rel="stylesheet" href="/css/pages/flazai.css">
     <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon" sizes="16x16">
-
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
     <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 </head>
-
 <body>
     <%- include('partials/sidebar', { isLoggedIn }) %>
-  <div class="content">
-    <%- include('partials/comingSoon') %>
-  </div>
 
-  <%- include('partials/footer') %>
-  <script src="/js/global.js"></script>
+    <!-- ── History Drawer ────────────────────────────────────────────────── -->
+    <div id="history-overlay" class="history-overlay" onclick="closeHistory()"></div>
+    <div id="history-drawer" class="history-drawer">
+        <div class="history-header">
+            <div class="history-header-title">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Chat History</span>
+            </div>
+            <button class="history-close-btn" onclick="closeHistory()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <% if (!isLoggedIn) { %>
+        <div class="history-login-prompt">
+            <i class="fa-solid fa-lock"></i>
+            <p>Log in to save and view your conversation history.</p>
+            <a href="/login" class="history-login-link">Log In</a>
+        </div>
+        <% } else { %>
+        <div class="history-search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="history-search" placeholder="Search conversations…" oninput="filterHistory(this.value)">
+        </div>
+        <div id="history-list" class="history-list">
+            <div class="history-loading"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading…</div>
+        </div>
+        <% } %>
+    </div>
 
+    <div class="content">
+        <div class="chat-main">
+
+            <!-- ── Top bar: history toggle + tabs + new chat ── -->
+            <div class="chat-topbar">
+                <button id="history-toggle-btn" class="topbar-icon-btn" title="History" onclick="toggleHistory()">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </button>
+                <div id="tabs-bar" class="tabs-bar"></div>
+                <button class="topbar-icon-btn new-tab-btn" title="New Chat" onclick="createTab()">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+
+            <!-- ── Chat window ── -->
+            <div id="chat-window" class="chat-window">
+                <div class="welcome-screen" id="welcome-screen">
+                    <div class="welcome-glow"></div>
+                    <div class="welcome-badge">⚡ FlazAI</div>
+                    <h2 class="welcome-title">How can I help you<% if (isLoggedIn) { %>, <span class="welcome-name"><%= user %></span><% } %>?</h2>
+                    <p class="welcome-sub">Choose a model below or dive straight in.</p>
+                    <div class="quick-actions">
+                        <button onclick="quickPrompt('What features does this website have?')"><i class="fa-solid fa-globe"></i> About this site</button>
+                        <button onclick="quickPrompt('Explain how FlazAI works')"><i class="fa-solid fa-robot"></i> How FlazAI works</button>
+                        <button onclick="quickPrompt('Write a short creative story')"><i class="fa-solid fa-pen-nib"></i> Creative writing</button>
+                        <button onclick="quickPrompt('Help me debug some code')"><i class="fa-solid fa-code"></i> Help with code</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Input area ── -->
+            <div class="input-container">
+
+                <!-- Controls row -->
+                <div class="chat-controls">
+                    <select id="model-select" title="Select AI Model">
+                        <optgroup label="⚡ FlazAI">
+                            <option value="flazai" selected>⚡ FlazAI</option>
+                        </optgroup>
+                        <optgroup label="🤖 ChatGPT">
+                            <option value="chatgpt" >GPT-4o-mini</option>
+                            <option value="chatgpt-4o">GPT-4o</option>
+                        </optgroup>
+                        <optgroup label="✨ Gemini">
+                            <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite Preview</option>
+                            <option value="gemini-3.0-flash">Gemini 3.0 Flash Preview</option>
+                            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+                        </optgroup>
+                        <optgroup label="🦙 Groq">
+                            <option value="groq-llama-8b">Llama 3.1 8B</option>
+                            <option value="groq-llama70">Llama 3.3 70B</option>
+                            <option value="gpt-oss20b">GPT-oss-20B</option>
+                            <option value="gpt-oss120b">GPT-oss-120B</option>
+                        </optgroup>
+                        <optgroup label="❄️ Claude">
+                            <option value="claude-haiku-4.5">Claude Haiku 4.5</option>
+                            <option value="claude-sonnet-4.6">Claude Sonnet 4.6</option>
+                            <option value="claude-oppus-4.7">Claude Opus 4.7</option>
+                        </optgroup>
+                    </select>
+
+                    <div class="ctrl-group">
+                        <label for="file-upload" class="ctrl-btn" title="Attach Image">
+                            <i class="fa-solid fa-paperclip"></i>
+                        </label>
+                        <input type="file" id="file-upload" accept="image/*" style="display:none;" onchange="handleFileUpload(event)">
+
+                        <button class="ctrl-btn" title="Clear Chat" onclick="clearChat()">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+
+                        <button class="ctrl-btn" title="Export Chat" onclick="exportChat()">
+                            <i class="fa-solid fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Image preview -->
+                <div id="image-preview-container" class="image-preview-container" style="display:none;">
+                    <img id="image-preview" src="" alt="Preview">
+                    <button class="remove-image-btn" onclick="removeImage()" title="Remove image">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Input wrapper -->
+                <div class="input-wrapper" id="input-wrapper">
+                    <textarea
+                        id="user-input"
+                        rows="1"
+                        placeholder="Message FlazAI… (Shift+Enter for new line)"
+                        onkeydown="handleKey(event)"
+                        oninput="autoResize(this); updateCharCount();"
+                    ></textarea>
+
+                    <div class="input-actions">
+                        <button id="mic-btn" class="mic-btn" title="Voice Input" onclick="toggleMic()">
+                            <i class="fa-solid fa-microphone" id="mic-icon"></i>
+                        </button>
+                        <button id="send-btn" type="button" onclick="sendMessage()" disabled>
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="input-footer">
+                    <span id="char-count" class="char-count">0 / 4000</span>
+                    <span class="disclaimer">FlazAI may make mistakes — verify important info.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('partials/footer') %>
+    <script src="/js/global.js"></script>
+    <script src="/js/pages/flazai.js"></script>
+
+    <script>
+    // Pass server-side variables to client-side JS
+    const isUserLoggedIn = "<%= isLoggedIn %>";
+    const currentUserName = "<%= user %>";
+</script>
+
+    
 </body>
-
 </html>

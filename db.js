@@ -13,6 +13,7 @@ const client = new MongoClient(uri, {
 
 let db;
 let users;
+let chats;
 
 
 async function connectDB() {
@@ -21,6 +22,7 @@ async function connectDB() {
     await client.connect();
     db = client.db("webDB");
     users = db.collection("users");
+    chats = db.collection("chats");
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
@@ -36,7 +38,13 @@ function getUsers() {
   return db.collection("users");
 }
 
+function getChats() {
+  if (!db) throw new Error("Database not connected.");
+  return db.collection("chats");
+}
+
 module.exports = {
   connectDB,
   getUsers,
+  getChats
 };
