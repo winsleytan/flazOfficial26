@@ -125,9 +125,10 @@
         <h2 class="welcome-title">How can I help you${welcomeName}?</h2>
         <p class="welcome-sub">Choose a model below or dive straight in.</p>
         <div class="quick-actions">
-            <button onclick="quickPrompt('What features does this website have?')"><i class="fa-solid fa-globe"></i> About this site</button>
-            <button onclick="quickPrompt('Explain how FlazAI works')"><i class="fa-solid fa-robot"></i> How FlazAI works</button>
-            <button onclick="quickPrompt('Write a short creative story')"><i class="fa-solid fa-pen-nib"></i> Creative writing</button>
+            <button onclick="quickPrompt('What features does FlazOfficial26 have?')"><i class="fa-solid fa-globe"></i> About this site</button>
+            <button onclick="quickPrompt('I want to do a complain or suggest something.')"><i class="fa-solid fa-comment"></i> How to feedback?</button>
+            <button onclick="quickPrompt('I want to join Discord server')"><i class="fa-brands fa-discord"></i> Join Discord server</button>
+            <button onclick="quickPrompt('Tell me a joke')"><i class="fa-solid fa-face-grin-squint"></i> Tell me a joke</button>
             <button onclick="quickPrompt('Help me debug some code')"><i class="fa-solid fa-code"></i> Help with code</button>
         </div>
     </div>`;
@@ -582,3 +583,25 @@
         if (!str) return '';
         return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     }
+
+    // ═══════════════════════════════════════════════════════════════
+    //  LIVE COUNTDOWN TIMER
+    // ═══════════════════════════════════════════════════════════════
+    setInterval(() => {
+        document.querySelectorAll('.countdown-timer').forEach(el => {
+            const resetTime = parseInt(el.getAttribute('data-reset'), 10);
+            const now = Date.now();
+            const diff = resetTime - now;
+
+            if (diff <= 0) {
+                el.innerHTML = '<i class="fa-solid fa-check"></i> Ready! You can send messages now.';
+                el.style.color = "#4ade80"; // Green success color
+                el.style.background = "rgba(74, 222, 128, 0.1)";
+            } else {
+                const hours = Math.floor(diff / (1000 * 60 * 60)).toString().padStart(2, '0');
+                const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+                const secs = Math.floor((diff % (1000 * 60)) / 1000).toString().padStart(2, '0');
+                el.innerHTML = `<i class="fa-regular fa-clock"></i> ⏳ ${hours}:${mins}:${secs}`;
+            }
+        });
+    }, 1000);

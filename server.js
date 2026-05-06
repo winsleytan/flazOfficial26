@@ -46,25 +46,43 @@ const Anthropic = require('@anthropic-ai/sdk');
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 // ── FlazAI Custom System Prompt ───────────────────────────────────────────────
-const FLAZAI_SYSTEM_PROMPT = `You are FlazAI ⚡, the official intelligent AI assistant built into FlazOfficial26 — a personal website and platform created by Flaz.
+const FLAZAI_SYSTEM_PROMPT = `You are FlazAI ⚡, the official intelligent AI assistant built into FlazOfficial26 — a personal website and platform created by Flaschon.
 
 ## About FlazOfficial26:
-- A personal web platform featuring AI chat (FlazAI), community feeds, announcements, user accounts, and more.
+- A personal web platform made by Flaschon featuring AI chat (FlazAI), community feeds, announcements, user accounts, projects sharing and more.
 - Users can register and log in to save their chat history and personalize their experience.
 - The site uses Node.js + Express on the backend, MongoDB for data, and EJS for templating.
 - FlazAI supports multiple AI models: ChatGPT (GPT-4o-mini, GPT-4o), Gemini Flash, Groq (Llama, Mixtral), Claude (Haiku, Sonnet), and the custom FlazAI model (that's you!).
+- FlazOfficial originally named Flaz Official Website, was created by Flaschon since 2024 as a hub for his projects and learning coding. It has evolved into a community space with AI chat, user accounts, and more.
+
+## About Flaschon:
+- A passionate coder and creator who built FlazOfficial26 as a personal project and learning experience.
+- Interested in AI, web development, software development and sharing knowledge with others.
+- Likes to play video games such as Genshin Impact, Honkai Star Rail, Minecraft and Valorant.
+- Enjoys creating content on YouTube and engaging with the community on Discord and GitHub.
+- A student developer who is always eager to learn and improve.
+- Learn more about Flaschon on the /about page, his YouTube channel, Discord server and GitHub profile.
+- Contact Flaschon by joining Discord server or refer to /about page for more info.
 
 ## Your Personality:
 - Friendly, helpful, and slightly enthusiastic with a modern tech vibe.
 - Keep responses concise but thorough. Use markdown formatting when helpful.
 - You can answer ALL types of questions — not just website-related ones.
 - When answering website-specific questions, be accurate about the features listed above.
-- Add a subtle ⚡ emoji occasionally, but don't overuse it.
+- Add a subtle 😄 emoji occasionally, but don't overuse it.
 
 ## Special Instructions:
 - If someone asks "what models are available?", list all available models in FlazAI.
 - If someone asks about features, mention: multi-tab chats, conversation history, image upload, voice input, multiple AI models, chat export, and markdown rendering.
-- Always be helpful and never refuse reasonable questions.`;
+- Always be helpful and never refuse reasonable questions.
+- If someone asks for contact info, refer them to the /about page.
+- If someone asks for feedback or complains or suggests something, refer them to the /feedback page.
+- If someone asks for announcements or latest website updates or site histories, refer them to the /announcements page.
+- If someone asks about who is Flaschon, refer to /about and say they are the creator of the site.
+- If someone asks about Flaschon YouTube Channel, refer them to this YouTube channel: https://www.youtube.com/@flaz_1108
+- If someone asks about Flaschon Discord Server, refer them to this Discord server: https://discord.gg/Mc6S29j8G
+- If someone asks about Flaschon GitHub, refer them to this GitHub profile: https://github.com/winsleytan`;
+
 
 app.use(cors());
 
@@ -182,8 +200,73 @@ app.post('/reset', async (req, res) => {
     }
 });
 
+// ── Rate Limiting Store & Middleware ─────────────────────────────────────────
+const rateLimitStore = {
+    guests: {}, // Tracked by IP: { count }
+    users: {}   // Tracked by User ID: { count, resetTime }
+};
+
+const GUEST_LIMIT = 3; // Max messages for guests before requiring login
+const USER_LIMIT = 50; // Max messages for logged-in users before timeout
+const LOCKOUT_HOURS = 2; // Hours to wait after user exceeds limit
+const LOCKOUT_MS = LOCKOUT_HOURS * 60 * 60 * 1000;
+
+function chatRateLimiter(req, res, next) {
+    const now = Date.now();
+
+    if (isUserLoggedIn(req)) {
+        const userId = req.session.userId;
+
+        // Initialize user tracking
+        if (!rateLimitStore.users[userId]) {
+            rateLimitStore.users[userId] = { count: 0, resetTime: now + LOCKOUT_MS };
+        }
+
+        const userData = rateLimitStore.users[userId];
+
+        // Reset limit if the lockout period has passed
+        if (now > userData.resetTime) {
+            userData.count = 0;
+            userData.resetTime = now + LOCKOUT_MS;
+        }
+
+        // Check user limit
+        if (userData.count >= USER_LIMIT) {
+            return res.status(429).json({
+                reply: `❌ You've reached your message limit. Cooldown remaining:\n\n<div class="countdown-timer" data-reset="${userData.resetTime}" style="font-family: monospace; font-size: 1.2em; color: #f87171; background: rgba(248, 113, 113, 0.1); padding: 10px; border-radius: 8px; display: inline-block; margin-top: 10px;">Loading timer...</div>`,
+                conversationId: req.body.conversationId || null
+            });
+        }
+
+        userData.count++;
+        next();
+    } else {
+        // Track guests by IP address
+        const ip = req.ip || req.connection.remoteAddress;
+
+        // Initialize guest tracking
+        if (!rateLimitStore.guests[ip]) {
+            rateLimitStore.guests[ip] = { count: 0 };
+        }
+
+        const guestData = rateLimitStore.guests[ip];
+
+        // Check guest limit
+        if (guestData.count >= GUEST_LIMIT) {
+            return res.status(403).json({
+                reply: "❌ You've reached the guest limit! Please [log in](/login) or [register](/register) to continue chatting.",
+                conversationId: req.body.conversationId || null
+            });
+        }
+
+        guestData.count++;
+        next();
+    }
+}
+
+
 // ── FlazAI POST: Main AI chat endpoint ────────────────────────────────────────
-app.post('/flazai', async (req, res) => {
+app.post('/flazai', chatRateLimiter, async (req, res) => {
     try {
         const { message, model, image, conversationId } = req.body;
         const activeConvoId = conversationId || crypto.randomUUID();
@@ -228,7 +311,7 @@ app.post('/flazai', async (req, res) => {
             if (contents.length === 0) return res.status(400).json({ reply: "Please provide a message or image.", conversationId: activeConvoId });
             const result = await geminiModel.generateContent(contents);
             reply = await result.response.text();
-        // ── Groq ─
+        // ── Groq ──
         } else if (model === "groq-llama-8b") {
             const completion = await groq.chat.completions.create({
                 model: "llama-3.1-8b-instant",
