@@ -8,6 +8,8 @@
     let attachedImage = null;
     let isLoading = false;
     let allConversations = [];   // cache for history drawer
+    let currentUtterance = null;
+    let speechInstance = window.speechSynthesis;
 
     // ── marked.js config ──────────────────────────────────────────
     marked.setOptions({
@@ -228,6 +230,16 @@
             contentHtml = `<div class="msg-text ai-text">${marked.parse(content || '')}</div>`;
         }
 
+        if (role === 'assistant') {
+        // Escaping content for the onclick attribute
+        const safeContent = content.replace(/['"`]/g, '\\$&').replace(/\n/g, ' ');
+        msgDiv.innerHTML += `
+        <button class="speak-btn" onclick="speakResponse('${safeContent}', this)">
+            <i class="fa-solid fa-volume-high"></i>
+        </button>
+        `;
+        }
+
         const imageHtml = image
             ? `<img src="${image}" class="msg-image" alt="Attached" onclick="openImageFull(this.src)">`
             : '';
@@ -255,6 +267,7 @@
 
         // Re-run highlight for any code blocks
         el.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+
     }
 
     function showTyping() {
@@ -410,7 +423,7 @@
         recognition = new SpeechRecognition();
         recognition.continuous = false;
         recognition.interimResults = true;
-        recognition.lang = 'en-US';
+        recognition.lang = 'zh-CN'; // Default to Chinese, can be changed dynamically if needed
 
         recognition.onstart = () => {
             isRecording = true;
@@ -605,3 +618,258 @@
             }
         });
     }, 1000);
+
+// ═══════════════════════════════════════════════════════════════
+//  TEXT-TO-SPEECH (TTS) ADD-ON
+// ═══════════════════════════════════════════════════════════════
+(function () {
+
+    const style = document.createElement('style');
+
+    style.textContent = `
+        .msg-tts-btn {
+            margin-left: 4px;
+        }
+
+        .msg-tts-btn.speaking i,
+        .speak-btn.speaking i {
+            color: #60a5fa !important;
+            animation: ttsPulse 1.5s infinite;
+        }
+
+        @keyframes ttsPulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+    `;
+
+    document.head.appendChild(style);
+
+    let currentUtterance = null;
+    let currentButton = null;
+    let flazVoices = [];
+
+    function loadVoices() {
+        flazVoices = window.speechSynthesis.getVoices();
+    }
+
+    loadVoices();
+
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+function resetButton(btn) {
+
+    if (!btn) return;
+
+    btn.classList.remove('speaking');
+
+    btn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+}
+
+function setSpeakingButton(btn) {
+
+    if (!btn) return;
+
+    btn.classList.add('speaking');
+
+    btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+}
+
+    function speakResponse(text, btn) {
+
+        const speech = window.speechSynthesis;
+
+        // STOP BUTTON
+        if (
+            speech.speaking &&
+            currentButton === btn
+        ) {
+
+            speech.cancel();
+
+            resetButton(btn);
+
+            currentUtterance = null;
+            currentButton = null;
+
+            return;
+        }
+
+        // STOP OLD SPEECH
+        if (speech.speaking) {
+            speech.cancel();
+
+            resetButton(currentButton);
+        }
+
+        const utterance = new SpeechSynthesisUtterance(text);
+
+        currentUtterance = utterance;
+        currentButton = btn;
+
+        const isChinese = /[\u4E00-\u9FFF]/.test(text);
+
+        let selectedVoice = null;
+
+        if (isChinese) {
+
+            selectedVoice =
+                flazVoices.find(v => v.lang === 'zh-CN') ||
+                flazVoices.find(v => v.lang === 'zh-SG') ||
+                flazVoices.find(v => v.lang === 'zh-TW') ||
+                flazVoices.find(v => v.lang.includes('zh')) ||
+                flazVoices.find(v => v.name.toLowerCase().includes('chinese')) ||
+                flazVoices.find(v => v.name.includes('Google 普通话')) ||
+                flazVoices.find(v => v.name.includes('Microsoft Huihui'));
+
+            utterance.lang = 'zh-CN';
+
+        } else {
+
+            selectedVoice =
+                flazVoices.find(v => v.lang === 'en-US') ||
+                flazVoices.find(v => v.lang.startsWith('en'));
+
+            utterance.lang = 'en-US';
+        }
+
+        if (selectedVoice) {
+            utterance.voice = selectedVoice;
+        }
+
+        utterance.rate = 1;
+        utterance.pitch = 1;
+
+        utterance.onstart = () => {
+            setSpeakingButton(btn);
+        };
+
+        utterance.onend = () => {
+
+            resetButton(btn);
+
+            if (currentUtterance === utterance) {
+                currentUtterance = null;
+                currentButton = null;
+            }
+        };
+
+        utterance.onerror = () => {
+
+            resetButton(btn);
+
+            if (currentUtterance === utterance) {
+                currentUtterance = null;
+                currentButton = null;
+            }
+        };
+
+        speech.speak(utterance);
+    }
+
+    function injectTTSButton(messageEl) {
+
+        if (messageEl.querySelector('.msg-tts-btn')) return;
+
+        const meta = messageEl.querySelector('.msg-meta');
+
+        if (!meta) return;
+
+        const btn = document.createElement('button');
+
+        btn.className = 'msg-copy-btn msg-tts-btn';
+        btn.title = 'Speak Aloud';
+
+        btn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+
+        btn.onclick = (e) => {
+
+            e.stopPropagation();
+
+            const msgTextEl = messageEl.querySelector('.msg-text');
+
+            if (!msgTextEl) return;
+
+            const text = msgTextEl.innerText || msgTextEl.textContent;
+
+            speakResponse(text, btn);
+        };
+
+        const copyBtn = meta.querySelector('.fa-copy')?.parentElement;
+
+        if (copyBtn) {
+            meta.insertBefore(btn, copyBtn.nextSibling);
+        } else {
+            meta.appendChild(btn);
+        }
+    }
+
+    function stopAllSpeech() {
+
+        window.speechSynthesis.cancel();
+
+        resetButton(currentButton);
+
+        currentUtterance = null;
+        currentButton = null;
+    }
+
+    const observer = new MutationObserver((mutations) => {
+
+        for (const mutation of mutations) {
+
+            for (const node of mutation.addedNodes) {
+
+                if (
+                    node.nodeType === 1 &&
+                    node.classList.contains('message') &&
+                    node.classList.contains('ai')
+                ) {
+
+                    if (node.id && node.id.startsWith('typing_')) continue;
+
+                    setTimeout(() => injectTTSButton(node), 50);
+                }
+            }
+        }
+    });
+
+    function init() {
+
+        const chatWindow = document.getElementById('chat-window');
+
+        if (!chatWindow) {
+            setTimeout(init, 500);
+            return;
+        }
+
+        observer.observe(chatWindow, {
+            childList: true
+        });
+
+        chatWindow
+            .querySelectorAll('.message.ai')
+            .forEach(injectTTSButton);
+    }
+
+    window.addEventListener('beforeunload', stopAllSpeech);
+
+    document.addEventListener('visibilitychange', () => {
+
+        if (document.visibilityState === 'hidden') {
+            stopAllSpeech();
+        }
+    });
+
+    window.speakResponse = speakResponse;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+
+})();
