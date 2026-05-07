@@ -1,74 +1,74 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <title>About | FlazOfficial26 </title>
+    <title>About | FlazOfficial26</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <link rel="stylesheet" href="/css/global.css">
     <link rel="stylesheet" href="/css/pages/about.css">
-    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon" sizes="16x16">
-
+    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon">
     <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
 </head>
-
 <body>
-
     <%- include('partials/sidebar', { isLoggedIn }) %>
-<div class="content">
-    <div class="about-card">
     
-    <div class="about-aside">
-      <div class="pfp-container">
-        <div class="img"></div>
-        <div class="status-dot"></div>
-      </div>
-      <div class="social-links">
-        <a href="https://github.com/winsleytan"><i class="ai-github-fill"></i></a>
-        <a href="https://www.youtube.com/@flaz_1108"><i class="ai-youtube-fill"></i></a>
-        <a href="https://discord.gg/A725pd8b5j"><i class="ai-discord-fill"></i></a>
-      </div>
+    <div class="content about-content">
+        <div class="about-hero" style="text-align: center; padding: 3rem 1rem; background: linear-gradient(to bottom right, rgba(30,58,138,0.2), transparent); border-radius: 12px; margin-bottom: 2rem;">
+            <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-bolt" style="color: #fbbf24;"></i> About FlazOfficial</h1>
+            <p style="color: rgba(255,255,255,0.7); font-size: 1.1rem;">Where innovation meets community.</p>
+        </div>
+
+        <div class="about-grid" style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+            
+            <!-- Creator Profile -->
+            <div class="about-card" style="background: rgba(20,20,20,0.6); padding: 2rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <h2><i class="fa-solid fa-code"></i> The Creator</h2>
+                <div class="creator-profile" style="display: flex; gap: 1.5rem; align-items: flex-start; margin-top: 1.5rem; flex-wrap: wrap;">
+                    <img src="/assets/pfp.jpg" alt="Flaschon" style="width: 140px; height: 140px; border-radius: 12px; object-fit: cover; border: 2px solid rgba(255,255,255,0.1);">
+                    <div style="flex: 1; min-width: 250px;">
+                        <h3 style="margin-bottom: 0.5rem;">Flaschon (风辰)</h3>
+                        <p style="line-height: 1.6; color: rgba(255,255,255,0.8);">
+                            Flaschon is a passionate student developer deeply invested in pushing the boundaries of web development, AI, and game design. Drawing on a strong foundation of academic discipline, Flaschon's current focus lies in mastering core backend technologies like Node.js, alongside C++ and C# for robust Unity 3D game mechanics.
+                        </p>
+                        <p style="line-height: 1.6; color: rgba(255,255,255,0.8); margin-top: 10px;">
+                            When not actively debugging server environments, fine-tuning AI model context windows, or developing 3D movement scripts, you'll likely find him unwinding with RPGs like Genshin Impact and Honkai: Star Rail. 
+                        </p>
+                        <div class="social-badges" style="margin-top: 15px; display: flex; gap: 10px;">
+                            <a href="https://github.com/winsleytan" target="_blank" class="badge git"><i class="fa-brands fa-github"></i> GitHub</a>
+                            <a href="https://www.youtube.com/@flaz_1108" target="_blank" class="badge yt"><i class="fa-brands fa-youtube"></i> YouTube</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Platform Evolution -->
+            <div class="about-card" style="background: rgba(20,20,20,0.6); padding: 2rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <h2><i class="fa-solid fa-timeline"></i> Platform Evolution</h2>
+                <div class="timeline" style="margin-top: 1.5rem; padding-left: 1rem; border-left: 2px solid rgba(255,255,255,0.1);">
+                    <div style="margin-bottom: 1.5rem; position: relative;">
+                        <div style="position: absolute; left: -21px; top: 0; width: 10px; height: 10px; background: #3b82f6; border-radius: 50%;"></div>
+                        <h4 style="margin-bottom: 0.2rem;">My Very First Web Development (Alpha)</h4>
+                        <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">Launched as a simple HTML & CSS portfolio website, named as Flaz Official Website.</p>
+                    </div>
+                    <div style="margin-bottom: 1.5rem; position: relative;">
+                        <div style="position: absolute; left: -21px; top: 0; width: 10px; height: 10px; background: #10b981; border-radius: 50%;"></div>
+                        <h4 style="margin-bottom: 0.2rem;">Static Development (ver1.0)</h4>
+                        <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">Improved UI and added sidebar for my personal portfolio.</p>
+                    </div>
+                    <div style="margin-bottom: 1.5rem; position: relative;">
+                        <div style="position: absolute; left: -21px; top: 0; width: 10px; height: 10px; background: #8b5cf6; border-radius: 50%;"></div>
+                        <h4 style="margin-bottom: 0.2rem;">Getting More Improvements (ver2.0)</h4>
+                        <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">Enhanced functionality and user experience with additional features and improvements. Flaz Official Website now called FlazOfficial.</p>
+                    </div>
+                    <div style="position: relative;">
+                        <div style="position: absolute; left: -21px; top: 0; width: 10px; height: 10px; background: #fbbf24; border-radius: 50%;"></div>
+                        <h4 style="margin-bottom: 0.2rem;">Dynamic Development (NOW)</h4>
+                        <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">Added AI features, database integrations and live feeds.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-
-    <div class="about-body">
-      <div class="badge-wrapper">
-        <span class="badge">67 Developer</span>
-      </div>
-      
-      <h2 class="name-header">Flaschon</h2>
-      
-      <div class="info-grid">
-        <div class="grid-item">
-          <span class="label">Current Status</span>
-          <span class="value">Beginner CS Student</span>
-        </div>
-        <div class="grid-item">
-          <span class="label">Age</span>
-          <span class="value">18</span>
-        </div>
-        <div class="grid-item">
-          <span class="label">Country</span>
-          <span class="value">Malaysia</span>
-        </div>
-      </div>
-      
-      <p class="description">
-        I’m a budding programmer excited to dive into the world of coding and problem-solving.
-        While I’m still in the early stages, I’m eager to grow and contribute to meaningful work. 
-        I’m just a <em>chill guy</em> who enjoys staying grounded.
-      </p>
-
-      <button id="contact">Contact @flaz_1111</button>
-    </div>
-
-  </div>
-
-
-
-
-   
-
-</div>
- <%- include('partials/footer') %>
-    <script src="/js/global.js"></script>
+    
+    <%- include('partials/footer') %>
 </body>
+</html>

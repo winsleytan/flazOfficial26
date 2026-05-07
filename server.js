@@ -10,7 +10,10 @@ dns.setServers(['8.8.8.8', '1.1.1.1']);
 const {
     connectDB,
     getUsers,
-    getChats
+    getChats,
+    getPosts,
+    getStories,
+    getAnnouncements
 } = require('./db');
 
 const express = require('express');
@@ -496,10 +499,616 @@ app.delete('/flazai/conversations/:conversationId', async (req, res) => {
     }
 });
 
+// ═══════════════════════════════════════════════════════════════════════════
+//  MIDDLEWARE
+// ═══════════════════════════════════════════════════════════════════════════
+ 
+function requireLogin(req, res, next) {
+    if (!req.session || !req.session.userId) {
+        if (req.path.startsWith('/api/')) {
+            return res.status(401).json({ error: 'Please log in to continue.' });
+        }
+        return res.redirect('/login');
+    }
+    next();
+}
+ 
+async function requireAdmin(req, res, next) {
+    if (!req.session || !req.session.userId) return res.redirect('/login');
+    try {
+        const user = await getUsers().findOne({ id: req.session.userId });
+        if (!user || user.role !== 'admin') return res.status(403).json({ error: 'Admins only.' });
+        req.adminUser = user;
+        next();
+    } catch (e) { res.status(500).json({ error: 'Server error' }); }
+}
+ 
+async function checkMuted(req, res, next) {
+    if (!req.session || !req.session.userId) return next();
+    try {
+        const user = await getUsers().findOne({ id: req.session.userId });
+        if (user && user.isBanned) return res.status(403).json({ error: 'You have been banned from this platform.' });
+        if (user && user.isMuted && user.mutedUntil && new Date() < new Date(user.mutedUntil)) {
+            return res.status(403).json({ error: `You are muted until ${new Date(user.mutedUntil).toLocaleString()}.` });
+        }
+        req.currentUserDoc = user;
+        next();
+    } catch (e) { next(); }
+}
+ 
+// ═══════════════════════════════════════════════════════════════════════════
+//  AI CONTENT MODERATION
+// ═══════════════════════════════════════════════════════════════════════════
+ 
+async function moderateContent(text, mediaBase64Array = []) {
+    try {
+        const msgContent = [];
+        // Check first image only for speed
+        if (mediaBase64Array.length > 0 && mediaBase64Array[0] && mediaBase64Array[0].includes(',')) {
+            msgContent.push({ type: "image_url", image_url: { url: mediaBase64Array[0] } });
+        }
+        const prompt = `You are a content moderator. Analyze the following post for: spam, sexual content, hate speech, graphic violence, or harmful content.
+Post text: "${text || ''}"
+Reply ONLY with valid JSON (no markdown): {"safe": true or false, "reason": "short reason", "category": "ok|spam|sexual|hate|violence|harmful"}`;
+        msgContent.push({ type: "text", text: prompt });
+ 
+        const completion = await openai.chat.completions.create({
+            model: "gpt-4o-mini",
+            messages: [{ role: "user", content: msgContent.length === 1 ? msgContent[0].text : msgContent }],
+            max_tokens: 100
+        });
+        const raw = completion.choices[0].message.content.replace(/```json|```/g, '').trim();
+        return JSON.parse(raw);
+    } catch (e) {
+        return { safe: true, reason: "Moderation skipped", category: "ok" };
+    }
+}
+ 
+// ═══════════════════════════════════════════════════════════════════════════
+//  PROFILE ROUTES
+// ═══════════════════════════════════════════════════════════════════════════
+ 
+app.get('/profile', requireLogin, (req, res) => {
+    res.redirect(`/profile/${req.session.userId}`);
+});
+ 
+app.get('/profile/:userId', async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const userDoc = await getUsers().findOne({ id: userId }, { projection: { password: 0, hint: 0 } });
+        if (!userDoc) return res.status(404).render('404', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) });
+        const isOwn = isUserLoggedIn(req) && req.session.userId === userId;
+        const isAdmin = isUserLoggedIn(req) && (await getUsers().findOne({ id: req.session.userId }))?.role === 'admin';
+        res.render('profile', {
+            user: getCurrentUser(req),
+            isLoggedIn: isUserLoggedIn(req),
+            profileUser: userDoc,
+            isOwn,
+            isAdmin
+        });
+    } catch (e) {
+        console.error(e);
+        res.status(500).send('Server error');
+    }
+});
+ 
+app.post('/api/profile/update', requireLogin, async (req, res) => {
+    try {
+        const { bio, displayName, username, socialLinks, banner } = req.body;
+        const updateData = {};
 
+        if (bio         !== undefined) updateData.bio         = bio.substring(0, 300);
+        if (displayName !== undefined) updateData.displayName = displayName.substring(0, 50);
+        if (socialLinks !== undefined) updateData.socialLinks = socialLinks;
+        if (banner      !== undefined) updateData.banner      = banner; // base64 or URL
+
+        // ── Username (@handle) update ────────────────────────────────────────
+        if (username !== undefined && username !== '') {
+            const clean = username.trim();
+
+            // Validation: 3–30 chars, letters/numbers/underscores only
+            if (!/^[a-zA-Z0-9_]{3,30}$/.test(clean)) {
+                return res.status(400).json({
+                    error: 'Username must be 3–30 characters (letters, numbers, underscores only).'
+                });
+            }
+
+            // Uniqueness check — make sure no other user has this username
+            const existing = await getUsers().findOne({
+                username: clean,
+                id: { $ne: req.session.userId }   // allow keeping their own current username
+            });
+            if (existing) {
+                return res.status(409).json({ error: 'That username is already taken.' });
+            }
+
+            updateData.username = clean;
+        }
+
+        updateData.updatedAt = new Date();
+        await getUsers().updateOne({ id: req.session.userId }, { $set: updateData });
+        res.json({ success: true });
+    } catch (e) {
+        console.error('Profile update error:', e);
+        res.status(500).json({ error: 'Failed to update profile' });
+    }
+});
+ 
+app.post('/api/profile/avatar', requireLogin, async (req, res) => {
+    try {
+        const { avatar } = req.body;
+        if (!avatar) return res.status(400).json({ error: 'No avatar provided' });
+        if (avatar.length > 2 * 1024 * 1024) return res.status(400).json({ error: 'Image too large (max 2MB)' });
+        await getUsers().updateOne({ id: req.session.userId }, { $set: { avatar, updatedAt: new Date() } });
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to update avatar' });
+    }
+});
+ 
+app.get('/api/profile/:userId', async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const userDoc = await getUsers().findOne({ id: userId }, { projection: { password: 0, hint: 0 } });
+        if (!userDoc) return res.status(404).json({ error: 'User not found' });
+        // Get post count
+        const postCount = await getPosts().countDocuments({ userId, isDeleted: { $ne: true } });
+        res.json({ user: userDoc, postCount });
+    } catch (e) {
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+ 
+// ═══════════════════════════════════════════════════════════════════════════
+//  FEEDS / POSTS ROUTES
+// ═══════════════════════════════════════════════════════════════════════════
+ 
+app.get('/api/feeds/posts', async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = 10;
+        const skip = (page - 1) * limit;
+        const userId = req.query.userId; // filter by user for profile page
+ 
+        const query = { isDeleted: { $ne: true } };
+        if (userId) query.userId = userId;
+ 
+        const posts = await getPosts()
+            .find(query)
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit)
+            .toArray();
+ 
+        const total = await getPosts().countDocuments(query);
+ 
+        // Attach user avatar/displayName from users collection
+        const enriched = await Promise.all(posts.map(async (post) => {
+            const author = await getUsers().findOne({ id: post.userId }, { projection: { avatar: 1, displayName: 1, role: 1 } });
+            return {
+                ...post,
+                userAvatar: author?.avatar || null,
+                userDisplayName: author?.displayName || post.userId,
+                userRole: author?.role || 'user'
+            };
+        }));
+ 
+        res.json({ posts: enriched, total, page, pages: Math.ceil(total / limit) });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to fetch posts' });
+    }
+});
+ 
+app.post('/api/feeds/posts', requireLogin, checkMuted, async (req, res) => {
+    try {
+        const { content, media } = req.body; // media: array of base64
+        if (!content && (!media || media.length === 0)) return res.status(400).json({ error: 'Post cannot be empty' });
+ 
+        // AI Moderation
+        const modResult = await moderateContent(content, media || []);
+        if (!modResult.safe) {
+            return res.status(400).json({
+                error: `Your post was blocked by AI moderation: ${modResult.reason}`,
+                category: modResult.category
+            });
+        }
+ 
+        const author = await getUsers().findOne({ id: req.session.userId }, { projection: { avatar: 1, displayName: 1, role: 1 } });
+ 
+        const post = {
+            userId: req.session.userId,
+            username: req.session.userId,
+            userDisplayName: author?.displayName || req.session.userId,
+            userAvatar: author?.avatar || null,
+            content: content || '',
+            media: media || [],
+            likes: [],
+            comments: [],
+            createdAt: new Date(),
+            isDeleted: false
+        };
+ 
+        const result = await getPosts().insertOne(post);
+        res.json({ success: true, postId: result.insertedId, post: { ...post, _id: result.insertedId } });
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: 'Failed to create post' });
+    }
+});
+ 
+app.put('/api/feeds/posts/:id', requireLogin, checkMuted, async (req, res) => {
+    try {
+        const { content, media } = req.body;
+        const post = await getPosts().findOne({ _id: new ObjectId(req.params.id) });
+        if (!post) return res.status(404).json({ error: 'Post not found' });
+        if (post.userId !== req.session.userId) return res.status(403).json({ error: 'Not your post' });
+ 
+        const modResult = await moderateContent(content, media || []);
+        if (!modResult.safe) return res.status(400).json({ error: `Blocked by moderation: ${modResult.reason}` });
+ 
+        await getPosts().updateOne(
+            { _id: new ObjectId(req.params.id) },
+            { $set: { content, media: media || [], editedAt: new Date() } }
+        );
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to edit post' });
+    }
+});
+ 
+app.delete('/api/feeds/posts/:id', requireLogin, async (req, res) => {
+    try {
+        const post = await getPosts().findOne({ _id: new ObjectId(req.params.id) });
+        if (!post) return res.status(404).json({ error: 'Post not found' });
+        const currentUser = await getUsers().findOne({ id: req.session.userId });
+        if (post.userId !== req.session.userId && currentUser?.role !== 'admin') {
+            return res.status(403).json({ error: 'Not authorized' });
+        }
+        await getPosts().updateOne(
+            { _id: new ObjectId(req.params.id) },
+            { $set: { isDeleted: true, deletedBy: req.session.userId, deletedAt: new Date() } }
+        );
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to delete post' });
+    }
+});
+ 
+app.post('/api/feeds/posts/:id/like', requireLogin, async (req, res) => {
+    try {
+        const post = await getPosts().findOne({ _id: new ObjectId(req.params.id) });
+        if (!post) return res.status(404).json({ error: 'Post not found' });
+
+        const userId      = req.session.userId;
+        const currentLikes = Array.isArray(post.likes) ? post.likes : [];
+        const liked        = currentLikes.includes(userId);
+
+        if (liked) {
+            // Unlike: pull userId from likes array
+            await getPosts().updateOne(
+                { _id: new ObjectId(req.params.id) },
+                { $pull: { likes: userId } }
+            );
+            res.json({ liked: false, count: Math.max(0, currentLikes.length - 1) });
+        } else {
+            // Like: add userId to likes array (addToSet avoids duplicates)
+            await getPosts().updateOne(
+                { _id: new ObjectId(req.params.id) },
+                { $addToSet: { likes: userId } }
+            );
+            res.json({ liked: true, count: currentLikes.length + 1 });
+        }
+    } catch (e) {
+        console.error('Like error:', e);
+        res.status(500).json({ error: 'Failed to like post' });
+    }
+});
+ 
+app.post('/api/feeds/posts/:id/comments', requireLogin, checkMuted, async (req, res) => {
+    try {
+        const { content } = req.body;
+        if (!content || !content.trim()) return res.status(400).json({ error: 'Comment cannot be empty' });
+ 
+        const modResult = await moderateContent(content);
+        if (!modResult.safe) return res.status(400).json({ error: `Comment blocked: ${modResult.reason}` });
+ 
+        const author = await getUsers().findOne({ id: req.session.userId }, { projection: { avatar: 1, displayName: 1 } });
+        const comment = {
+            _id: new ObjectId().toString(),
+            userId: req.session.userId,
+            username: req.session.userId,
+            userDisplayName: author?.displayName || req.session.userId,
+            userAvatar: author?.avatar || null,
+            content: content.trim(),
+            createdAt: new Date()
+        };
+        await getPosts().updateOne({ _id: new ObjectId(req.params.id) }, { $push: { comments: comment } });
+        res.json({ success: true, comment });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to add comment' });
+    }
+});
+ 
+app.delete('/api/feeds/posts/:id/comments/:cid', requireLogin, async (req, res) => {
+    try {
+        const post = await getPosts().findOne({ _id: new ObjectId(req.params.id) });
+        if (!post) return res.status(404).json({ error: 'Post not found' });
+        const comment = post.comments?.find(c => c._id === req.params.cid);
+        if (!comment) return res.status(404).json({ error: 'Comment not found' });
+        const currentUser = await getUsers().findOne({ id: req.session.userId });
+        if (comment.userId !== req.session.userId && post.userId !== req.session.userId && currentUser?.role !== 'admin') {
+            return res.status(403).json({ error: 'Not authorized' });
+        }
+        await getPosts().updateOne(
+            { _id: new ObjectId(req.params.id) },
+            { $pull: { comments: { _id: req.params.cid } } }
+        );
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to delete comment' });
+    }
+});
+ 
+app.post('/api/feeds/posts/:id/report', requireLogin, async (req, res) => {
+    try {
+        const { reason } = req.body;
+        await getPosts().updateOne(
+            { _id: new ObjectId(req.params.id) },
+            { $addToSet: { reports: { userId: req.session.userId, reason, reportedAt: new Date() } } }
+        );
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to report post' });
+    }
+});
+ 
+// ── Public Community Stats ────────────────────────────────────────────────
+app.get('/api/feeds/stats', async (req, res) => {
+    try {
+        const [userCount, postCount] = await Promise.all([
+            getUsers().countDocuments(),
+            getPosts().countDocuments({ isDeleted: { $ne: true } })
+        ]);
+        res.json({ userCount, postCount });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to fetch stats' });
+    }
+});
+
+// ── Stories ───────────────────────────────────────────────────────────────
+ 
+app.get('/api/feeds/stories', async (req, res) => {
+    try {
+        const stories = await getStories()
+            .find({ expiresAt: { $gt: new Date() } })
+            .sort({ createdAt: -1 })
+            .toArray();
+        const enriched = await Promise.all(stories.map(async (s) => {
+            const author = await getUsers().findOne({ id: s.userId }, { projection: { avatar: 1, displayName: 1 } });
+            return { ...s, userAvatar: author?.avatar || null, userDisplayName: author?.displayName || s.userId };
+        }));
+        res.json({ stories: enriched });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to fetch stories' });
+    }
+});
+ 
+app.post('/api/feeds/stories', requireLogin, checkMuted, async (req, res) => {
+    try {
+        const { media, caption } = req.body;
+        if (!media) return res.status(400).json({ error: 'Story requires an image or video' });
+        if (media.length > 1.5 * 1024 * 1024) return res.status(400).json({ error: 'Story media too large (max 1.5MB)' });
+ 
+        const author = await getUsers().findOne({ id: req.session.userId }, { projection: { avatar: 1, displayName: 1 } });
+        const story = {
+            userId: req.session.userId,
+            username: req.session.userId,
+            userDisplayName: author?.displayName || req.session.userId,
+            userAvatar: author?.avatar || null,
+            media,
+            caption: caption || '',
+            views: [],
+            createdAt: new Date(),
+            expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) // 24h
+        };
+        const result = await getStories().insertOne(story);
+        res.json({ success: true, storyId: result.insertedId });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to create story' });
+    }
+});
+ 
+app.post('/api/feeds/stories/:id/view', requireLogin, async (req, res) => {
+    try {
+        await getStories().updateOne({ _id: new ObjectId(req.params.id) }, { $addToSet: { views: req.session.userId } });
+        res.json({ success: true });
+    } catch (e) { res.json({ success: false }); }
+});
+ 
+// ═══════════════════════════════════════════════════════════════════════════
+//  ANNOUNCEMENTS ROUTES (dynamic from DB)
+// ═══════════════════════════════════════════════════════════════════════════
+ 
+app.get('/announcements', async (req, res) => {
+    try {
+        const announcements = await getAnnouncements().find({}).sort({ createdAt: -1 }).toArray();
+        res.render('announcements', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req), announcements });
+    } catch (e) {
+        res.render('announcements', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req), announcements: [] });
+    }
+});
+ 
+app.get('/api/announcements', async (req, res) => {
+    try {
+        const announcements = await getAnnouncements().find({}).sort({ createdAt: -1 }).toArray();
+        res.json({ announcements });
+    } catch (e) { res.status(500).json({ error: 'Failed to fetch' }); }
+});
+ 
+// ═══════════════════════════════════════════════════════════════════════════
+//  ADMIN ROUTES
+// ═══════════════════════════════════════════════════════════════════════════
+ 
+app.get('/admin', requireAdmin, (req, res) => {
+    res.render('admin', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) });
+});
+ 
+app.get('/api/admin/stats', requireAdmin, async (req, res) => {
+    try {
+        const [userCount, postCount, storyCount, announcementCount] = await Promise.all([
+            getUsers().countDocuments(),
+            getPosts().countDocuments({ isDeleted: { $ne: true } }),
+            getStories().countDocuments({ expiresAt: { $gt: new Date() } }),
+            getAnnouncements().countDocuments()
+        ]);
+        const bannedCount = await getUsers().countDocuments({ isBanned: true });
+        const reportedCount = await getPosts().countDocuments({ 'reports.0': { $exists: true }, isDeleted: { $ne: true } });
+        const uptimeSeconds = Math.floor(process.uptime());
+        const memUsage = process.memoryUsage();
+        res.json({
+            userCount, postCount, storyCount, announcementCount, bannedCount, reportedCount,
+            uptime: uptimeSeconds,
+            memory: {
+                used: Math.round(memUsage.heapUsed / 1024 / 1024),
+                total: Math.round(memUsage.heapTotal / 1024 / 1024)
+            },
+            serverTime: new Date()
+        });
+    } catch (e) { res.status(500).json({ error: 'Failed to fetch stats' }); }
+});
+ 
+app.get('/api/admin/users', requireAdmin, async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = 20;
+        const search = req.query.search || '';
+        const query = search ? { id: { $regex: search, $options: 'i' } } : {};
+        const users = await getUsers().find(query, { projection: { password: 0, hint: 0 } })
+            .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).toArray();
+        const total = await getUsers().countDocuments(query);
+        res.json({ users, total, page, pages: Math.ceil(total / limit) });
+    } catch (e) { res.status(500).json({ error: 'Failed to fetch users' }); }
+});
+ 
+app.post('/api/admin/users/:userId/ban', requireAdmin, async (req, res) => {
+    try {
+        const { reason } = req.body;
+        await getUsers().updateOne({ id: req.params.userId }, { $set: { isBanned: true, banReason: reason || 'Banned by admin', bannedBy: req.session.userId, bannedAt: new Date() } });
+        res.json({ success: true });
+    } catch (e) { res.status(500).json({ error: 'Failed to ban user' }); }
+});
+ 
+app.post('/api/admin/users/:userId/unban', requireAdmin, async (req, res) => {
+    try {
+        await getUsers().updateOne({ id: req.params.userId }, { $set: { isBanned: false }, $unset: { banReason: '', bannedBy: '', bannedAt: '' } });
+        res.json({ success: true });
+    } catch (e) { res.status(500).json({ error: 'Failed to unban user' }); }
+});
+ 
+app.post('/api/admin/users/:userId/mute', requireAdmin, async (req, res) => {
+    try {
+        const { hours = 24, reason } = req.body;
+        const mutedUntil = new Date(Date.now() + parseInt(hours) * 60 * 60 * 1000);
+        await getUsers().updateOne({ id: req.params.userId }, { $set: { isMuted: true, mutedUntil, muteReason: reason || 'Muted by admin', mutedBy: req.session.userId } });
+        res.json({ success: true, mutedUntil });
+    } catch (e) { res.status(500).json({ error: 'Failed to mute user' }); }
+});
+ 
+app.post('/api/admin/users/:userId/unmute', requireAdmin, async (req, res) => {
+    try {
+        await getUsers().updateOne({ id: req.params.userId }, { $set: { isMuted: false }, $unset: { mutedUntil: '', muteReason: '', mutedBy: '' } });
+        res.json({ success: true });
+    } catch (e) { res.status(500).json({ error: 'Failed to unmute user' }); }
+});
+ 
+app.post('/api/admin/users/:userId/role', requireAdmin, async (req, res) => {
+    try {
+        const { role } = req.body;
+        if (!['user', 'admin', 'moderator'].includes(role)) return res.status(400).json({ error: 'Invalid role' });
+        await getUsers().updateOne({ id: req.params.userId }, { $set: { role } });
+        res.json({ success: true });
+    } catch (e) { res.status(500).json({ error: 'Failed to update role' }); }
+});
+ 
+app.delete('/api/admin/posts/:id', requireAdmin, async (req, res) => {
+    try {
+        await getPosts().updateOne(
+            { _id: new ObjectId(req.params.id) },
+            { $set: { isDeleted: true, deletedBy: req.session.userId, deletedAt: new Date() } }
+        );
+        res.json({ success: true });
+    } catch (e) { res.status(500).json({ error: 'Failed to delete post' }); }
+});
+ 
+app.get('/api/admin/posts', requireAdmin, async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = 20;
+        const reported = req.query.reported === 'true';
+        const query = reported
+            ? { 'reports.0': { $exists: true }, isDeleted: { $ne: true } }
+            : { isDeleted: { $ne: true } };
+        const posts = await getPosts().find(query).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).toArray();
+        const total = await getPosts().countDocuments(query);
+        res.json({ posts, total, page, pages: Math.ceil(total / limit) });
+    } catch (e) { res.status(500).json({ error: 'Failed to fetch posts' }); }
+});
+ 
+app.delete('/api/admin/comments/:postId/:cid', requireAdmin, async (req, res) => {
+    try {
+        await getPosts().updateOne(
+            { _id: new ObjectId(req.params.postId) },
+            { $pull: { comments: { _id: req.params.cid } } }
+        );
+        res.json({ success: true });
+    } catch (e) { res.status(500).json({ error: 'Failed to delete comment' }); }
+});
+ 
+// Admin Announcements CRUD
+app.post('/api/admin/announcements', requireAdmin, async (req, res) => {
+    try {
+        const { title, body, version, tags, image } = req.body;
+        if (!title || !body) return res.status(400).json({ error: 'Title and body required' });
+        const doc = {
+            title, body,
+            version: version || '',
+            tags: tags || [],
+            image: image || null,
+            authorId: req.session.userId,
+            createdAt: new Date()
+        };
+        const result = await getAnnouncements().insertOne(doc);
+        res.json({ success: true, id: result.insertedId });
+    } catch (e) { res.status(500).json({ error: 'Failed to create announcement' }); }
+});
+ 
+app.put('/api/admin/announcements/:id', requireAdmin, async (req, res) => {
+    try {
+        const { title, body, version, tags, image } = req.body;
+        await getAnnouncements().updateOne(
+            { _id: new ObjectId(req.params.id) },
+            { $set: { title, body, version, tags, image, updatedAt: new Date() } }
+        );
+        res.json({ success: true });
+    } catch (e) { res.status(500).json({ error: 'Failed to update announcement' }); }
+});
+ 
+app.delete('/api/admin/announcements/:id', requireAdmin, async (req, res) => {
+    try {
+        await getAnnouncements().deleteOne({ _id: new ObjectId(req.params.id) });
+        res.json({ success: true });
+    } catch (e) { res.status(500).json({ error: 'Failed to delete announcement' }); }
+});
 
 app.get('/about', (req, res) => res.render('about', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
-app.get('/announcements', (req, res) => res.render('announcements', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
-app.get('/feeds', (req, res) => res.render('feeds', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
+
+// app.get('/announcements', (req, res) => res.render('announcements', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
+
+
+app.get('/feeds', async (req, res) => {
+  const isAdmin = isUserLoggedIn(req) && (await getUsers().findOne({ id: req.session.userId }))?.role === 'admin';
+  res.render('feeds', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req), isAdmin });
+});
+
 app.get('/flazai', (req, res) => res.render('flazai', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
 app.get('/feedback', (req, res) => res.render('feedback', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));

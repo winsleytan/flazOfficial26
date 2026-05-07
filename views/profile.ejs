@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title><%= profileUser.displayName || profileUser.id %>'s Profile | FlazOfficial26</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/pages/profile.css">
+    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon">
+    <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<%- include('partials/sidebar', { isLoggedIn }) %>
+
+<div class="content profile-content">
+
+    <!-- Banner -->
+    <div class="profile-banner" id="profileBanner"<%= profileUser.banner ? ` style="background-image:url('${profileUser.banner}')"` : '' %>>
+        <div class="banner-overlay"></div>
+        <% if (isOwn) { %>
+        <button class="banner-edit-btn" onclick="document.getElementById('bannerInput').click()">
+            <i class="fa-solid fa-camera"></i> Change Banner
+        </button>
+        <input type="file" id="bannerInput" accept="image/*" style="display:none" onchange="uploadBanner(event)">
+        <% } %>
+    </div>
+
+    <!-- Profile Card -->
+    <div class="profile-card-wrapper">
+        <div class="profile-card">
+            <!-- Avatar -->
+            <div class="profile-avatar-wrap">
+                <div class="profile-avatar" id="profileAvatar">
+                    <% if (profileUser.avatar) { %>
+                    <img src="<%= profileUser.avatar %>" alt="Avatar" id="avatarImg">
+                    <% } else { %>
+                    <div class="avatar-placeholder" id="avatarImg">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <% } %>
+                </div>
+                <% if (isOwn) { %>
+                <button class="avatar-edit-btn" onclick="document.getElementById('avatarInput').click()">
+                    <i class="fa-solid fa-camera"></i>
+                </button>
+                <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="uploadAvatar(event)">
+                <% } %>
+                <% if (profileUser.role === 'admin') { %>
+                <div class="role-badge admin">⚡ Admin</div>
+                <% } else if (profileUser.role === 'moderator') { %>
+                <div class="role-badge mod">🛡 Mod</div>
+                <% } %>
+            </div>
+
+            <!-- Info -->
+            <div class="profile-info">
+                <div class="profile-name-row">
+                    <% if (isOwn) { %>
+                    <!-- Display Name -->
+                    <input class="profile-name-input" id="displayNameInput"
+                           value="<%= profileUser.displayName || profileUser.id %>"
+                           maxlength="50" placeholder="Display name">
+                    <% } else { %>
+                    <h1 class="profile-name"><%= profileUser.displayName || profileUser.id %></h1>
+                    <% } %>
+
+                    <!-- @ Handle -->
+                    <% if (isOwn) { %>
+                    <div class="profile-handle-edit-row">
+                        <span class="profile-handle-at">@</span>
+                        <input class="profile-handle-input" id="usernameInput"
+                               value="<%= profileUser.username || profileUser.id %>"
+                               maxlength="30" placeholder="username"
+                               pattern="[a-zA-Z0-9_]+"
+                               title="Letters, numbers and underscores only">
+                    </div>
+                    <% } else { %>
+                    <span class="profile-handle">@<%= profileUser.username || profileUser.id %></span>
+                    <% } %>
+
+                    <% if (profileUser.isBanned) { %>
+                    <span class="banned-badge">🚫 Banned</span>
+                    <% } else if (profileUser.isMuted) { %>
+                    <span class="muted-badge">🔇 Muted</span>
+                    <% } %>
+                </div>
+
+                <% if (isOwn) { %>
+                <textarea class="profile-bio-input" id="bioInput" maxlength="300"
+                          placeholder="Write something about yourself…"><%= profileUser.bio || '' %></textarea>
+                <% } else { %>
+                <p class="profile-bio"><%= profileUser.bio || 'No bio yet.' %></p>
+                <% } %>
+
+                <!-- Stats -->
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <span class="stat-num" id="postCountDisplay">—</span>
+                        <span class="stat-label">Posts</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-num"><%= profileUser.createdAt ? new Date(profileUser.createdAt).getFullYear() : '—' %></span>
+                        <span class="stat-label">Joined</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-num"><%= profileUser.role || 'User' %></span>
+                        <span class="stat-label">Role</span>
+                    </div>
+                </div>
+
+                <!-- Social Links -->
+                <div class="profile-socials">
+                    <% const socials = profileUser.socialLinks || {}; %>
+                    <% if (isOwn) { %>
+                    <div class="social-edit-grid">
+                        <div class="social-input-row">
+                            <i class="fa-brands fa-discord" style="color:#5865f2"></i>
+                            <input type="text" id="socialDiscord" class="social-input"
+                                   placeholder="Discord username or invite" value="<%= socials.discord || '' %>">
+                        </div>
+                        <div class="social-input-row">
+                            <i class="fa-brands fa-github" style="color:#eee"></i>
+                            <input type="text" id="socialGithub" class="social-input"
+                                   placeholder="GitHub username" value="<%= socials.github || '' %>">
+                        </div>
+                        <div class="social-input-row">
+                            <i class="fa-brands fa-youtube" style="color:#ff0000"></i>
+                            <input type="text" id="socialYoutube" class="social-input"
+                                   placeholder="YouTube channel URL" value="<%= socials.youtube || '' %>">
+                        </div>
+                        <div class="social-input-row">
+                            <i class="fa-brands fa-twitter" style="color:#1da1f2"></i>
+                            <input type="text" id="socialTwitter" class="social-input"
+                                   placeholder="Twitter / X username" value="<%= socials.twitter || '' %>">
+                        </div>
+                        <div class="social-input-row">
+                            <i class="fa-brands fa-instagram" style="color:#e1306c"></i>
+                            <input type="text" id="socialInstagram" class="social-input"
+                                   placeholder="Instagram username" value="<%= socials.instagram || '' %>">
+                        </div>
+                    </div>
+                    <button class="btn-save-profile" id="saveProfileBtn" onclick="saveProfile()">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Profile
+                    </button>
+                    <% } else { %>
+                    <div class="social-links-display">
+                        <% if (socials.discord) { %>
+                        <a href="#" class="social-pill discord"><i class="fa-brands fa-discord"></i> <%= socials.discord %></a>
+                        <% } %>
+                        <% if (socials.github) { %>
+                        <a href="https://github.com/<%= socials.github %>" target="_blank" class="social-pill github"><i class="fa-brands fa-github"></i> @<%= socials.github %></a>
+                        <% } %>
+                        <% if (socials.youtube) { %>
+                        <a href="<%= socials.youtube %>" target="_blank" class="social-pill youtube"><i class="fa-brands fa-youtube"></i> YouTube</a>
+                        <% } %>
+                        <% if (socials.twitter) { %>
+                        <a href="https://twitter.com/<%= socials.twitter %>" target="_blank" class="social-pill twitter"><i class="fa-brands fa-twitter"></i> @<%= socials.twitter %></a>
+                        <% } %>
+                        <% if (socials.instagram) { %>
+                        <a href="https://instagram.com/<%= socials.instagram %>" target="_blank" class="social-pill instagram"><i class="fa-brands fa-instagram"></i> @<%= socials.instagram %></a>
+                        <% } %>
+                        <% if (!socials.discord && !socials.github && !socials.youtube && !socials.twitter && !socials.instagram) { %>
+                        <span style="color:rgba(255,255,255,0.4);font-size:0.9rem">No social links added.</span>
+                        <% } %>
+                    </div>
+                    <% } %>
+                </div>
+
+                <% if (isAdmin && !isOwn) { %>
+                <!-- Admin Controls -->
+                <div class="admin-controls-profile">
+                    <span style="font-size:0.8rem;color:#fbbf24;font-weight:700">⚡ Admin Controls</span>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+                        <% if (!profileUser.isBanned) { %>
+                        <button class="btn-admin-action ban" onclick="adminAction('ban','<%= profileUser.id %>')">
+                            <i class="fa-solid fa-ban"></i> Ban
+                        </button>
+                        <% } else { %>
+                        <button class="btn-admin-action unban" onclick="adminAction('unban','<%= profileUser.id %>')">
+                            <i class="fa-solid fa-circle-check"></i> Unban
+                        </button>
+                        <% } %>
+                        <% if (!profileUser.isMuted) { %>
+                        <button class="btn-admin-action mute" onclick="adminAction('mute','<%= profileUser.id %>')">
+                            <i class="fa-solid fa-volume-xmark"></i> Mute 24h
+                        </button>
+                        <% } else { %>
+                        <button class="btn-admin-action unmute" onclick="adminAction('unmute','<%= profileUser.id %>')">
+                            <i class="fa-solid fa-volume-high"></i> Unmute
+                        </button>
+                        <% } %>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Posts Section -->
+    <div class="profile-posts-section">
+        <i class="fa-solid fa-pen-nib"></i> Posts</h2>
+        <div id="profilePostsContainer" class="profile-posts-container">
+            <div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> Loading posts…</div>
+        </div>
+        <div id="profileLoadMoreWrap" style="text-align:center;margin-top:16px;display:none">
+            <button class="btn-load-more" onclick="loadMorePosts()">Load More</button>
+        </div>
+    </div>
+
+</div>
+
+<%- include('partials/footer') %>
+<script src="/js/global.js"></script>
+<script>
+const PROFILE_USER_ID = '<%= profileUser.id %>';
+const IS_OWN   = "<%= isOwn %>";
+const IS_ADMIN = "<%= isAdmin %>";
+</script>
+<script src="/js/pages/profile.js"></script>
+</body>
+</html>

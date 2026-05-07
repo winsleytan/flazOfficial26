@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Admin Panel | FlazOfficial26</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/pages/admin.css">
+    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon">
+    <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<%- include('partials/sidebar', { isLoggedIn }) %>
+
+<div class="content admin-content">
+    <div class="admin-header">
+        <div>
+            <h1 class="admin-title"><i class="fa-solid fa-shield-halved"></i> Admin Panel</h1>
+            <p class="admin-subtitle">Manage users, posts, stories, and announcements</p>
+        </div>
+        <span class="admin-badge">Logged in as <strong><%= user %></strong></span>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><i class="fa-solid fa-users"></i><div><span id="statUsers">—</span><small>Members</small></div></div>
+        <div class="stat-card"><i class="fa-solid fa-newspaper"></i><div><span id="statPosts">—</span><small>Posts</small></div></div>
+        <div class="stat-card"><i class="fa-solid fa-circle-play"></i><div><span id="statStories">—</span><small>Active Stories</small></div></div>
+        <div class="stat-card"><i class="fa-solid fa-bullhorn"></i><div><span id="statAnnouncements">—</span><small>Announcements</small></div></div>
+        <div class="stat-card warn"><i class="fa-solid fa-ban"></i><div><span id="statBanned">—</span><small>Banned Users</small></div></div>
+        <div class="stat-card warn"><i class="fa-solid fa-flag"></i><div><span id="statReported">—</span><small>Reported Posts</small></div></div>
+        <div class="stat-card info"><i class="fa-solid fa-clock"></i><div><span id="statUptime">—</span><small>Uptime</small></div></div>
+        <div class="stat-card info"><i class="fa-solid fa-memory"></i><div><span id="statMemory">—</span><small>Memory (MB)</small></div></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchTab('users')"><i class="fa-solid fa-users"></i> Users</button>
+        <button class="admin-tab" onclick="switchTab('posts')"><i class="fa-solid fa-newspaper"></i> Posts</button>
+        <button class="admin-tab" onclick="switchTab('announcements')"><i class="fa-solid fa-bullhorn"></i> Announcements</button>
+    </div>
+
+    <!-- Users Tab -->
+    <div class="tab-panel" id="tab-users">
+        <div class="panel-toolbar">
+            <input class="admin-search" id="userSearch" placeholder="Search by user ID…" oninput="searchUsers()">
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table" id="usersTable">
+                <thead><tr>
+                    <th>User ID</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th>
+                </tr></thead>
+                <tbody id="usersBody"></tbody>
+            </table>
+        </div>
+        <div class="pagination" id="usersPagination"></div>
+    </div>
+
+    <!-- Posts Tab -->
+    <div class="tab-panel hidden" id="tab-posts">
+        <div class="panel-toolbar">
+            <label class="toggle-label">
+                <input type="checkbox" id="reportedOnly" onchange="loadPosts(1)"> Reported only
+            </label>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table" id="postsTable">
+                <thead><tr>
+                    <th>Author</th><th>Content</th><th>Likes</th><th>Comments</th><th>Reports</th><th>Date</th><th>Actions</th>
+                </tr></thead>
+                <tbody id="postsBody"></tbody>
+            </table>
+        </div>
+        <div class="pagination" id="postsPagination"></div>
+    </div>
+
+    <!-- Announcements Tab -->
+    <div class="tab-panel hidden" id="tab-announcements">
+        <div class="panel-toolbar">
+            <button class="btn-admin-primary" onclick="openAnnModal()"><i class="fa-solid fa-plus"></i> New Announcement</button>
+        </div>
+        <div id="annList" class="ann-list"></div>
+    </div>
+</div>
+
+<!-- Ban Modal -->
+<div class="modal-backdrop" id="banModal" onclick="closeBanModal(event)">
+    <div class="modal-box" onclick="e=>e.stopPropagation()" style="max-width:400px">
+        <div class="modal-header"><h3>Ban User</h3><button class="modal-close-btn" onclick="closeBanModal()"><i class="fa-solid fa-xmark"></i></button></div>
+        <input type="hidden" id="banUserId">
+        <label class="admin-label">Reason (optional)</label>
+        <input class="admin-input" id="banReason" placeholder="Reason for ban…">
+        <div class="modal-footer" style="justify-content:flex-end;gap:8px">
+            <button class="btn-admin-ghost" onclick="closeBanModal()">Cancel</button>
+            <button class="btn-admin-danger" onclick="confirmBan()">Ban User</button>
+        </div>
+    </div>
+</div>
+
+<!-- Mute Modal -->
+<div class="modal-backdrop" id="muteModal" onclick="closeMuteModal(event)">
+    <div class="modal-box" onclick="e=>e.stopPropagation()" style="max-width:400px">
+        <div class="modal-header"><h3>Mute User</h3><button class="modal-close-btn" onclick="closeMuteModal()"><i class="fa-solid fa-xmark"></i></button></div>
+        <input type="hidden" id="muteUserId">
+        <label class="admin-label">Duration (hours)</label>
+        <input class="admin-input" id="muteHours" type="number" value="24" min="1" max="720">
+        <label class="admin-label" style="margin-top:8px">Reason (optional)</label>
+        <input class="admin-input" id="muteReason" placeholder="Reason for mute…">
+        <div class="modal-footer" style="justify-content:flex-end;gap:8px">
+            <button class="btn-admin-ghost" onclick="closeMuteModal()">Cancel</button>
+            <button class="btn-admin-warn" onclick="confirmMute()">Mute User</button>
+        </div>
+    </div>
+</div>
+
+<!-- Announcement Modal -->
+<div class="modal-backdrop" id="annModal" onclick="closeAnnModal(event)">
+    <div class="modal-box" onclick="e=>e.stopPropagation()">
+        <div class="modal-header"><h3 id="annModalTitle">New Announcement</h3><button class="modal-close-btn" onclick="closeAnnModal()"><i class="fa-solid fa-xmark"></i></button></div>
+        <input type="hidden" id="annEditId">
+        <label class="admin-label">Title *</label>
+        <input class="admin-input" id="annTitle" placeholder="Announcement title…">
+        <label class="admin-label" style="margin-top:8px">Body *</label>
+        <textarea class="admin-textarea" id="annBody" placeholder="Announcement content…" rows="5"></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+            <div>
+                <label class="admin-label">Version (optional)</label>
+                <input class="admin-input" id="annVersion" placeholder="e.g. v2.6.1">
+            </div>
+            <div>
+                <label class="admin-label">Tags (comma-separated)</label>
+                <input class="admin-input" id="annTags" placeholder="e.g. update, feature">
+            </div>
+        </div>
+        <div id="annError" class="post-error" style="display:none;margin-top:8px"></div>
+        <div class="modal-footer" style="justify-content:flex-end;gap:8px">
+            <button class="btn-admin-ghost" onclick="closeAnnModal()">Cancel</button>
+            <button class="btn-admin-primary" onclick="submitAnnouncement()"><i class="fa-solid fa-paper-plane"></i> Save</button>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
+<script src="/js/global.js"></script>
+<script src="/js/pages/admin.js"></script>
+</body>
+</html>
