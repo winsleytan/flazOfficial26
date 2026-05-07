@@ -1102,6 +1102,48 @@ app.delete('/api/admin/announcements/:id', requireAdmin, async (req, res) => {
 
 app.get('/about', (req, res) => res.render('about', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
 
+let uptimeCache = null;
+let lastCacheTime = 0;
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
+
+app.get('/api/uptime', async (req, res) => {
+    try {
+        // Only fetch from UptimeRobot once every 5 minutes to avoid Rate Limits
+        if (uptimeCache && (Date.now() - lastCacheTime < 300000)) {
+            return res.json(uptimeCache);
+        }
+
+        const response = await fetch('https://api.uptimerobot.com/v2/getMonitors', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                api_key: process.env.UPTIMEROBOT_API_KEY,
+                monitors: "796362597",    // Your Monitor ID
+                all_time_uptime_ratio: 1,
+                custom_uptime_ranges: "7",
+                response_times: 1,
+                logs: 1
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.stat === "ok") {
+            uptimeCache = data;
+            lastCacheTime = Date.now();
+            res.json(data);
+        } else {
+            // If API says "Fail", don't crash, send the error properly
+            res.status(429).json({ error: "Rate limit exceeded" });
+        }
+    } catch (e) {
+        console.error("Uptime Server Error:", e);
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+});
+
+
+
 // app.get('/announcements', (req, res) => res.render('announcements', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
 
 

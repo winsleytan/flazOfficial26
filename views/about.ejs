@@ -66,9 +66,49 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Server Uptime -->
+            <div class="about-card" style="background: rgba(20,20,20,0.6); padding: 2rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); text-align: center;">
+                <h2 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-chart-line"></i> Website Uptime</h2>
+
+                <div style="display: flex; align-items: center; justify-content: center; gap: 2rem; margin-bottom: 2rem; flex-wrap: wrap;">
+                    <div style="text-align: left;">
+                        <p id="uptime-percentage" style="font-size: 2.8rem; font-weight: bold; color: #4ade80; margin: 0; line-height: 1;">--%</p>
+                        <p id="uptime-status" style="color: rgba(255,255,255,0.5); font-size: 0.85rem; margin-top: 8px;">Initialising...</p>
+                    </div>
+                    <div style="width: 160px; height: 70px;">
+                        <canvas id="uptimeChart"></canvas>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border-top: 2px solid #3b82f6;">
+                        <small style="color: rgba(255,255,255,0.4); text-transform: uppercase; font-size: 0.65rem; display: block; margin-bottom: 4px;">Latency</small>
+                        <span id="response-time" style="font-weight: 600; color: #fff;">-- ms</span>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border-top: 2px solid #fbbf24;">
+                        <small style="color: rgba(255,255,255,0.4); text-transform: uppercase; font-size: 0.65rem; display: block; margin-bottom: 4px;">Verified</small>
+                        <span id="last-check" style="font-weight: 600; color: #fff;">--:--</span>
+                    </div>
+                </div>
+
+                <div style="text-align: left; margin-bottom: 2rem;">
+                    <p style="font-size: 0.75rem; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Recent Events</p>
+                    <div id="incident-log">
+                        <p style="color: rgba(255,255,255,0.2); font-size: 0.8rem;">Loading activity log...</p>
+                    </div>
+                </div>
+
+                <a href="https://stats.uptimerobot.com/F8J967X8Rv" target="_blank" class="history-login-link">
+                    <i class="fa-solid fa-external-link"></i> Full Historical Report
+                </a>
+            </div>
         </div>
     </div>
     
     <%- include('partials/footer') %>
 </body>
+<script src="/js/global.js"></script>
+<script src="/js/pages/about.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </html>
