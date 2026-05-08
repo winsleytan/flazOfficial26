@@ -188,3 +188,79 @@
     .admin-table { font-size: .78rem; }
     .admin-table th, .admin-table td { padding: 8px 10px; }
 }
+/* ── Announcement Modal Enhancements ────────────────────────────────────── */
+.ann-modal-box { max-width: 640px; }
+
+/* Media upload action row */
+.ann-media-actions {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.ann-media-btn {
+    font-size: .82rem; padding: 7px 14px;
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+}
+
+/* Media preview grid */
+.ann-media-preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+    min-height: 48px;
+    background: rgba(255,255,255,.03);
+    border: 1px dashed rgba(255,255,255,.1);
+    border-radius: 10px;
+    padding: 10px;
+}
+.ann-media-empty {
+    grid-column: 1 / -1;
+    text-align: center; color: rgba(255,255,255,.25);
+    font-size: .82rem; margin: 0; padding: 6px 0;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+}
+.ann-media-item {
+    position: relative;
+    border-radius: 8px; overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: rgba(0,0,0,.4);
+    cursor: default;
+}
+.ann-media-thumb {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.ann-media-item-overlay {
+    position: absolute; inset: 0;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 4px 5px;
+    background: linear-gradient(to bottom, rgba(0,0,0,.45) 0%, transparent 50%);
+    opacity: 0; transition: opacity .15s;
+}
+.ann-media-item:hover .ann-media-item-overlay { opacity: 1; }
+.ann-media-item-type { color: rgba(255,255,255,.7); font-size: .75rem; }
+.ann-media-remove {
+    background: rgba(248,113,113,.8); border: none; color: #fff;
+    width: 20px; height: 20px; border-radius: 4px;
+    font-size: .7rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+}
+.ann-media-remove:hover { background: #f87171; }
+.ann-media-primary-badge {
+    position: absolute; bottom: 4px; left: 5px;
+    background: rgba(99,102,241,.85); color: #fff;
+    font-size: .65rem; font-weight: 700; padding: 1px 6px;
+    border-radius: 4px; letter-spacing: .03em;
+}
+
+/* Ann card list improvements */
+.ann-changes-preview {
+    list-style: disc; padding-left: 18px;
+    margin: 6px 0 4px; color: rgba(255,255,255,.55); font-size: .83rem;
+    line-height: 1.6;
+}
+.ann-issues-preview {
+    color: #fbbf24; font-size: .8rem; margin: 4px 0;
+    opacity: .7;
+}
+.ann-issues-preview i { margin-right: 4px; }
+
+/* Video URL row flex */
+#annVideoUrlRow { display: flex; }

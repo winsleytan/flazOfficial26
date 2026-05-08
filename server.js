@@ -932,9 +932,36 @@ app.post('/api/feeds/stories/:id/view', requireLogin, async (req, res) => {
 app.get('/announcements', async (req, res) => {
     try {
         const announcements = await getAnnouncements().find({}).sort({ createdAt: -1 }).toArray();
-        res.render('announcements', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req), announcements });
+
+        // Collect unique authorIds and fetch their profiles in one query
+        const authorIds = [...new Set(announcements.map(a => a.authorId).filter(Boolean))];
+        const authorDocs = authorIds.length
+            ? await getUsers().find(
+                { id: { $in: authorIds } },
+                { projection: { id: 1, displayName: 1, avatar: 1 } }
+              ).toArray()
+            : [];
+
+        const authorMap = {};
+        authorDocs.forEach(u => { authorMap[u.id] = u; });
+
+        // Attach author object to each announcement
+        const enriched = announcements.map(ann => ({
+            ...ann,
+            author: authorMap[ann.authorId] || null
+        }));
+
+        res.render('announcements', {
+            user: getCurrentUser(req),
+            isLoggedIn: isUserLoggedIn(req),
+            announcements: enriched
+        });
     } catch (e) {
-        res.render('announcements', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req), announcements: [] });
+        res.render('announcements', {
+            user: getCurrentUser(req),
+            isLoggedIn: isUserLoggedIn(req),
+            announcements: []
+        });
     }
 });
  
@@ -1067,13 +1094,20 @@ app.delete('/api/admin/comments/:postId/:cid', requireAdmin, async (req, res) =>
 // Admin Announcements CRUD
 app.post('/api/admin/announcements', requireAdmin, async (req, res) => {
     try {
-        const { title, body, version, tags, image } = req.body;
-        if (!title || !body) return res.status(400).json({ error: 'Title and body required' });
+        const { title, changes, knownIssues, version, tags, media } = req.body;
+        if (!title || !changes || !changes.length)
+            return res.status(400).json({ error: 'Title and at least one change item are required' });
+        // Validate media array (max 10 items, each must have type + url)
+        const safeMedia = Array.isArray(media)
+            ? media.slice(0, 10).filter(m => m && m.type && m.url)
+            : [];
         const doc = {
-            title, body,
+            title,
+            changes: changes.filter(Boolean),
+            knownIssues: knownIssues || '',
             version: version || '',
-            tags: tags || [],
-            image: image || null,
+            tags: Array.isArray(tags) ? tags : [],
+            media: safeMedia,
             authorId: req.session.userId,
             createdAt: new Date()
         };
@@ -1084,10 +1118,21 @@ app.post('/api/admin/announcements', requireAdmin, async (req, res) => {
  
 app.put('/api/admin/announcements/:id', requireAdmin, async (req, res) => {
     try {
-        const { title, body, version, tags, image } = req.body;
+        const { title, changes, knownIssues, version, tags, media } = req.body;
+        const safeMedia = Array.isArray(media)
+            ? media.slice(0, 10).filter(m => m && m.type && m.url)
+            : [];
         await getAnnouncements().updateOne(
             { _id: new ObjectId(req.params.id) },
-            { $set: { title, body, version, tags, image, updatedAt: new Date() } }
+            { $set: {
+                title,
+                changes: Array.isArray(changes) ? changes.filter(Boolean) : [],
+                knownIssues: knownIssues || '',
+                version: version || '',
+                tags: Array.isArray(tags) ? tags : [],
+                media: safeMedia,
+                updatedAt: new Date()
+            }}
         );
         res.json({ success: true });
     } catch (e) { res.status(500).json({ error: 'Failed to update announcement' }); }
@@ -1102,43 +1147,59 @@ app.delete('/api/admin/announcements/:id', requireAdmin, async (req, res) => {
 
 app.get('/about', (req, res) => res.render('about', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
 
-let uptimeCache = null;
-let lastCacheTime = 0;
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
+let cachedUptime = null;
+let lastFetchTime = 0;
+let rateLimitedUntil = 0;
+const CACHE_TTL     = 10 * 60 * 1000;
+const RATELIMIT_TTL = 15 * 60 * 1000;
 
 app.get('/api/uptime', async (req, res) => {
-    try {
-        // Only fetch from UptimeRobot once every 5 minutes to avoid Rate Limits
-        if (uptimeCache && (Date.now() - lastCacheTime < 300000)) {
-            return res.json(uptimeCache);
-        }
+    const now = Date.now();
 
+    if (now < rateLimitedUntil) {
+        if (cachedUptime) return res.json(cachedUptime);
+        return res.status(429).json({ error: 'Rate limited' });
+    }
+
+    if (cachedUptime && (now - lastFetchTime < CACHE_TTL)) {
+        return res.json(cachedUptime);
+    }
+
+    try {
         const response = await fetch('https://api.uptimerobot.com/v2/getMonitors', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 api_key: process.env.UPTIMEROBOT_API_KEY,
-                monitors: "796362597",    // Your Monitor ID
-                all_time_uptime_ratio: 1,
-                custom_uptime_ranges: "7",
-                response_times: 1,
-                logs: 1
+                format: 'json',
+                logs: 1,
+                custom_uptime_ratios: '7-30-45',
+                response_times: 1
             })
         });
 
+        if (response.status === 429) {
+            rateLimitedUntil = now + RATELIMIT_TTL;
+            if (cachedUptime) return res.json(cachedUptime);
+            return res.status(429).json({ error: 'Rate limited' });
+        }
+
         const data = await response.json();
 
-        if (data.stat === "ok") {
-            uptimeCache = data;
-            lastCacheTime = Date.now();
-            res.json(data);
-        } else {
-            // If API says "Fail", don't crash, send the error properly
-            res.status(429).json({ error: "Rate limit exceeded" });
+        if (data.stat === 'fail') {
+            rateLimitedUntil = now + RATELIMIT_TTL;
+            if (cachedUptime) return res.json(cachedUptime);
+            return res.status(429).json({ error: 'Rate limited' });
         }
-    } catch (e) {
-        console.error("Uptime Server Error:", e);
-        res.status(500).json({ error: "Internal Server Error" });
+
+        cachedUptime  = data;
+        lastFetchTime = now;
+        res.json(cachedUptime);
+
+    } catch (error) {
+        console.error('Uptime fetch error:', error.message);
+        if (cachedUptime) return res.json(cachedUptime);
+        return res.status(500).json({ error: 'Failed to fetch' });
     }
 });
 

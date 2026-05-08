@@ -1,203 +1,387 @@
- 
+/* ── Post Card ──────────────────────────────────────────────────────────── */
+.post-card {
+    background: #111;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.post-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+}
 
-    /* POST CARD */
-    .post-card {
-      background: #111;
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 24px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .post-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 40px rgba(0,0,0,0.45);
-    }
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.post-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+.author {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.author img {
+    width: 28px; height: 28px;
+    border-radius: 50%; object-fit: cover;
+    background-color: #555; border: 1px solid #222;
+}
+.author-name {
+    font-size: 0.95rem; font-weight: 500; color: #fff;
+}
 
-    /* HEADER */
-    .post-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
+/* ── Version Tag ─────────────────────────────────────────────────────────── */
+.version-tag {
+    font-size: 0.75rem; padding: 4px 10px;
+    border-radius: 999px; background: #1e1e1e; color: #7dd3fc;
+}
 
-    /* AUTHOR / PERSON */
-    .author {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .author img {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      object-fit: cover;
-      background-color: #555;
-      border: 1px solid #222;
-    }
-    .author-name {
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: #fff;
-    }
-
-    /* VERSION TAG */
-    .version-tag {
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #1e1e1e;
-      color: #7dd3fc;
-    }
-
-    /* TITLE */
-    .post-card .title {
-      display: block;
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: #fff;
-      margin-bottom: 12px;
-    }
-    .post-card .title:hover { text-decoration: underline; }
-
-    /* BODY */
-    .post-body {
-      font-size: 0.95rem;
-      color: #ccc;
-    }
-    .changes {
-      padding-left: 18px;
-      margin: 0 0 14px 0;
-    }
-    .changes li {
-      margin-bottom: 6px;
-      line-height: 1.5;
-    }
-
-    /* ISSUES */
-    .issues {
-      background: rgba(255, 183, 77, 0.08);
-      border-left: 3px solid #fbbf24;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-    }
-    .issues strong {
-      display: block;
-      margin-bottom: 3px;
-      color: #fbbf24;
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-
-    /* FOOTER TAGS */
-    .post-footer {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-      flex-wrap: wrap;
-    }
-    .tag {
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #1a1a1a;
-      color: #aaa;
-    }
-
-/* Title + Version image row */
+/* ── Title Row ──────────────────────────────────────────────────────────── */
 .post-title-row {
-  display: flex;
-  align-items: flex-start; /* align image with top of title */
-  gap: 18px; /* space between title and image */
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
 }
-
 .post-title-row .title {
-  flex: 1; /* title takes remaining space */
-  font-size: 1.25rem; 
-  font-weight: 600;
-  color: #fff;
+    flex: 1;
+    font-size: 1.25rem; font-weight: 600; color: #fff;
+    margin-bottom: 12px; display: block;
 }
+.post-title-row .title:hover { text-decoration: underline; }
 
-/* Container stays the same size */
+/* ── Primary Image ──────────────────────────────────────────────────────── */
 .post-image-large {
-  flex-shrink: 0;
-  width: 240px;
-  aspect-ratio: 16 / 9;
-  border-radius: 12px;
-  overflow: hidden;
-  background-color: #1a1a1a; /* Background for the "empty" bars */
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    flex-shrink: 0;
+    width: 240px; aspect-ratio: 16 / 9;
+    border-radius: 12px; overflow: hidden;
+    background-color: #1a1a1a;
+    display: flex; align-items: center; justify-content: center;
 }
-
 .post-image-large img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain; /* Shows the WHOLE image inside the container */
-  cursor: pointer;    /* Indicates it can be clicked */
-  transition: transform 0.2s;
+    width: 100%; height: 100%;
+    object-fit: contain; cursor: pointer;
+    transition: transform 0.2s;
+}
+.post-image-large img:hover { transform: scale(1.05); }
+
+/* ── Primary Video ──────────────────────────────────────────────────────── */
+.post-video-large {
+    width: 300px; aspect-ratio: 16 / 9;
+}
+.post-video-large video {
+    width: 100%; height: 100%;
+    object-fit: cover; border-radius: 0;
 }
 
-.post-image-large img:hover {
-  transform: scale(1.05); /* Subtle zoom on hover */
+/* ── Body ───────────────────────────────────────────────────────────────── */
+.post-body { font-size: 0.95rem; color: #ccc; }
+
+.changes { padding-left: 18px; margin: 0 0 14px 0; }
+.changes li { margin-bottom: 6px; line-height: 1.5; }
+
+.issues {
+    background: rgba(255,183,77,0.08);
+    border-left: 3px solid #fbbf24;
+    padding: 6px 10px; border-radius: 6px;
+    font-size: 0.85rem;
+}
+.issues strong {
+    display: block; margin-bottom: 3px;
+    color: #fbbf24; font-weight: 600; font-size: 0.9rem;
 }
 
-/* Modal/Preview Styles */
+/* ── Media Gallery (2+ media items) ────────────────────────────────────── */
+.media-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+}
+.media-thumb-wrap {
+    border-radius: 10px; overflow: hidden;
+    background: #1a1a1a;
+    aspect-ratio: 16 / 9;
+    display: flex; align-items: center; justify-content: center;
+}
+.media-thumb-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover; cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+}
+.media-thumb-wrap img:hover { transform: scale(1.04); opacity: 0.9; }
+.media-thumb-wrap video {
+    width: 100%; height: 100%; object-fit: cover;
+}
+
+/* ── Footer Tags ─────────────────────────────────────────────────────────── */
+.post-footer {
+    display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;
+}
+.tag {
+    font-size: 0.75rem; padding: 4px 10px;
+    border-radius: 999px; background: #1a1a1a; color: #aaa;
+}
+
+/* ── Image Preview Modal ─────────────────────────────────────────────────── */
 .image-preview-modal {
-  display: none; /* Hidden by default */
-  position: fixed;
-  z-index: 9999; /* Increased to ensure it overlays absolutely everything */
-  left: 0;
-  top: 0;
-  width: 100vw;  /* Force to viewport width */
-  height: 100vh; /* Force to viewport height */
-  background-color: rgba(0, 0, 0, 0.9);
-  justify-content: center;
-  align-items: center;
-  margin: 0;
-  padding: 0;
+    display: none;
+    position: fixed; z-index: 9999;
+    left: 0; top: 0; width: 100vw; height: 100vh;
+    background-color: rgba(0,0,0,0.92);
+    justify-content: center; align-items: center;
+    margin: 0; padding: 0;
+}
+.modal-content {
+    max-width: 94vw; max-height: 94vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
 }
 
-.modal-content {
-  max-width: 100%;  /* Changed from 90% */
-  max-height: 100%; /* Changed from 90% */
-  object-fit: contain; /* Ensures the image scales correctly without cropping */
-  /* Removed border-radius and box shadow for a true edge-to-edge feel */
+/* Update the container to be responsive based on the viewport */
+.modal-media-wrap {
+    width: 95vw; /* Use 95% of the screen width */
+    max-width: calc(90vh * 16 / 9); /* Limit width based on screen height to maintain 16:9 */
+    aspect-ratio: 16 / 9; /* Maintain video proportions */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: auto;
+}
+
+/* Ensure the iframe, video, and image fill the responsive container */
+#fullEmbed, 
+#fullVideo, 
+#fullImage {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain; /* Prevents stretching for images/videos */
+    border: none;
+    border-radius: 8px; /* Matches your design */
 }
 
 .close-preview {
-  position: absolute;
-  top: 20px;
-  right: 35px;
-  color: white;
-  font-size: 40px;
-  font-weight: bold;
-  cursor: pointer;
-  z-index: 10000; /* Ensure the close button stays above the image */
+    position: absolute; top: 20px; right: 35px;
+    color: #fff; font-size: 40px; font-weight: bold;
+    cursor: pointer; z-index: 10000;
+    opacity: 0.8; transition: opacity 0.15s;
+}
+.close-preview:hover { opacity: 1; }
+
+/* ── Empty State ─────────────────────────────────────────────────────────── */
+.ann-empty-state {
+    text-align: center; padding: 50px 20px;
+    opacity: 0.45;
+}
+.ann-empty-state i {
+    font-size: 2.5rem; margin-bottom: 14px;
+    display: block; color: #7dd3fc;
+}
+.ann-empty-state p { font-size: 0.95rem; color: #ccc; }
+
+/* ── Single attachment thumbnail in post-title-row ──────────────────────────── */
+.post-attachment-thumb {
+    position: relative;
+    width: 240px;
+    min-width: 240px;
+    height: 160px;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    flex-shrink: 0;
+    background: #111;
 }
 
-/* ===============================
-   MOBILE: Image below title & full width
-   =============================== */
-@media (max-width: 768px) {
-
-  .post-title-row {
-    flex-direction: column; /* title on top, image below */
-    gap: 12px;
-  }
-
-  .post-image-large {
-    width: 100%;            /* fit post card width */
-    max-width: 100%;
-    aspect-ratio: 16 / 9;   /* keep correct ratio */
-  }
-
-  .post-image-large img {
+.post-attachment-thumb img,
+.post-attachment-thumb video {
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
+    display: block;
+    pointer-events: none;
+    transition: transform 0.2s ease;
+}
+
+.post-attachment-thumb:hover img,
+.post-attachment-thumb:hover video {
+    transform: scale(1.04);
+}
+
+/* Play icon overlay for video thumbnails */
+.thumb-play-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    font-size: 1.6rem;
+    pointer-events: none;
+}
+
+/* +N badge — bottom-right corner */
+.thumb-extra-count {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+}
+
+/* ── Modal navigation arrows ─────────────────────────────────────────────────── */
+.modal-arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.55);
+    border: none;
+    color: #fff;
+    font-size: 2.4rem;
+    line-height: 1;
+    width: 48px;
+    height: 64px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+    transition: background 0.15s;
+    user-select: none;
+}
+
+.modal-arrow:hover { background: rgba(0, 0, 0, 0.8); }
+
+.modal-prev { left: 16px; }
+.modal-next { right: 16px; }
+
+/* Counter pill */
+.modal-counter {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 0.85rem;
+    padding: 4px 14px;
+    border-radius: 20px;
+    z-index: 10001;
+    backdrop-filter: blur(4px);
+}
+
+/* Make video play correctly inside modal */
+.modal-video {
+    max-width: 90vw;
+    max-height: 85vh;
+    border-radius: 8px;
+}
+
+
+/* Better Description Typography */
+.changes {
+    list-style: none;
+    padding: 0;
+    margin-top: 1rem;
+}
+
+.changes li {
+    position: relative;
+    padding-left: 18px;
+    margin-bottom: 8px;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.5;
+}
+
+/* Custom modern bullet points */
+.changes li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 6px;
+    height: 6px;
+    background: #fbbf24; /* Theme yellow */
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+}
+
+/* Polished Known Issues block */
+.issues {
+    margin-top: 16px;
+    padding: 10px 14px;
+    background: rgba(248, 113, 113, 0.05);
+    border-left: 3px solid #f87171;
+    border-radius: 6px;
+}
+
+.issues strong {
+    display: block;
+    color: #f87171;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 4px;
+}
+
+.issues p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Adjust mobile layout to stack back if screen is narrow */
+@media (max-width: 600px) {
+    
+}
+
+
+/* ── Responsive: stack attachment below title on mobile ─────────────────────── */
+@media (max-width: 600px) {
+    .post-title-row {
+        flex-direction: column !important;
+    }
+    .post-attachment-thumb {
+        width: 100% !important;
+        height: 180px !important;
+        margin-top: 15px;
+    }
+
+    .modal-prev { left: 6px; }
+    .modal-next { right: 6px; }
+}
+
+
+/* ── Mobile ──────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .post-title-row {
+        flex-direction: column;
+        gap: 12px;
+    }
+    .post-image-large,
+    .post-video-large {
+        width: 100%; max-width: 100%;
+        aspect-ratio: 16 / 9;
+    }
+    .post-image-large img { object-fit: cover; }
+    .media-gallery {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .media-gallery { grid-template-columns: 1fr; }
 }

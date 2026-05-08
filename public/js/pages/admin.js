@@ -1,6 +1,7 @@
 // ── State ──────────────────────────────────────────────────────────────────
 let usersPage = 1, postsPage = 1;
 let userSearchTimer;
+let annMediaArr = []; // { type: 'image'|'video', url: string }[]
 
 // ── Init ───────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -9,11 +10,11 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ── Tab switching ──────────────────────────────────────────────────────────
-function switchTab(name) {
+function switchTab(name, e) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
     document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
     document.getElementById(`tab-${name}`).classList.remove('hidden');
-    event.currentTarget.classList.add('active');
+    if (e && e.currentTarget) e.currentTarget.classList.add('active');
     if (name === 'users')         loadUsers(1);
     if (name === 'posts')         loadPosts(1);
     if (name === 'announcements') loadAnnouncements();
@@ -23,14 +24,14 @@ function switchTab(name) {
 async function loadStats() {
     const d = await apiFetch('/api/admin/stats');
     if (!d) return;
-    document.getElementById('statUsers').textContent       = d.userCount;
-    document.getElementById('statPosts').textContent       = d.postCount;
-    document.getElementById('statStories').textContent     = d.storyCount;
+    document.getElementById('statUsers').textContent         = d.userCount;
+    document.getElementById('statPosts').textContent         = d.postCount;
+    document.getElementById('statStories').textContent       = d.storyCount;
     document.getElementById('statAnnouncements').textContent = d.announcementCount;
-    document.getElementById('statBanned').textContent      = d.bannedCount;
-    document.getElementById('statReported').textContent    = d.reportedCount;
-    document.getElementById('statUptime').textContent      = fmtUptime(d.uptime);
-    document.getElementById('statMemory').textContent      = `${d.memory.used}/${d.memory.total}`;
+    document.getElementById('statBanned').textContent        = d.bannedCount;
+    document.getElementById('statReported').textContent      = d.reportedCount;
+    document.getElementById('statUptime').textContent        = fmtUptime(d.uptime);
+    document.getElementById('statMemory').textContent        = `${d.memory.used}/${d.memory.total}`;
 }
 
 function fmtUptime(s) {
@@ -50,7 +51,9 @@ async function loadUsers(page) {
             <td><a href="/profile/${u.id}" target="_blank" class="admin-link">${esc(u.id)}</a></td>
             <td>
                 <select class="role-select" onchange="setRole('${esc(u.id)}', this.value)">
-                    ${['user','moderator','admin'].map(r => `<option value="${r}"${u.role===r?' selected':''}>${r}</option>`).join('')}
+                    ${['user','moderator','admin'].map(r =>
+                        `<option value="${r}"${u.role===r?' selected':''}>${r}</option>`
+                    ).join('')}
                 </select>
             </td>
             <td>${u.isBanned ? '<span class="badge-banned">Banned</span>' : u.isMuted ? '<span class="badge-muted">Muted</span>' : '<span class="badge-ok">Active</span>'}</td>
@@ -79,7 +82,8 @@ function openBanModal(userId) {
     document.getElementById('banModal').classList.add('active');
 }
 function closeBanModal(e) {
-    if (!e || e.target === document.getElementById('banModal')) document.getElementById('banModal').classList.remove('active');
+    if (!e || e.target === document.getElementById('banModal'))
+        document.getElementById('banModal').classList.remove('active');
 }
 async function confirmBan() {
     const userId = document.getElementById('banUserId').value;
@@ -102,7 +106,8 @@ function openMuteModal(userId) {
     document.getElementById('muteModal').classList.add('active');
 }
 function closeMuteModal(e) {
-    if (!e || e.target === document.getElementById('muteModal')) document.getElementById('muteModal').classList.remove('active');
+    if (!e || e.target === document.getElementById('muteModal'))
+        document.getElementById('muteModal').classList.remove('active');
 }
 async function confirmMute() {
     const userId = document.getElementById('muteUserId').value;
@@ -131,7 +136,7 @@ async function loadPosts(page) {
     tbody.innerHTML = d.posts.map(p => `
         <tr>
             <td><a href="/profile/${esc(p.userId)}" target="_blank" class="admin-link">${esc(p.userId)}</a></td>
-            <td class="post-content-cell">${esc(p.content || '').substring(0, 100)}${(p.media||[]).length ? ` <span class="media-badge">[${p.media.length} media]</span>` : ''}</td>
+            <td class="post-content-cell">${esc(p.content || '').substring(0,100)}${(p.media||[]).length?` <span class="media-badge">[${p.media.length} media]</span>`:''}</td>
             <td>${(p.likes||[]).length}</td>
             <td><button class="admin-link" onclick="expandComments('${p._id}', this)">${(p.comments||[]).length} 💬</button></td>
             <td>${(p.reports||[]).length ? `<span class="badge-warn">${p.reports.length}</span>` : '0'}</td>
@@ -174,72 +179,208 @@ async function deleteComment(postId, cid) {
 
 // ── Announcements ──────────────────────────────────────────────────────────
 async function loadAnnouncements() {
-    const d = await apiFetch('/api/admin/announcements?page=1&limit=50');
-    // fallback: the admin API returns paginated posts; announcements use different endpoint
-    const anns = d?.posts || (await apiFetch('/api/announcements'))?.announcements || [];
+    const d = await apiFetch('/api/announcements');
+    const anns = d?.announcements || [];
     const list = document.getElementById('annList');
-    list.innerHTML = anns.length ? anns.map(a => `
+
+    if (!anns.length) {
+        list.innerHTML = '<p style="opacity:.4;text-align:center;padding:20px 0">No announcements yet.</p>';
+        return;
+    }
+
+    list.innerHTML = anns.map(a => {
+        const media = a.media || (a.image ? [{ type: 'image', url: a.image }] : []);
+        const mediaBadge = media.length
+            ? `<span class="ann-tag"><i class="fa-solid fa-photo-film"></i> ${media.length} media</span>`
+            : '';
+        const changes = a.changes || [];
+        const preview = changes.length
+            ? changes.slice(0, 2).map(c => `<li>${esc(c)}</li>`).join('') + (changes.length > 2 ? `<li style="opacity:.4">+${changes.length - 2} more…</li>` : '')
+            : '';
+        return `
         <div class="ann-card">
             <div class="ann-card-header">
-                <div>
-                    <strong>${esc(a.title)}</strong>
+                <div style="flex:1;min-width:0">
+                    <strong style="font-size:.97rem">${esc(a.title)}</strong>
                     ${a.version ? `<span class="ann-version">${esc(a.version)}</span>` : ''}
                     ${(a.tags||[]).map(t=>`<span class="ann-tag">${esc(t)}</span>`).join('')}
+                    ${mediaBadge}
                 </div>
-                <div style="display:flex;gap:6px">
-                    <button class="btn-admin-sm btn-warn" onclick="editAnnouncement(${JSON.stringify(a).replace(/</g,'&lt;')})"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn-admin-sm btn-danger" onclick="deleteAnnouncement('${a._id}')"><i class="fa-solid fa-trash"></i></button>
+                <div style="display:flex;gap:6px;flex-shrink:0">
+                    <button class="btn-admin-sm btn-warn" title="Edit"
+                        onclick='editAnnouncement(${safeJson(a)})'><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn-admin-sm btn-danger" title="Delete"
+                        onclick="deleteAnnouncement('${a._id}')"><i class="fa-solid fa-trash"></i></button>
                 </div>
             </div>
-            <p class="ann-body-preview">${esc(a.body).substring(0, 200)}${a.body.length > 200 ? '…' : ''}</p>
-            <small style="opacity:.4">${new Date(a.createdAt).toLocaleString()}</small>
-        </div>`).join('') : '<p style="opacity:.4;text-align:center">No announcements yet.</p>';
+            ${preview ? `<ul class="ann-changes-preview">${preview}</ul>` : ''}
+            ${a.knownIssues ? `<p class="ann-issues-preview"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(a.knownIssues).substring(0,120)}${a.knownIssues.length>120?'…':''}</p>` : ''}
+            <small style="opacity:.35">${new Date(a.createdAt).toLocaleString()}</small>
+        </div>`;
+    }).join('');
 }
 
-function openAnnModal(edit = false) {
-    if (!edit) {
-        document.getElementById('annEditId').value = '';
+// ── Announcement Modal ─────────────────────────────────────────────────────
+function openAnnModal(isEdit = false) {
+    if (!isEdit) {
+        document.getElementById('annEditId').value   = '';
         document.getElementById('annModalTitle').textContent = 'New Announcement';
-        document.getElementById('annTitle').value = '';
-        document.getElementById('annBody').value = '';
-        document.getElementById('annVersion').value = '';
-        document.getElementById('annTags').value = '';
+        document.getElementById('annTitle').value    = '';
+        document.getElementById('annChanges').value  = '';
+        document.getElementById('annKnownIssues').value = '';
+        document.getElementById('annVersion').value  = '';
+        document.getElementById('annTags').value     = '';
+        annMediaArr = [];
+        renderMediaPreview();
     }
     document.getElementById('annError').style.display = 'none';
+    hideVideoUrlRow();
     document.getElementById('annModal').classList.add('active');
 }
+
 function closeAnnModal(e) {
-    if (!e || e.target === document.getElementById('annModal')) document.getElementById('annModal').classList.remove('active');
+    if (!e || e.target === document.getElementById('annModal'))
+        document.getElementById('annModal').classList.remove('active');
 }
+
 function editAnnouncement(a) {
-    document.getElementById('annEditId').value = a._id;
+    document.getElementById('annEditId').value   = a._id;
     document.getElementById('annModalTitle').textContent = 'Edit Announcement';
-    document.getElementById('annTitle').value = a.title || '';
-    document.getElementById('annBody').value = a.body || '';
-    document.getElementById('annVersion').value = a.version || '';
-    document.getElementById('annTags').value = (a.tags || []).join(', ');
+    document.getElementById('annTitle').value    = a.title || '';
+    document.getElementById('annChanges').value  = (a.changes||[]).join('\n') || (a.body || '');
+    document.getElementById('annKnownIssues').value = a.knownIssues || '';
+    document.getElementById('annVersion').value  = a.version || '';
+    document.getElementById('annTags').value     = (a.tags || []).join(', ');
+    // Restore media
+    annMediaArr = (a.media || (a.image ? [{ type: 'image', url: a.image }] : [])).map(m => ({ ...m }));
+    renderMediaPreview();
     openAnnModal(true);
 }
+
 async function submitAnnouncement() {
-    const id    = document.getElementById('annEditId').value;
-    const title = document.getElementById('annTitle').value.trim();
-    const body  = document.getElementById('annBody').value.trim();
-    const version = document.getElementById('annVersion').value.trim();
-    const tags  = document.getElementById('annTags').value.split(',').map(t=>t.trim()).filter(Boolean);
+    const id          = document.getElementById('annEditId').value;
+    const title       = document.getElementById('annTitle').value.trim();
+    const changesRaw  = document.getElementById('annChanges').value;
+    const knownIssues = document.getElementById('annKnownIssues').value.trim();
+    const version     = document.getElementById('annVersion').value.trim();
+    const tags        = document.getElementById('annTags').value
+                            .split(',').map(t => t.trim()).filter(Boolean);
+    const changes     = changesRaw.split('\n')
+                            .map(l => l.trim().replace(/^[-•*]\s*/, '')).filter(Boolean);
     const errEl = document.getElementById('annError');
-    if (!title || !body) { errEl.textContent = 'Title and body are required.'; errEl.style.display = 'block'; return; }
+
+    if (!title || !changes.length) {
+        errEl.textContent = 'Title and at least one change item are required.';
+        errEl.style.display = 'block';
+        return;
+    }
     errEl.style.display = 'none';
+
     const url    = id ? `/api/admin/announcements/${id}` : '/api/admin/announcements';
     const method = id ? 'PUT' : 'POST';
-    const result = await apiFetch(url, method, { title, body, version, tags });
-    if (result?.success || result?.id) { closeAnnModal(); loadAnnouncements(); loadStats(); }
-    else { errEl.textContent = result?.error || 'Failed to save.'; errEl.style.display = 'block'; }
+
+    const result = await apiFetch(url, method, {
+        title, changes, knownIssues, version, tags,
+        media: annMediaArr
+    });
+
+    if (result?.success || result?.id) {
+        closeAnnModal();
+        loadAnnouncements();
+        loadStats();
+    } else {
+        errEl.textContent = result?.error || 'Failed to save announcement.';
+        errEl.style.display = 'block';
+    }
 }
+
 async function deleteAnnouncement(id) {
-    if (!confirm('Delete this announcement?')) return;
+    if (!confirm('Delete this announcement permanently?')) return;
     await apiFetch(`/api/admin/announcements/${id}`, 'DELETE');
     loadAnnouncements();
     loadStats();
+}
+
+// ── Media Upload Helpers ───────────────────────────────────────────────────
+function handleMediaFiles(files) {
+    const remaining = 10 - annMediaArr.length;
+    if (remaining <= 0) { alert('Maximum 10 media items allowed.'); return; }
+    const toProcess = Array.from(files).slice(0, remaining);
+
+    toProcess.forEach(file => {
+        const type = file.type.startsWith('video') ? 'video' : 'image';
+        if (type === 'video' && file.size > 50 * 1024 * 1024) {
+            alert(`"${file.name}" exceeds 50 MB — use a hosted URL instead.`);
+            return;
+        }
+        if (type === 'image' && file.size > 5 * 1024 * 1024) {
+            alert(`"${file.name}" exceeds 5 MB. Please compress or use a URL.`);
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = e => {
+            annMediaArr.push({ type, url: e.target.result });
+            renderMediaPreview();
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // Reset file inputs so the same file can be re-selected
+    document.getElementById('annMediaFileInput').value = '';
+    document.getElementById('annVideoFileInput').value = '';
+}
+
+function openVideoUrlPrompt() {
+    const row = document.getElementById('annVideoUrlRow');
+    const isHidden = row.style.display === 'none' || row.style.display === '';
+    row.style.display = isHidden ? 'flex' : 'none';
+    if (isHidden) document.getElementById('annVideoUrl').focus();
+}
+
+function hideVideoUrlRow() {
+    document.getElementById('annVideoUrlRow').style.display = 'none';
+    document.getElementById('annVideoUrl').value = '';
+}
+
+function addVideoUrl() {
+    const input = document.getElementById('annVideoUrl');
+    const url   = input.value.trim();
+    if (!url) return;
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        alert('Please enter a valid URL starting with http:// or https://');
+        return;
+    }
+    if (annMediaArr.length >= 10) { alert('Maximum 10 media items allowed.'); return; }
+    annMediaArr.push({ type: 'video', url });
+    input.value = '';
+    hideVideoUrlRow();
+    renderMediaPreview();
+}
+
+function removeMedia(idx) {
+    annMediaArr.splice(idx, 1);
+    renderMediaPreview();
+}
+
+function renderMediaPreview() {
+    const container = document.getElementById('annMediaPreview');
+    if (!annMediaArr.length) {
+        container.innerHTML = '<p class="ann-media-empty"><i class="fa-solid fa-photo-film"></i> No media added yet</p>';
+        return;
+    }
+    container.innerHTML = annMediaArr.map((m, i) => `
+        <div class="ann-media-item">
+            ${m.type === 'video'
+                ? `<video src="${m.url}" class="ann-media-thumb" preload="metadata"></video>`
+                : `<img src="${m.url}" class="ann-media-thumb" alt="Media ${i+1}">`}
+            <div class="ann-media-item-overlay">
+                <span class="ann-media-item-type">${m.type === 'video' ? '<i class="fa-solid fa-film"></i>' : '<i class="fa-solid fa-image"></i>'}</span>
+                <button class="ann-media-remove" onclick="removeMedia(${i})" title="Remove">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            ${i === 0 ? '<span class="ann-media-primary-badge">Primary</span>' : ''}
+        </div>`).join('');
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -257,7 +398,7 @@ function renderPagination(containerId, current, total, loadFn) {
     if (total <= 1) { el.innerHTML = ''; return; }
     let html = '';
     if (current > 1) html += `<button class="page-btn" onclick="${loadFn.name}(${current-1})">‹</button>`;
-    for (let i = Math.max(1,current-2); i <= Math.min(total, current+2); i++) {
+    for (let i = Math.max(1,current-2); i <= Math.min(total,current+2); i++) {
         html += `<button class="page-btn${i===current?' active':''}" onclick="${loadFn.name}(${i})">${i}</button>`;
     }
     if (current < total) html += `<button class="page-btn" onclick="${loadFn.name}(${current+1})">›</button>`;
@@ -265,5 +406,16 @@ function renderPagination(containerId, current, total, loadFn) {
 }
 
 function esc(str) {
-    return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    return String(str||'')
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Safe JSON serialization for inline onclick attributes (avoids XSS via </script>)
+function safeJson(obj) {
+    return JSON.stringify(obj)
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026')
+        .replace(/'/g, '\\u0027');
 }

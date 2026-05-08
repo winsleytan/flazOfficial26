@@ -3,7 +3,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function fetchUptime() {
-    // Select all UI elements first so we can update them in case of error
     const percentageEl = document.getElementById('uptime-percentage');
     const statusEl = document.getElementById('uptime-status');
     const logContainer = document.getElementById('incident-log');
@@ -13,12 +12,10 @@ async function fetchUptime() {
     try {
         const res = await fetch('/api/uptime');
 
-        // HANDLE RATE LIMIT (429)
         if (res.status === 429) {
-            percentageEl.innerText = '!!'; // Signal an error in the big number
+            percentageEl.innerText = '!!';
             percentageEl.style.color = '#fbbf24';
             statusEl.innerText = "API Cooldown Active";
-            
             responseTimeEl.innerText = 'N/A';
             lastCheckEl.innerText = 'Waiting...';
 
@@ -34,9 +31,11 @@ async function fetchUptime() {
         const monitor = data?.monitors?.[0];
 
         if (data.stat === "ok" && monitor) {
-            // 1. Update Percentage & Status Header
-            const ratio = monitor.all_time_uptime_ratio || monitor.custom_uptime_ratios;
-            percentageEl.innerText = parseFloat(ratio).toFixed(2) + '%';
+            // API returns custom_uptime_ratio (singular) as "99.99-100.00-100.00" — take the first value
+            const rawRatio = monitor.all_time_uptime_ratio
+                || (monitor.custom_uptime_ratio ? monitor.custom_uptime_ratio.split('-')[0] : null);
+            const ratio = parseFloat(rawRatio);
+            percentageEl.innerText = (!isNaN(ratio) ? ratio.toFixed(2) : '??') + '%';
             percentageEl.style.color = '#4ade80';
             
             const isUp = monitor.status === 2;
@@ -44,7 +43,6 @@ async function fetchUptime() {
                 ? '<i class="fa-solid fa-circle-check" style="color: #4ade80;"></i> Systems Operational' 
                 : '<i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> System Issues Detected';
 
-            // 2. Update Stats Grid
             if (monitor.response_times?.length > 0) {
                 const latestMs = monitor.response_times[0].value;
                 responseTimeEl.innerText = latestMs + ' ms';
@@ -55,7 +53,6 @@ async function fetchUptime() {
                 const lastLogDate = new Date(monitor.logs[0].datetime * 1000);
                 lastCheckEl.innerText = lastLogDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                 
-                // 3. Populate Incident Log
                 logContainer.innerHTML = monitor.logs.slice(0, 3).map(log => `
                     <div style="display: flex; justify-content: space-between; font-size: 0.8rem; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.03);">
                         <span style="color: rgba(255,255,255,0.6);">
@@ -69,7 +66,6 @@ async function fetchUptime() {
                 `).join('');
             }
 
-            // 4. DRAW THE GRAPH
             drawGraph(monitor);
         } else {
             throw new Error("Invalid API Data");

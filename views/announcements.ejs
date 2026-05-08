@@ -1,22 +1,127 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <title>Announcements | FlazOfficial26 </title>
+    <title>Announcements | FlazOfficial26</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <link rel="stylesheet" href="/css/global.css">
     <link rel="stylesheet" href="/css/pages/announcements.css">
     <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon" sizes="16x16">
-
     <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
 </head>
-
 <body>
     <%- include('partials/sidebar', { isLoggedIn }) %>
-<div class="content">
+    <div class="content">
 
-  <!-- pre26.0.3 -->
+    <!-- Single shared preview modal with navigation -->
+    <div id="previewModal" class="image-preview-modal">
+        <span class="close-preview">&times;</span>
+        <button class="modal-arrow modal-prev" id="modalPrev">&#8249;</button>
+        <div class="modal-media-wrap">
+    <img class="modal-content" id="fullImage" alt="Preview">
+    <video class="modal-content modal-video" id="fullVideo" controls playsinline></video>
+    <iframe class="modal-content" id="fullEmbed" frameborder="0" allowfullscreen style="display:none;"></iframe>
+</div>
+        <button class="modal-arrow modal-next" id="modalNext">&#8250;</button>
+        <span class="modal-counter" id="modalCounter"></span>
+    </div>
+
+    <% if (announcements && announcements.length > 0) { %>
+        <% announcements.forEach(function(ann) {
+            const media = ann.media && ann.media.length ? ann.media : (ann.image ? [{ type: 'image', url: ann.image }] : []);
+            const changes = ann.changes && ann.changes.length
+                ? ann.changes
+                : (ann.body ? ann.body.split('\n').map(l => l.trim()).filter(l => l) : []);
+            const authorName    = (ann.author && ann.author.displayName) ? ann.author.displayName : (ann.authorId || 'Flaschon');
+            const authorAvatar  = (ann.author && ann.author.avatar)      ? ann.author.avatar      : '/assets/pfp.jpg';
+            const mediaJson     = JSON.stringify(media).replace(/'/g, '&#39;');
+            const extraCount    = media.length > 1 ? media.length - 1 : 0;
+        %>
+        <div class="post-card">
+
+            <!-- Header: author + version -->
+            <div class="post-header">
+                <div class="author">
+                    <img src="<%= authorAvatar %>" alt="<%= authorName %>">
+                    <span class="author-name"><%= authorName %></span>
+                </div>
+                <% if (ann.version) { %>
+                <span class="version-tag"><%= ann.version %></span>
+                <% } %>
+            </div>
+
+            <!-- Title row + single attachment thumbnail -->
+            <div class="post-title-row">
+                <h2 class="title"><%= ann.title %></h2>
+                <% if (media.length > 0) { %>
+                <div class="post-attachment-thumb"
+                     data-media='<%= mediaJson %>'
+                     role="button"
+                     tabindex="0"
+                     aria-label="View attachment">
+                    <% if (media[0].type === 'video') { 
+    const ytMatch = media[0].url.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/);
+    const ytId = (ytMatch && ytMatch[2].length === 11) ? ytMatch[2] : null;
+%>
+    <% if (ytId) { %>
+        <img src="https://img.youtube.com/vi/<%= ytId %>/mqdefault.jpg" alt="YouTube Thumbnail">
+    <% } else { %>
+        <video src="<%= media[0].url %>" preload="metadata" muted></video>
+    <% } %>
+    <span class="thumb-play-icon"><i class="fa-solid fa-play"></i></span>
+<% } else { %>
+    <img src="<%= media[0].url %>" alt="<%= ann.title %>">
+<% } %>
+                    <% if (extraCount > 0) { %>
+                        <span class="thumb-extra-count">+<%= extraCount %></span>
+                    <% } %>
+                </div>
+                <% } %>
+            </div>
+
+            <!-- Body: changes list + known issues -->
+            <div class="post-body">
+                <% if (changes.length > 0) { %>
+                <ul class="changes">
+                    <% changes.forEach(function(c) { %>
+                    <li><%= c.replace(/^[-•*]\s*/, '') %></li>
+                    <% }) %>
+                </ul>
+                <% } %>
+
+                <% if (ann.knownIssues) { %>
+                <div class="issues">
+                    <strong>Known issues</strong>
+                    <p><%= ann.knownIssues %></p>
+                </div>
+                <% } %>
+            </div>
+
+            <!-- Footer: tags + date -->
+            <div class="post-footer">
+                <% if (ann.version) { %><span class="tag"><%= ann.version %></span><% } %>
+                <% (ann.tags || []).forEach(function(t) { %><span class="tag"><%= t %></span><% }) %>
+                <span class="tag"><%=
+                    new Date(ann.createdAt).toLocaleDateString('en-GB', {
+                        day: '2-digit', month: '2-digit', year: '2-digit'
+                    }).replace(/\//g, '-')
+                %></span>
+            </div>
+
+        </div>
+        <% }) %>
+    <% } else { %>
+        <div class="post-card ann-empty-state">
+            <i class="fa-solid fa-bullhorn"></i>
+            <p>No announcements yet. Check back soon!</p>
+        </div>
+    <% } %>
+
+
+
+
+    
+<!-- PREVIOUS STATIC ANNOUNCEMENTS -->
+    <!-- pre26.0.3 -->
    <div class="post-card">
     <div class="post-header">
       <div class="author">
@@ -1178,15 +1283,10 @@
 </div>
 
 
+    </div>
 
-</div>
-
-  
-  
-   <%- include('partials/footer') %>
-  <script src="/js/global.js"></script>
-  <script src="/js/pages/announcement.js"></script>
-
+    <%- include('partials/footer') %>
+    <script src="/js/global.js"></script>
+    <script src="/js/pages/announcements.js"></script>
 </body>
-
 </html>

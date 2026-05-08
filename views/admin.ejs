@@ -34,9 +34,9 @@
 
     <!-- Tabs -->
     <div class="admin-tabs">
-        <button class="admin-tab active" onclick="switchTab('users')"><i class="fa-solid fa-users"></i> Users</button>
-        <button class="admin-tab" onclick="switchTab('posts')"><i class="fa-solid fa-newspaper"></i> Posts</button>
-        <button class="admin-tab" onclick="switchTab('announcements')"><i class="fa-solid fa-bullhorn"></i> Announcements</button>
+        <button class="admin-tab active" onclick="switchTab('users', event)"><i class="fa-solid fa-users"></i> Users</button>
+        <button class="admin-tab" onclick="switchTab('posts', event)"><i class="fa-solid fa-newspaper"></i> Posts</button>
+        <button class="admin-tab" onclick="switchTab('announcements', event)"><i class="fa-solid fa-bullhorn"></i> Announcements</button>
     </div>
 
     <!-- Users Tab -->
@@ -76,7 +76,9 @@
     <!-- Announcements Tab -->
     <div class="tab-panel hidden" id="tab-announcements">
         <div class="panel-toolbar">
-            <button class="btn-admin-primary" onclick="openAnnModal()"><i class="fa-solid fa-plus"></i> New Announcement</button>
+            <button class="btn-admin-primary" onclick="openAnnModal()">
+                <i class="fa-solid fa-plus"></i> New Announcement
+            </button>
         </div>
         <div id="annList" class="ann-list"></div>
     </div>
@@ -85,7 +87,10 @@
 <!-- Ban Modal -->
 <div class="modal-backdrop" id="banModal" onclick="closeBanModal(event)">
     <div class="modal-box" onclick="e=>e.stopPropagation()" style="max-width:400px">
-        <div class="modal-header"><h3>Ban User</h3><button class="modal-close-btn" onclick="closeBanModal()"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal-header">
+            <h3>Ban User</h3>
+            <button class="modal-close-btn" onclick="closeBanModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
         <input type="hidden" id="banUserId">
         <label class="admin-label">Reason (optional)</label>
         <input class="admin-input" id="banReason" placeholder="Reason for ban…">
@@ -99,7 +104,10 @@
 <!-- Mute Modal -->
 <div class="modal-backdrop" id="muteModal" onclick="closeMuteModal(event)">
     <div class="modal-box" onclick="e=>e.stopPropagation()" style="max-width:400px">
-        <div class="modal-header"><h3>Mute User</h3><button class="modal-close-btn" onclick="closeMuteModal()"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal-header">
+            <h3>Mute User</h3>
+            <button class="modal-close-btn" onclick="closeMuteModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
         <input type="hidden" id="muteUserId">
         <label class="admin-label">Duration (hours)</label>
         <input class="admin-input" id="muteHours" type="number" value="24" min="1" max="720">
@@ -112,29 +120,93 @@
     </div>
 </div>
 
-<!-- Announcement Modal -->
+<!-- ── Announcement Modal ───────────────────────────────────────────────── -->
 <div class="modal-backdrop" id="annModal" onclick="closeAnnModal(event)">
-    <div class="modal-box" onclick="e=>e.stopPropagation()">
-        <div class="modal-header"><h3 id="annModalTitle">New Announcement</h3><button class="modal-close-btn" onclick="closeAnnModal()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-box ann-modal-box" onclick="event.stopPropagation()">
+
+        <div class="modal-header">
+            <h3 id="annModalTitle">New Announcement</h3>
+            <button class="modal-close-btn" onclick="closeAnnModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
         <input type="hidden" id="annEditId">
+
+        <!-- Title -->
         <label class="admin-label">Title *</label>
         <input class="admin-input" id="annTitle" placeholder="Announcement title…">
-        <label class="admin-label" style="margin-top:8px">Body *</label>
-        <textarea class="admin-textarea" id="annBody" placeholder="Announcement content…" rows="5"></textarea>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+
+        <!-- Changes — one bullet per line -->
+        <label class="admin-label" style="margin-top:10px">
+            Changes <span style="opacity:.5;font-weight:400;text-transform:none">(one item per line → bullet list)</span>
+        </label>
+        <textarea class="admin-textarea" id="annChanges"
+            placeholder="Added user profiles&#10;Fixed sidebar bug&#10;Improved performance"
+            rows="5"></textarea>
+
+        <!-- Known Issues -->
+        <label class="admin-label" style="margin-top:10px">Known Issues <span style="opacity:.5;font-weight:400;text-transform:none">(optional)</span></label>
+        <textarea class="admin-textarea" id="annKnownIssues"
+            placeholder="Some features may not work as expected…"
+            rows="2"></textarea>
+
+        <!-- Version + Tags row -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
             <div>
-                <label class="admin-label">Version (optional)</label>
-                <input class="admin-input" id="annVersion" placeholder="e.g. v2.6.1">
+                <label class="admin-label">Version</label>
+                <input class="admin-input" id="annVersion" placeholder="e.g. pre26.0.5">
             </div>
             <div>
-                <label class="admin-label">Tags (comma-separated)</label>
-                <input class="admin-input" id="annTags" placeholder="e.g. update, feature">
+                <label class="admin-label">Tags <span style="opacity:.5;font-weight:400;text-transform:none">(comma-separated)</span></label>
+                <input class="admin-input" id="annTags" placeholder="update, feature">
             </div>
         </div>
-        <div id="annError" class="post-error" style="display:none;margin-top:8px"></div>
-        <div class="modal-footer" style="justify-content:flex-end;gap:8px">
+
+        <!-- ── Media Section ────────────────────────────────────────────── -->
+        <div style="margin-top:14px">
+            <label class="admin-label">
+                Media <span style="opacity:.5;font-weight:400;text-transform:none">(up to 10 images or videos)</span>
+            </label>
+
+            <!-- Upload buttons row -->
+            <div class="ann-media-actions">
+                <label class="btn-admin-ghost ann-media-btn" for="annMediaFileInput">
+                    <i class="fa-solid fa-image"></i> Upload Images
+                    <input type="file" id="annMediaFileInput" accept="image/*" multiple
+                        style="display:none" onchange="handleMediaFiles(this.files)">
+                </label>
+                <label class="btn-admin-ghost ann-media-btn" for="annVideoFileInput">
+                    <i class="fa-solid fa-film"></i> Upload Videos
+                    <input type="file" id="annVideoFileInput" accept="video/*" multiple
+                        style="display:none" onchange="handleMediaFiles(this.files)">
+                </label>
+                <button class="btn-admin-ghost ann-media-btn" onclick="openVideoUrlPrompt()">
+                    <i class="fa-solid fa-link"></i> Video URL
+                </button>
+            </div>
+
+            <!-- Video URL inline input (hidden by default) -->
+            <div id="annVideoUrlRow" style="display:none;margin-top:8px;display:none;gap:6px;align-items:center">
+                <input class="admin-input" id="annVideoUrl" placeholder="https://example.com/video.mp4"
+                    style="flex:1" onkeydown="if(event.key==='Enter')addVideoUrl()">
+                <button class="btn-admin-primary" style="white-space:nowrap" onclick="addVideoUrl()">
+                    <i class="fa-solid fa-plus"></i> Add
+                </button>
+            </div>
+
+            <!-- Media preview grid -->
+            <div id="annMediaPreview" class="ann-media-preview">
+                <p class="ann-media-empty"><i class="fa-solid fa-photo-film"></i> No media added yet</p>
+            </div>
+        </div>
+
+        <!-- Error -->
+        <div id="annError" class="post-error" style="display:none;margin-top:10px"></div>
+
+        <div class="modal-footer" style="justify-content:flex-end;gap:8px;margin-top:14px">
             <button class="btn-admin-ghost" onclick="closeAnnModal()">Cancel</button>
-            <button class="btn-admin-primary" onclick="submitAnnouncement()"><i class="fa-solid fa-paper-plane"></i> Save</button>
+            <button class="btn-admin-primary" onclick="submitAnnouncement()">
+                <i class="fa-solid fa-paper-plane"></i> Save
+            </button>
         </div>
     </div>
 </div>
