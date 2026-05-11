@@ -22,7 +22,7 @@
             <h2 id="pop-title"></h2>
             <p id="pop-version" class="ann-ver"></p>
             <ul id="pop-changes"></ul>
-            <a href="/announcements" class="btn-main" style="display:inline-block;margin-top:1rem">See All</a>
+            <a href="/announcements/?id=<%= user %>" class="btn-main" style="display:inline-block;margin-top:1rem">See All</a>
             
             <div id="ann-countdown" style="position: absolute; bottom: 15px; right: 20px; font-size: 0.75rem; opacity: 0.6; font-family: sans-serif;"></div>
         </div>
@@ -51,8 +51,8 @@
                         <a href="/register" class="btn-main"><i class="fa-solid fa-rocket"></i> Get Started</a>
                         <a href="/feeds" class="btn-sec"><i class="fa-solid fa-compass"></i> Explore</a>
                     <% } else { %>
-                        <a href="/feeds" class="btn-main"><i class="fa-solid fa-users"></i> Community</a>
-                        <a href="/flazai" class="btn-sec"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-stars" viewBox="0 0 16 16">
+                        <a href="/feeds/?id=<%= user %>" class="btn-main"><i class="fa-solid fa-users"></i> Community</a>
+                        <a href="/flazai/?id=<%= user %>" class="btn-sec"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-stars" viewBox="0 0 16 16">
                     <path d="M7.657 6.247c.11-.33.576-.33.686 0l.645 1.937a2.89 2.89 0 0 0 1.829 1.828l1.936.645c.33.11.33.576 0 .686l-1.937.645a2.89 2.89 0 0 0-1.828 1.829l-.645 1.936a.361.361 0 0 1-.686 0l-.645-1.937a2.89 2.89 0 0 0-1.828-1.828l-1.937-.645a.361.361 0 0 1 0-.686l1.937-.645a2.89 2.89 0 0 0 1.828-1.828zM3.794 1.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387A1.73 1.73 0 0 0 4.593 5.69l-.387 1.162a.217.217 0 0 1-.412 0L3.407 5.69A1.73 1.73 0 0 0 2.31 4.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387A1.73 1.73 0 0 0 3.407 2.31zM10.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732L9.1 2.137a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z"/>
                 </svg> FlazAI</a>
                     <% } %>
@@ -119,7 +119,7 @@
                 <h2 class="section-title">Featured</h2>
             </div>
             <div class="projects-grid">
-                <a href="/flazai" class="proj-card proj-card--featured">
+                <a href="/flazai/?id=<%= user %>" class="proj-card proj-card--featured">
                     <div class="proj-glow"></div>
                     <div class="proj-top">
                         <div class="proj-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-stars" viewBox="0 0 16 16">
@@ -133,7 +133,7 @@
                         <span>Node.js</span><span>OpenAI</span><span>Gemini</span><span>Claude</span>
                     </div>
                 </a>
-                <a href="/feeds" class="proj-card">
+                <a href="/feeds/?id=<%= user %>" class="proj-card">
                     <div class="proj-top">
                         <div class="proj-icon"><i class="fa-solid fa-users"></i></div>
                         <span class="proj-badge">Live</span>
@@ -303,7 +303,7 @@
             <div class="section-eyebrow">// updates</div>
             <div class="section-header-row">
                 <h2 class="section-title">Recent Announcements</h2>
-                <a href="/announcements" class="btn-ghost-sm">View All →</a>
+                <a href="/announcements/?id=<%= user %>" class="btn-ghost-sm">View All →</a>
             </div>
             <div id="ann-list" class="ann-list">
                 <p class="ann-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading…</p>
@@ -314,7 +314,7 @@
         <!-- ═══ FEEDBACK STRIP ════════════════════════════════════════════════ -->
         <div class="feedback-strip">
             <p>Got ideas or bugs to report? Help shape the next version.</p>
-            <a href="/feedback" class="btn-feedback">
+            <a href="/feedback/?id=<%= user %>" class="btn-feedback">
                 <i class="fa-solid fa-comment-dots"></i> Send Anonymous Feedback
             </a>
         </div>
