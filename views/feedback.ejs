@@ -1,26 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <title>Feedback | FlazOfficial26 </title>
+    <title>Feedback | FlazOfficial26</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <link rel="stylesheet" href="/css/global.css">
-    <link rel="stylesheet" href="/css/pages/smth.css">
-    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon" sizes="16x16">
-
+    <link rel="stylesheet" href="/css/pages/home.css">
     <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
 </head>
-
 <body>
     <%- include('partials/sidebar', { isLoggedIn }) %>
-  <div class="content">
-    <%- include('partials/comingSoon') %>
-  </div>
+    <div class="content">
+        <div class="fav-card" style="max-width:600px; margin: 80px auto; padding: 2.5rem;">
+            <h2 style="margin-bottom:10px">Your Voice Matters</h2>
+            <p style="opacity:0.6; margin-bottom:25px">Send feedback directly to the developers.</p>
+            
+            <textarea id="fb-text" class="admin-input" style="width:100%; min-height:150px; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:#fff; padding:15px; border-radius:12px; resize:none" placeholder="What's on your mind?"></textarea>
+            
+            <% if (isLoggedIn) { %>
+                <div style="margin: 15px 0; display:flex; align-items:center; gap:10px">
+                    <input type="checkbox" id="fb-anon-check">
+                    <label for="fb-anon-check" style="font-size:0.9rem; cursor:pointer">Post as Anonymous</label>
+                </div>
+            <% } %>
 
-  <%- include('partials/footer') %>
-  <script src="/js/global.js"></script>
+            <button onclick="sendFeedback()" class="btn-main" style="width:100%; margin-top:10px">
+                Submit Feedback
+            </button>
+            <p id="fb-response" style="margin-top:15px; text-align:center; display:none"></p>
+        </div>
+    </div>
+    <script>
+    async function sendFeedback() {
+        const message = document.getElementById('fb-text').value;
+        const isAnonymous = document.getElementById('fb-anon-check')?.checked || false;
+        if(!message.trim()) return;
 
+        const res = await fetch('/api/feedback', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ message, isAnonymous })
+        });
+        
+        if(res.ok) {
+            document.getElementById('fb-text').value = '';
+            const resp = document.getElementById('fb-response');
+            resp.innerText = "Thank you! Your feedback has been sent.";
+            resp.style.display = "block";
+            resp.style.color = "#4ade80";
+        }
+    }
+    </script>
 </body>
-
 </html>

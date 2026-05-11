@@ -965,11 +965,49 @@ app.get('/announcements', async (req, res) => {
     }
 });
  
+// app.get('/api/announcements', async (req, res) => {
+//     try {
+//         const announcements = await getAnnouncements().find({}).sort({ createdAt: -1 }).toArray();
+//         res.json({ announcements });
+//     } catch (e) { res.status(500).json({ error: 'Failed to fetch' }); }
+// });
+
+// app.get('/api/announcements', async (req, res) => {
+//     try {
+//         const limit = Math.min(parseInt(req.query.limit) || 5, 20);
+//         const docs = await getAnnouncements().find().sort({ createdAt: -1 }).limit(limit).toArray();
+//         res.json(docs);
+//     } catch (e) { res.status(500).json({ error: 'Failed to fetch announcements' }); }
+// });
+
 app.get('/api/announcements', async (req, res) => {
     try {
-        const announcements = await getAnnouncements().find({}).sort({ createdAt: -1 }).toArray();
-        res.json({ announcements });
-    } catch (e) { res.status(500).json({ error: 'Failed to fetch' }); }
+        // 1. Extract and validate the limit from query parameters
+        // Defaults to 10 if not provided, capped at 20 for performance
+        const limit = Math.min(parseInt(req.query.limit) || 10, 20);
+
+        // 2. Fetch data with sorting and the enforced limit
+        const announcements = await getAnnouncements()
+            .find({})
+            .sort({ createdAt: -1 })
+            .limit(limit)
+            .toArray();
+
+        // 3. Return the data wrapped in an object 
+        // This is a best practice for future-proofing your API
+        res.json({ 
+            success: true,
+            count: announcements.length,
+            announcements 
+        });
+
+    } catch (e) {
+        console.error("Fetch error:", e); // Log the error for server-side debugging
+        res.status(500).json({ 
+            success: false,
+            error: 'Failed to fetch announcements' 
+        });
+    }
 });
  
 // ═══════════════════════════════════════════════════════════════════════════
