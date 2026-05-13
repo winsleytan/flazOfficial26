@@ -1,0 +1,596 @@
+/* ── Feedback / Support Page ────────────────────────────────────────────────
+   /public/css/pages/feedback.css
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* ── Page wrapper ─────────────────────────────────────────────────────────── */
+.fb-page {
+    max-width: 720px;
+    margin: 0 auto;
+    /* padding: 48px 20px 100px; */
+    background-color: rgb(0, 9, 76);
+    padding: 3.5rem;
+    border-radius: 12px;
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────────────── */
+.fb-hero {
+    text-align: center;
+    margin-bottom: 36px;
+}
+.fb-hero-icon-wrap {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 20px;
+}
+.fb-hero-icon {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 70px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, rgba(99,102,241,.25), rgba(139,92,246,.2));
+    border: 1px solid rgba(99, 102, 241, .4);
+    font-size: 1.8rem;
+    color: #a5b4fc;
+    box-shadow: 0 0 0 8px rgba(99,102,241,.06), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.fb-hero-glow {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(99,102,241,.18) 0%, transparent 70%);
+    pointer-events: none;
+}
+.fb-hero-title {
+    font-size: 2.1rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff 40%, #a5b4fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0 0 12px;
+    letter-spacing: -.01em;
+}
+.fb-hero-sub {
+    color: rgba(255, 255, 255, .45);
+    font-size: .95rem;
+    line-height: 1.65;
+    max-width: 480px;
+    margin: 0 auto 18px;
+}
+
+/* ── Guest notice ─────────────────────────────────────────────────────────── */
+.fb-guest-notice {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: rgba(251, 191, 36, .08);
+    border: 1px solid rgba(251, 191, 36, .22);
+    color: #fbbf24;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-size: .86rem;
+}
+.fb-link {
+    color: #a5b4fc;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ── Tab bar ──────────────────────────────────────────────────────────────── */
+.fb-tab-bar {
+    display: flex;
+    gap: 4px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 5px;
+    margin-bottom: 24px;
+}
+.fb-tab {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,.5);
+    font-size: .88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .18s, color .18s;
+    font-family: inherit;
+}
+.fb-tab:hover {
+    background: rgba(255,255,255,.06);
+    color: rgba(255,255,255,.8);
+}
+.fb-tab.active {
+    background: rgba(99,102,241,.18);
+    color: #a5b4fc;
+    border: 1px solid rgba(99,102,241,.3);
+}
+.fb-tab-badge {
+    background: rgba(248,113,113,.25);
+    color: #f87171;
+    font-size: .7rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 6px;
+    min-width: 22px;
+    text-align: center;
+}
+
+/* ── Card ─────────────────────────────────────────────────────────────────── */
+.fb-card {
+    background: rgba(255, 255, 255, .035);
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 20px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    box-shadow: 0 4px 40px rgba(0,0,0,.2);
+}
+
+/* ── Field ────────────────────────────────────────────────────────────────── */
+.fb-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.fb-label {
+    font-size: .75rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .45);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+}
+.fb-required { color: #f87171; }
+.fb-opt {
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    color: rgba(255, 255, 255, .3);
+    font-size: .74rem;
+}
+
+/* ── Category pills ───────────────────────────────────────────────────────── */
+.fb-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+.fb-cat-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.09);
+    color: rgba(255,255,255,.55);
+    padding: 8px 15px;
+    border-radius: 10px;
+    font-size: .84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .15s;
+    font-family: inherit;
+}
+.fb-cat-btn:hover { background: rgba(255,255,255,.09); color: #fff; }
+.fb-cat-btn.active { background: rgba(99,102,241,.18); border-color: rgba(99,102,241,.45); color: #a5b4fc; }
+
+.fb-cat-btn[data-value="bug"].active        { background: rgba(248,113,113,.14); border-color: rgba(248,113,113,.4); color: #f87171; }
+.fb-cat-btn[data-value="feature"].active    { background: rgba(251,191,36,.12);  border-color: rgba(251,191,36,.4);  color: #fbbf24; }
+.fb-cat-btn[data-value="ui"].active         { background: rgba(167,139,250,.14); border-color: rgba(167,139,250,.4); color: #c4b5fd; }
+.fb-cat-btn[data-value="performance"].active{ background: rgba(52,211,153,.12);  border-color: rgba(52,211,153,.4);  color: #6ee7b7; }
+.fb-cat-btn[data-value="other"].active      { background: rgba(156,163,175,.12); border-color: rgba(156,163,175,.4); color: #d1d5db; }
+
+/* ── Inputs ───────────────────────────────────────────────────────────────── */
+.fb-input,
+.fb-textarea {
+    width: 100%;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    color: #fff;
+    padding: 11px 14px;
+    border-radius: 11px;
+    font-size: .92rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .18s, background .18s;
+    box-sizing: border-box;
+}
+.fb-input:focus,
+.fb-textarea:focus {
+    border-color: rgba(99,102,241,.55);
+    background: rgba(99,102,241,.06);
+}
+.fb-input::placeholder,
+.fb-textarea::placeholder { color: rgba(255,255,255,.25); }
+.fb-textarea { resize: vertical; min-height: 130px; line-height: 1.65; }
+.fb-char-hint { font-size: .72rem; color: rgba(255,255,255,.28); text-align: right; margin-top: -4px; }
+
+/* ── Attach button ────────────────────────────────────────────────────────── */
+.fb-attach-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,.055);
+    border: 1px solid rgba(255,255,255,.11);
+    color: rgba(255,255,255,.65);
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-size: .86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .15s;
+    width: fit-content;
+}
+.fb-attach-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+/* ── Attachment preview ───────────────────────────────────────────────────── */
+.fb-attach-preview { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.fb-attach-item {
+    position: relative;
+    width: 88px; height: 88px;
+    border-radius: 10px; overflow: hidden;
+    background: rgba(0,0,0,.4);
+    border: 1px solid rgba(255,255,255,.1);
+}
+.fb-attach-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fb-attach-remove {
+    position: absolute; top: 4px; right: 4px;
+    background: rgba(248,113,113,.85);
+    border: none; color: #fff;
+    width: 22px; height: 22px;
+    border-radius: 5px; font-size: .7rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+}
+.fb-attach-remove:hover { background: #f87171; }
+
+/* ── Toggle ───────────────────────────────────────────────────────────────── */
+.fb-toggle-row { display: flex; align-items: center; gap: 12px; cursor: pointer; width: fit-content; }
+.fb-checkbox-raw { display: none; }
+.fb-toggle-track {
+    position: relative; width: 40px; height: 22px;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 11px; flex-shrink: 0;
+    transition: background .2s, border-color .2s;
+}
+.fb-checkbox-raw:checked + .fb-toggle-track {
+    background: rgba(99,102,241,.5);
+    border-color: rgba(99,102,241,.6);
+}
+.fb-toggle-knob {
+    position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    background: rgba(255,255,255,.55); border-radius: 50%;
+    transition: transform .2s, background .2s;
+}
+.fb-toggle-row:has(.fb-checkbox-raw:checked) .fb-toggle-knob {
+    transform: translateX(18px); background: #fff;
+}
+.fb-toggle-text { font-size: .9rem; color: rgba(255,255,255,.7); user-select: none; }
+
+/* ── Contact Email Row ────────────────────────────────────────────────────── */
+.fb-email-row { animation: fb-slide-down .2s ease; }
+@keyframes fb-slide-down {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.fb-email-hint {
+    display: flex; align-items: center; gap: 7px;
+    color: rgba(255,255,255,.35); font-size: .76rem;
+}
+.fb-email-hint i { color: #a5b4fc; }
+
+/* ── Device consent box ───────────────────────────────────────────────────── */
+.fb-consent-box {
+    background: rgba(99,102,241,.06);
+    border: 1px solid rgba(99,102,241,.18);
+    border-radius: 13px; padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+}
+.fb-consent-header {
+    display: flex; align-items: center; gap: 9px;
+    color: #a5b4fc; font-size: .9rem; font-weight: 600;
+}
+.fb-consent-desc {
+    color: rgba(255,255,255,.5); font-size: .83rem; line-height: 1.65; margin: 0;
+}
+.fb-consent-desc strong { color: rgba(255,255,255,.72); }
+.fb-consent-check-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    cursor: pointer; font-size: .86rem; color: rgba(255,255,255,.65); user-select: none;
+}
+.fb-consent-check-box {
+    flex-shrink: 0; width: 18px; height: 18px;
+    border-radius: 5px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.18);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .65rem; color: transparent;
+    transition: background .18s, border-color .18s, color .18s;
+    margin-top: 1px;
+}
+.fb-consent-check-row:has(#fbDeviceConsent:checked) .fb-consent-check-box {
+    background: rgba(99,102,241,.55); border-color: rgba(99,102,241,.7); color: #fff;
+}
+
+/* ── Privacy consent ──────────────────────────────────────────────────────── */
+.fb-privacy-box {
+    background: rgba(248,113,113,.05);
+    border: 1px solid rgba(248,113,113,.22);
+    border-radius: 13px; padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+    transition: border-color .2s, background .2s;
+}
+.fb-privacy-box.consented {
+    background: rgba(74,222,128,.05);
+    border-color: rgba(74,222,128,.22);
+}
+.fb-privacy-header {
+    display: flex; align-items: center; gap: 9px;
+    color: #f87171; font-size: .9rem; font-weight: 700;
+    transition: color .2s;
+}
+.fb-privacy-box.consented .fb-privacy-header { color: #4ade80; }
+.fb-privacy-desc {
+    color: rgba(255,255,255,.45); font-size: .82rem; line-height: 1.65; margin: 0;
+}
+.fb-privacy-check-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    cursor: pointer; font-size: .86rem; color: rgba(255,255,255,.8); user-select: none;
+}
+.fb-privacy-check-box {
+    flex-shrink: 0; width: 18px; height: 18px;
+    border-radius: 5px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(248,113,113,.38);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .65rem; color: transparent;
+    transition: background .18s, border-color .18s, color .18s;
+    margin-top: 1px;
+}
+.fb-privacy-check-row:has(#fbPrivacyConsent:checked) .fb-privacy-check-box {
+    background: rgba(74,222,128,.55); border-color: rgba(74,222,128,.7); color: #fff;
+}
+
+/* ── Alert ────────────────────────────────────────────────────────────────── */
+.fb-alert {
+    padding: 12px 16px; border-radius: 11px; font-size: .88rem; font-weight: 500;
+    line-height: 1.5;
+}
+.fb-alert.fb-alert-error  { background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.28); color: #f87171; }
+.fb-alert.fb-alert-success{ background: rgba(74,222,128,.1);  border: 1px solid rgba(74,222,128,.28);  color: #4ade80; }
+
+/* ── Submit button ────────────────────────────────────────────────────────── */
+.fb-submit-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    width: 100%; padding: 13px 0;
+    background: linear-gradient(135deg, rgba(99,102,241,.5), rgba(139,92,246,.45));
+    border: 1px solid rgba(99,102,241,.5);
+    color: #fff; font-size: .95rem; font-weight: 700; border-radius: 12px;
+    cursor: pointer; transition: opacity .18s, transform .15s;
+    font-family: inherit;
+}
+.fb-submit-btn:hover:not(:disabled) { opacity: .88; }
+.fb-submit-btn:active:not(:disabled) { transform: scale(.98); }
+.fb-submit-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   MY TICKETS PANEL
+════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Loading / Empty ──────────────────────────────────────────────────────── */
+.fb-loading {
+    text-align: center; padding: 48px 20px;
+    color: rgba(255,255,255,.4); font-size: .9rem;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.fb-empty {
+    text-align: center; padding: 60px 20px;
+    color: rgba(255,255,255,.35);
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.fb-empty i { color: rgba(255,255,255,.2); }
+.fb-empty p { font-size: .92rem; margin: 0; }
+.fb-link-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(99,102,241,.15);
+    border: 1px solid rgba(99,102,241,.3);
+    color: #a5b4fc; padding: 9px 18px;
+    border-radius: 10px; font-size: .87rem; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: .15s;
+}
+.fb-link-btn:hover { background: rgba(99,102,241,.25); }
+
+/* ── Ticket summary card ──────────────────────────────────────────────────── */
+.my-ticket-card {
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 16px; overflow: hidden;
+    margin-bottom: 12px;
+    transition: border-color .18s;
+}
+.my-ticket-card.expanded { border-color: rgba(99,102,241,.35); }
+.my-ticket-card-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 20px; cursor: pointer;
+    user-select: none;
+    transition: background .15s;
+}
+.my-ticket-card-header:hover { background: rgba(255,255,255,.03); }
+.my-ticket-num {
+    font-size: .72rem; font-weight: 700;
+    color: rgba(255,255,255,.35);
+    letter-spacing: .05em; flex-shrink: 0;
+}
+.my-ticket-info { flex: 1; min-width: 0; }
+.my-ticket-subject {
+    font-size: .92rem; font-weight: 600; color: rgba(255,255,255,.9);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-bottom: 4px;
+}
+.my-ticket-preview {
+    font-size: .8rem; color: rgba(255,255,255,.38);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.my-ticket-right {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0;
+}
+.my-ticket-status {
+    font-size: .75rem; font-weight: 700; padding: 3px 10px;
+    border-radius: 7px; border: 1px solid;
+}
+.my-ticket-date { font-size: .74rem; color: rgba(255,255,255,.28); }
+.my-ticket-chevron {
+    color: rgba(255,255,255,.3); font-size: .75rem; flex-shrink: 0;
+    transition: transform .2s;
+}
+.my-ticket-card.expanded .my-ticket-chevron { transform: rotate(180deg); }
+
+/* ── Ticket thread (expanded) ─────────────────────────────────────────────── */
+.my-ticket-thread {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid rgba(255,255,255,.06);
+}
+.my-ticket-card.expanded .my-ticket-thread { display: block; }
+
+.ticket-thread-meta {
+    padding: 14px 0 18px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+.ticket-thread-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: .76rem; padding: 4px 11px; border-radius: 8px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+    color: rgba(255,255,255,.6);
+}
+
+/* ── Conversation bubbles ─────────────────────────────────────────────────── */
+.thread-messages { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+
+/* Original ticket message — highlighted differently */
+.thread-original {
+    background: rgba(99,102,241,.07);
+    border: 1px solid rgba(99,102,241,.2);
+    border-radius: 14px 14px 14px 4px;
+    padding: 14px 16px;
+}
+.thread-original-label {
+    font-size: .72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .06em; color: rgba(99,102,241,.7); margin-bottom: 8px;
+}
+.thread-original-body { font-size: .9rem; color: rgba(255,255,255,.8); line-height: 1.6; white-space: pre-wrap; }
+
+/* Bubble: admin reply (left side) */
+.thread-bubble {
+    display: flex; gap: 10px; align-items: flex-start;
+}
+.thread-bubble-avatar {
+    flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem;
+}
+.thread-bubble.admin-reply .thread-bubble-avatar {
+    background: rgba(99,102,241,.2); color: #a5b4fc;
+}
+.thread-bubble.user-reply { flex-direction: row-reverse; }
+.thread-bubble.user-reply .thread-bubble-avatar {
+    background: rgba(52,211,153,.18); color: #6ee7b7;
+}
+.thread-bubble-content { max-width: 80%; }
+.thread-bubble.user-reply .thread-bubble-content { align-items: flex-end; display: flex; flex-direction: column; }
+.thread-bubble-meta {
+    font-size: .72rem; color: rgba(255,255,255,.32);
+    margin-bottom: 5px; display: flex; gap: 8px; align-items: center;
+}
+.thread-bubble.user-reply .thread-bubble-meta { flex-direction: row-reverse; }
+.thread-bubble-name { font-weight: 600; color: rgba(255,255,255,.5); }
+.thread-bubble-body {
+    font-size: .88rem; line-height: 1.6; padding: 11px 14px; border-radius: 12px;
+    white-space: pre-wrap; word-break: break-word;
+}
+.thread-bubble.admin-reply .thread-bubble-body {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.1);
+    color: rgba(255,255,255,.85);
+    border-radius: 4px 12px 12px 12px;
+}
+.thread-bubble.user-reply .thread-bubble-body {
+    background: rgba(99,102,241,.16);
+    border: 1px solid rgba(99,102,241,.28);
+    color: rgba(255,255,255,.9);
+    border-radius: 12px 4px 12px 12px;
+}
+
+/* Ticket attachments in thread */
+.thread-attachments {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+}
+.thread-attach-img {
+    width: 80px; height: 80px; border-radius: 8px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.1); display: block;
+}
+.thread-attach-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ── Closed / no-reply notice ─────────────────────────────────────────────── */
+.thread-closed-notice {
+    display: flex; align-items: center; gap: 9px;
+    background: rgba(107,114,128,.08); border: 1px solid rgba(107,114,128,.2);
+    color: rgba(255,255,255,.4); padding: 12px 16px; border-radius: 11px;
+    font-size: .85rem; margin-top: 4px;
+}
+
+/* ── User reply compose ───────────────────────────────────────────────────── */
+.thread-reply-compose { margin-top: 4px; display: flex; flex-direction: column; gap: 8px; }
+.thread-reply-compose textarea {
+    width: 100%;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 11px; padding: 11px 14px;
+    color: #fff; font-size: .88rem; font-family: inherit;
+    outline: none; resize: vertical; min-height: 80px; line-height: 1.6;
+    box-sizing: border-box;
+    transition: border-color .18s;
+}
+.thread-reply-compose textarea:focus {
+    border-color: rgba(99,102,241,.5);
+    background: rgba(99,102,241,.05);
+}
+.thread-reply-compose textarea::placeholder { color: rgba(255,255,255,.25); }
+.thread-reply-send {
+    align-self: flex-end;
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(99,102,241,.2);
+    border: 1px solid rgba(99,102,241,.4);
+    color: #a5b4fc; padding: 9px 18px; border-radius: 10px;
+    font-size: .86rem; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: .15s;
+}
+.thread-reply-send:hover:not(:disabled) { background: rgba(99,102,241,.32); color: #c4b5fd; }
+.thread-reply-send:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+    .fb-page { padding: 24px 12px 80px; }
+    .fb-card { padding: 18px 16px 22px; }
+    .fb-hero-title { font-size: 1.65rem; }
+    .fb-categories { gap: 6px; }
+    .fb-cat-btn { padding: 7px 11px; font-size: .8rem; }
+    .my-ticket-card-header { padding: 13px 14px; gap: 10px; }
+    .my-ticket-thread { padding: 0 14px 16px; }
+    .thread-bubble-content { max-width: 90%; }
+    .fb-tab { font-size: .83rem; padding: 9px 10px; }
+}

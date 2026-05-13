@@ -1,54 +1,240 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Feedback | FlazOfficial26</title>
+    <title>Support Tickets | FlazOfficial26</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/css/global.css">
-    <link rel="stylesheet" href="/css/pages/home.css">
+    <link rel="stylesheet" href="/css/pages/feedback.css">
+    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon">
     <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
 </head>
 <body>
-    <%- include('partials/sidebar', { isLoggedIn }) %>
-    <div class="content">
-        <div class="fav-card" style="max-width:600px; margin: 80px auto; padding: 2.5rem;">
-            <h2 style="margin-bottom:10px">Your Voice Matters</h2>
-            <p style="opacity:0.6; margin-bottom:25px">Send feedback directly to the developers.</p>
-            
-            <textarea id="fb-text" class="admin-input" style="width:100%; min-height:150px; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:#fff; padding:15px; border-radius:12px; resize:none" placeholder="What's on your mind?"></textarea>
-            
-            <% if (isLoggedIn) { %>
-                <div style="margin: 15px 0; display:flex; align-items:center; gap:10px">
-                    <input type="checkbox" id="fb-anon-check">
-                    <label for="fb-anon-check" style="font-size:0.9rem; cursor:pointer">Post as Anonymous</label>
-                </div>
-            <% } %>
+<%- include('partials/sidebar', { isLoggedIn }) %>
 
-            <button onclick="sendFeedback()" class="btn-main" style="width:100%; margin-top:10px">
-                Submit Feedback
-            </button>
-            <p id="fb-response" style="margin-top:15px; text-align:center; display:none"></p>
+<div class="content">
+<div class="fb-page">
+
+    <!-- ── Hero ─────────────────────────────────────────────────────────── -->
+    <div class="fb-hero">
+        <div class="fb-hero-icon-wrap">
+            <div class="fb-hero-icon"><i class="fa-solid fa-headset"></i></div>
+            <div class="fb-hero-glow"></div>
         </div>
+        <h1 class="fb-hero-title">Feedback</h1>
+        <p class="fb-hero-sub">
+            Report bugs, request features, or share feedback with the developer team.
+            We read every ticket. For sure.
+        </p>
+        <% if (!isLoggedIn) { %>
+        <div class="fb-guest-notice">
+            <i class="fa-solid fa-circle-info"></i>
+            Submitting as guest &mdash; <a href="/login" class="fb-link">log in</a> to attach screenshots and track your ticket.
+        </div>
+        <% } %>
     </div>
-    <script>
-    async function sendFeedback() {
-        const message = document.getElementById('fb-text').value;
-        const isAnonymous = document.getElementById('fb-anon-check')?.checked || false;
-        if(!message.trim()) return;
 
-        const res = await fetch('/api/feedback', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ message, isAnonymous })
-        });
-        
-        if(res.ok) {
-            document.getElementById('fb-text').value = '';
-            const resp = document.getElementById('fb-response');
-            resp.innerText = "Thank you! Your feedback has been sent.";
-            resp.style.display = "block";
-            resp.style.color = "#4ade80";
-        }
-    }
-    </script>
+    <!-- ── Tab bar (only when logged in) ────────────────────────────────── -->
+    <% if (isLoggedIn) { %>
+    <div class="fb-tab-bar">
+        <button class="fb-tab active" id="tabSubmit" onclick="switchFbTab('submit')">
+            <i class="fa-solid fa-pen-to-square"></i> New Ticket
+        </button>
+        <button class="fb-tab" id="tabMyTickets" onclick="switchFbTab('my-tickets')">
+            <i class="fa-solid fa-inbox"></i> My Tickets
+            <span class="fb-tab-badge" id="myTicketsBadge" style="display:none"></span>
+        </button>
+    </div>
+    <% } %>
+
+    <!-- ── Alert ─────────────────────────────────────────────────────────── -->
+    <div id="fbAlert" class="fb-alert" style="display:none;margin-bottom:16px"></div>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         PANEL 1 — SUBMIT NEW TICKET
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <div id="fbPanelSubmit">
+
+    <!-- Form card -->
+    <div class="fb-card">
+
+        <!-- Category -->
+        <div class="fb-field">
+            <span class="fb-label">Category <span class="fb-required">*</span></span>
+            <div class="fb-categories">
+                <button class="fb-cat-btn active" data-value="general">
+                    <i class="fa-solid fa-comment"></i> General
+                </button>
+                <button class="fb-cat-btn" data-value="bug">
+                    <i class="fa-solid fa-bug"></i> Bug Report
+                </button>
+                <button class="fb-cat-btn" data-value="feature">
+                    <i class="fa-solid fa-lightbulb"></i> Feature
+                </button>
+                <button class="fb-cat-btn" data-value="ui">
+                    <i class="fa-solid fa-palette"></i> UI&nbsp;/&nbsp;Design
+                </button>
+                <button class="fb-cat-btn" data-value="performance">
+                    <i class="fa-solid fa-gauge-high"></i> Performance
+                </button>
+                <button class="fb-cat-btn" data-value="other">
+                    <i class="fa-solid fa-ellipsis"></i> Other
+                </button>
+            </div>
+        </div>
+
+        <!-- Subject -->
+        <div class="fb-field">
+            <label class="fb-label" for="fbSubject">
+                Subject <span class="fb-opt">(optional)</span>
+            </label>
+            <input
+                id="fbSubject"
+                class="fb-input"
+                type="text"
+                maxlength="120"
+                placeholder="Brief summary of your ticket…"
+                oninput="updateHint('fbSubject','subjectHint',120)"
+            >
+            <div id="subjectHint" class="fb-char-hint">0 / 120</div>
+        </div>
+
+        <!-- Message -->
+        <div class="fb-field">
+            <label class="fb-label" for="fbMessage">
+                Message <span class="fb-required">*</span>
+            </label>
+            <textarea
+                id="fbMessage"
+                class="fb-textarea"
+                maxlength="2000"
+                placeholder="Describe your issue or feedback in detail…"
+                oninput="updateHint('fbMessage','messageHint',2000)"
+            ></textarea>
+            <div id="messageHint" class="fb-char-hint">0 / 2000</div>
+        </div>
+
+        <% if (isLoggedIn) { %>
+        <!-- Attachments -->
+        <div class="fb-field">
+            <span class="fb-label">Attachments <span class="fb-opt">(optional · max 3 images · 5 MB each)</span></span>
+            <label class="fb-attach-btn" for="fbFiles">
+                <i class="fa-solid fa-paperclip"></i> Attach Screenshots
+                <input type="file" id="fbFiles" accept="image/*" multiple
+                    style="display:none" onchange="handleFbFiles(this.files)">
+            </label>
+            <div id="fbAttachPreview" class="fb-attach-preview"></div>
+        </div>
+
+        <!-- Anonymous toggle -->
+        <div class="fb-field">
+            <span class="fb-label">Identity</span>
+            <label class="fb-toggle-row">
+                <input type="checkbox" id="fbAnon" class="fb-checkbox-raw">
+                <div class="fb-toggle-track"><div class="fb-toggle-knob"></div></div>
+                <span class="fb-toggle-text">Submit anonymously (your username won't be attached)</span>
+            </label>
+        </div>
+
+        <!-- Contact email -->
+        <div class="fb-email-row fb-field" id="fbEmailRow">
+            <label class="fb-label" for="fbContactEmail">
+                Contact Email <span class="fb-opt">(optional — for follow-up)</span>
+            </label>
+            <input id="fbContactEmail" class="fb-input" type="email" placeholder="your@email.com">
+            <div class="fb-email-hint">
+                <i class="fa-solid fa-lock"></i>
+                Only visible to admins. Never shared publicly.
+            </div>
+        </div>
+        <% } %>
+
+        <!-- Device info consent -->
+        <div class="fb-consent-box">
+            <div class="fb-consent-header">
+                <i class="fa-solid fa-microchip"></i>
+                Help us debug faster
+            </div>
+            <p class="fb-consent-desc">
+                Sharing your device info lets us reproduce issues more accurately.
+                This includes your <strong>browser, OS, screen resolution, timezone</strong> and <strong>language</strong>.
+                Your IP is recorded server-side for abuse prevention regardless.
+            </p>
+            <label class="fb-consent-check-row">
+                <input type="checkbox" id="fbDeviceConsent" class="fb-checkbox-raw" style="display:none">
+                <div class="fb-consent-check-box"><i class="fa-solid fa-check"></i></div>
+                <span>Yes, include my device and region information</span>
+            </label>
+        </div>
+
+        <!-- Privacy consent -->
+        <div class="fb-privacy-box" id="fbPrivacyBox">
+            <div class="fb-privacy-header">
+                <i class="fa-solid fa-shield-halved"></i>
+                Privacy &amp; Data Consent <span class="fb-required" style="margin-left:4px">Required</span>
+            </div>
+            <p class="fb-privacy-desc">
+                By submitting this ticket, you agree that the information you provide may be stored and
+                reviewed by the FlazOfficial26 team to address your feedback. We will not share your data
+                with third parties.
+            </p>
+            <label class="fb-privacy-check-row" onclick="togglePrivacyBox()">
+                <input type="checkbox" id="fbPrivacyConsent" style="display:none">
+                <div class="fb-privacy-check-box"><i class="fa-solid fa-check"></i></div>
+                <span>I understand and agree — submit my ticket</span>
+            </label>
+        </div>
+
+        <!-- Submit -->
+        <button id="fbSubmitBtn" class="fb-submit-btn" onclick="submitFeedback()" disabled>
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Submit Ticket</span>
+        </button>
+
+    </div><!-- /.fb-card -->
+    </div><!-- /#fbPanelSubmit -->
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         PANEL 2 — MY TICKETS  (only rendered when logged in)
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <% if (isLoggedIn) { %>
+    <div id="fbPanelMyTickets" style="display:none">
+
+        <!-- Loading state -->
+        <div id="myTicketsLoading" class="fb-loading">
+            <i class="fa-solid fa-spinner fa-spin"></i> Loading your tickets…
+        </div>
+
+        <!-- Empty state -->
+        <div id="myTicketsEmpty" class="fb-empty" style="display:none">
+            <i class="fa-solid fa-inbox fa-2x"></i>
+            <p>You haven't submitted any tickets yet.</p>
+            <button class="fb-link-btn" onclick="switchFbTab('submit')">
+                <i class="fa-solid fa-pen-to-square"></i> Submit your first ticket
+            </button>
+        </div>
+
+        <!-- Ticket list -->
+        <div id="myTicketsList"></div>
+
+    </div><!-- /#fbPanelMyTickets -->
+    <% } %>
+
+</div><!-- /.fb-page -->
+</div><!-- /.content -->
+
+<%- include('partials/footer') %>
+<script src="/js/global.js"></script>
+<script src="/js/pages/feedback.js"></script>
+<script>
+// Toggle privacy box visual feedback
+function togglePrivacyBox() {
+    const cb  = document.getElementById('fbPrivacyConsent');
+    const box = document.getElementById('fbPrivacyBox');
+    setTimeout(() => {
+        if (cb.checked) box.classList.add('consented');
+        else            box.classList.remove('consented');
+    }, 0);
+}
+</script>
 </body>
 </html>

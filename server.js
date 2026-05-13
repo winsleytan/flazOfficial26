@@ -13,7 +13,8 @@ const {
     getChats,
     getPosts,
     getStories,
-    getAnnouncements
+    getAnnouncements,
+    getFeedback
 } = require('./db');
 
 const express = require('express');
@@ -964,21 +965,6 @@ app.get('/announcements', async (req, res) => {
         });
     }
 });
- 
-// app.get('/api/announcements', async (req, res) => {
-//     try {
-//         const announcements = await getAnnouncements().find({}).sort({ createdAt: -1 }).toArray();
-//         res.json({ announcements });
-//     } catch (e) { res.status(500).json({ error: 'Failed to fetch' }); }
-// });
-
-// app.get('/api/announcements', async (req, res) => {
-//     try {
-//         const limit = Math.min(parseInt(req.query.limit) || 5, 20);
-//         const docs = await getAnnouncements().find().sort({ createdAt: -1 }).limit(limit).toArray();
-//         res.json(docs);
-//     } catch (e) { res.status(500).json({ error: 'Failed to fetch announcements' }); }
-// });
 
 app.get('/api/announcements', async (req, res) => {
     try {
@@ -1011,6 +997,277 @@ app.get('/api/announcements', async (req, res) => {
 });
  
 // ═══════════════════════════════════════════════════════════════════════════
+//  FEEDBACK ROUTES
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ── Submit Feedback (public) ───────────────────────────────────────────────
+app.post('/api/feedback', async (req, res) => {
+    try {
+        const { category, subject, message, contactEmail, isAnonymous, attachments, deviceInfo } = req.body;
+
+        // Basic validation
+        if (!message || !String(message).trim()) {
+            return res.status(400).json({ error: 'Message is required.' });
+        }
+        if (String(message).trim().length < 10) {
+            return res.status(400).json({ error: 'Message is too short (minimum 10 characters).' });
+        }
+
+        const loggedIn = isUserLoggedIn(req);
+
+        // Guests cannot attach files
+        if (!loggedIn && Array.isArray(attachments) && attachments.length > 0) {
+            return res.status(403).json({ error: 'You must be logged in to attach files.' });
+        }
+
+        // Sanitise attachments: max 3, images only (base64 data URIs)
+        const safeAttachments = loggedIn && Array.isArray(attachments)
+            ? attachments
+                .slice(0, 3)
+                .filter(a => a && typeof a.data === 'string' && /^data:image\/(png|jpe?g|gif|webp);base64,/.test(a.data))
+                .map(a => ({ name: String(a.name || 'attachment').substring(0, 80), data: a.data }))
+            : [];
+
+        // Collect server-side metadata
+        const ip        = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.ip || 'unknown';
+        const userAgent = (req.headers['user-agent'] || 'unknown').substring(0, 300);
+
+        // Build deviceInfo only when user consented
+        let safeDeviceInfo = null;
+        if (deviceInfo && typeof deviceInfo === 'object') {
+            safeDeviceInfo = {
+                browser:   String(deviceInfo.browser  || 'unknown').substring(0, 100),
+                os:        String(deviceInfo.os        || 'unknown').substring(0, 100),
+                screen:    String(deviceInfo.screen    || 'unknown').substring(0, 30),
+                timezone:  String(deviceInfo.timezone  || 'unknown').substring(0, 60),
+                language:  String(deviceInfo.language  || 'unknown').substring(0, 20),
+                ip,
+                userAgent,
+            };
+        }
+
+        const VALID_CATEGORIES = ['general', 'bug', 'feature', 'ui', 'performance', 'other'];
+        // Validate contact email format if provided
+        const safeContactEmail = (!isAnonymous && contactEmail && typeof contactEmail === 'string')
+            ? (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim()) ? contactEmail.trim().substring(0, 200) : '')
+            : '';
+
+        const doc = {
+            category:     VALID_CATEGORIES.includes(category) ? category : 'general',
+            subject:      subject ? String(subject).trim().substring(0, 120) : '',
+            message:      String(message).trim().substring(0, 2000),
+            authorId:     loggedIn && !isAnonymous ? req.session.userId : null,
+            isAnonymous:  !loggedIn || !!isAnonymous,
+            contactEmail: safeContactEmail,
+            attachments:  safeAttachments,
+            deviceInfo:   safeDeviceInfo,
+            replies:      [],
+            status:       'new',
+            createdAt:    new Date(),
+        };
+
+        const result = await getFeedback().insertOne(doc);
+        // Return a short human-readable ticket ID (last 6 chars of the ObjectId)
+        const ticketId = String(result.insertedId).slice(-6).toUpperCase();
+        res.json({ success: true, ticketId });
+    } catch (err) {
+        console.error('Feedback submit error:', err);
+        res.status(500).json({ error: 'Failed to submit feedback. Please try again.' });
+    }
+});
+
+// ── Admin: List feedback ───────────────────────────────────────────────────
+app.get('/api/admin/feedback', requireAdmin, async (req, res) => {
+    try {
+        const page   = Math.max(1, parseInt(req.query.page) || 1);
+        const limit  = 20;
+        const status = req.query.status;  // 'new' | 'read' | 'resolved' | omit = all
+
+        // Accept all statuses the admin UI can set, plus legacy 'new'/'read'
+        const VALID_STATUSES = ['new', 'open', 'in_progress', 'on_hold', 'resolved', 'closed', 'read'];
+        const query = VALID_STATUSES.includes(status) ? { status } : {};
+
+        const items = await getFeedback()
+            .find(query)
+            .sort({ createdAt: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .toArray();
+
+        const total = await getFeedback().countDocuments(query);
+
+        res.json({ feedback: items, total, page, pages: Math.ceil(total / limit) });
+    } catch (err) {
+        console.error('Admin feedback list error:', err);
+        res.status(500).json({ error: 'Failed to fetch feedback.' });
+    }
+});
+
+// ── Admin: Update status ───────────────────────────────────────────────────
+app.patch('/api/admin/feedback/:id/status', requireAdmin, async (req, res) => {
+    try {
+        const { status } = req.body;
+        // Accept all statuses the admin UI can set, plus legacy values
+        const VALID_STATUSES = ['new', 'open', 'in_progress', 'on_hold', 'resolved', 'closed', 'read'];
+        if (!VALID_STATUSES.includes(status)) {
+            return res.status(400).json({ error: 'Invalid status value.' });
+        }
+        const result = await getFeedback().updateOne(
+            { _id: new ObjectId(req.params.id) },
+            { $set: { status } }
+        );
+        if (result.matchedCount === 0) return res.status(404).json({ error: 'Feedback not found.' });
+        res.json({ success: true });
+    } catch (err) {
+        console.error('Admin feedback status error:', err);
+        res.status(500).json({ error: 'Failed to update status.' });
+    }
+});
+
+// ── Admin: Delete feedback ─────────────────────────────────────────────────
+app.delete('/api/admin/feedback/:id', requireAdmin, async (req, res) => {
+    try {
+        const result = await getFeedback().deleteOne({ _id: new ObjectId(req.params.id) });
+        if (result.deletedCount === 0) return res.status(404).json({ error: 'Feedback not found.' });
+        res.json({ success: true });
+    } catch (err) {
+        console.error('Admin feedback delete error:', err);
+        res.status(500).json({ error: 'Failed to delete feedback.' });
+    }
+});
+
+// ── Admin: Add reply to ticket ─────────────────────────────────────────────
+app.post('/api/admin/feedback/:id/reply', requireAdmin, async (req, res) => {
+    try {
+        const { message } = req.body;
+        if (!message || !String(message).trim()) {
+            return res.status(400).json({ error: 'Reply message is required.' });
+        }
+
+        // Guard: anonymous tickets with no contact email cannot receive replies
+        const ticket = await getFeedback().findOne({ _id: new ObjectId(req.params.id) });
+        if (!ticket) return res.status(404).json({ error: 'Feedback not found.' });
+        if (ticket.isAnonymous && !ticket.contactEmail) {
+            return res.status(403).json({
+                error: 'This ticket was submitted anonymously with no contact email. Replies are not available.'
+            });
+        }
+
+        const reply = {
+            authorId:  req.session.userId,
+            type: 'admin',
+            message:   String(message).trim().substring(0, 4000),
+            createdAt: new Date(),
+        };
+        const updateResult = await getFeedback().updateOne(
+            { _id: ticket._id },
+            {
+                $push: { replies: reply },
+                $set:  { updatedAt: new Date() },
+            }
+        );
+        if (updateResult.matchedCount === 0) return res.status(404).json({ error: 'Feedback not found.' });
+        res.json({ success: true, reply });
+    } catch (err) {
+        console.error('Admin feedback reply error:', err);
+        res.status(500).json({ error: 'Failed to add reply.' });
+    }
+});
+
+// ── User: list own tickets (non-anonymous, logged-in) ──────────────────────
+app.get('/api/feedback/my-tickets', requireLogin, async (req, res) => {
+    try {
+        const tickets = await getFeedback()
+            .find({ authorId: req.session.userId, isAnonymous: false })
+            .sort({ updatedAt: -1, createdAt: -1 })
+            .project({ attachments: 0 }) // omit heavy base64 in list view
+            .toArray();
+        res.json({ tickets });
+    } catch (err) {
+        console.error('My tickets error:', err);
+        res.status(500).json({ error: 'Failed to fetch tickets.' });
+    }
+});
+ 
+// ── User: get single ticket with full detail (attachments etc.) ────────────
+app.get('/api/feedback/:id', requireLogin, async (req, res) => {
+    try {
+        const ticket = await getFeedback().findOne({ _id: new ObjectId(req.params.id) });
+        if (!ticket) return res.status(404).json({ error: 'Ticket not found.' });
+        if (ticket.authorId !== req.session.userId)
+            return res.status(403).json({ error: 'Access denied.' });
+        // Strip internal notes before sending to user
+        const { internalNotes, ...safeTicket } = ticket;
+        res.json({ ticket: safeTicket });
+    } catch (err) {
+        console.error('Ticket detail error:', err);
+        res.status(500).json({ error: 'Failed to fetch ticket.' });
+    }
+});
+ 
+// ── User: reply to own open ticket ────────────────────────────────────────
+app.post('/api/feedback/:id/reply', requireLogin, async (req, res) => {
+    try {
+        const { message } = req.body;
+        if (!message || !String(message).trim())
+            return res.status(400).json({ error: 'Reply message is required.' });
+        if (String(message).trim().length < 2)
+            return res.status(400).json({ error: 'Message too short.' });
+ 
+        const ticket = await getFeedback().findOne({ _id: new ObjectId(req.params.id) });
+        if (!ticket) return res.status(404).json({ error: 'Ticket not found.' });
+        if (ticket.authorId !== req.session.userId)
+            return res.status(403).json({ error: 'Not your ticket.' });
+        if (ticket.status === 'closed')
+            return res.status(403).json({ error: 'This ticket is closed and cannot receive new replies.' });
+ 
+        const reply = {
+            authorId:  req.session.userId,
+            type:      'user',
+            message:   String(message).trim().substring(0, 2000),
+            createdAt: new Date(),
+        };
+ 
+        // If ticket was resolved and user replies, re-open it
+        const newStatus = ticket.status === 'resolved' ? 'open' : ticket.status;
+ 
+        await getFeedback().updateOne(
+            { _id: ticket._id },
+            { $push: { replies: reply }, $set: { updatedAt: new Date(), status: newStatus } }
+        );
+        res.json({ success: true, reply });
+    } catch (err) {
+        console.error('User reply error:', err);
+        res.status(500).json({ error: 'Failed to post reply.' });
+    }
+});
+ 
+// ── Admin: post internal-only note (not visible to user) ──────────────────
+app.post('/api/admin/feedback/:id/internal-note', requireAdmin, async (req, res) => {
+    try {
+        const { message } = req.body;
+        if (!message || !String(message).trim())
+            return res.status(400).json({ error: 'Note message is required.' });
+ 
+        const note = {
+            authorId:  req.session.userId,
+            message:   String(message).trim().substring(0, 4000),
+            createdAt: new Date(),
+        };
+ 
+        const result = await getFeedback().updateOne(
+            { _id: new ObjectId(req.params.id) },
+            { $push: { internalNotes: note }, $set: { updatedAt: new Date() } }
+        );
+        if (result.matchedCount === 0) return res.status(404).json({ error: 'Ticket not found.' });
+        res.json({ success: true, note });
+    } catch (err) {
+        console.error('Internal note error:', err);
+        res.status(500).json({ error: 'Failed to post internal note.' });
+    }
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
 //  ADMIN ROUTES
 // ═══════════════════════════════════════════════════════════════════════════
  
@@ -1020,11 +1277,13 @@ app.get('/admin', requireAdmin, (req, res) => {
  
 app.get('/api/admin/stats', requireAdmin, async (req, res) => {
     try {
-        const [userCount, postCount, storyCount, announcementCount] = await Promise.all([
+        const [userCount, postCount, storyCount, announcementCount, openFeedbackCount] = await Promise.all([
             getUsers().countDocuments(),
             getPosts().countDocuments({ isDeleted: { $ne: true } }),
             getStories().countDocuments({ expiresAt: { $gt: new Date() } }),
-            getAnnouncements().countDocuments()
+            getAnnouncements().countDocuments(),
+            // Count both 'new' (never viewed) and 'open' (viewed but unresolved)
+            getFeedback().countDocuments({ status: { $in: ['new', 'open'] } })
         ]);
         const bannedCount = await getUsers().countDocuments({ isBanned: true });
         const reportedCount = await getPosts().countDocuments({ 'reports.0': { $exists: true }, isDeleted: { $ne: true } });
@@ -1032,6 +1291,7 @@ app.get('/api/admin/stats', requireAdmin, async (req, res) => {
         const memUsage = process.memoryUsage();
         res.json({
             userCount, postCount, storyCount, announcementCount, bannedCount, reportedCount,
+            openFeedbackCount,
             uptime: uptimeSeconds,
             memory: {
                 used: Math.round(memUsage.heapUsed / 1024 / 1024),
@@ -1240,11 +1500,6 @@ app.get('/api/uptime', async (req, res) => {
         return res.status(500).json({ error: 'Failed to fetch' });
     }
 });
-
-
-
-// app.get('/announcements', (req, res) => res.render('announcements', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
-
 
 app.get('/feeds', async (req, res) => {
   const isAdmin = isUserLoggedIn(req) && (await getUsers().findOne({ id: req.session.userId }))?.role === 'admin';

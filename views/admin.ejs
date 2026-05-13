@@ -15,7 +15,7 @@
     <div class="admin-header">
         <div>
             <h1 class="admin-title"><i class="fa-solid fa-shield-halved"></i> Admin Panel</h1>
-            <p class="admin-subtitle">Manage users, posts, stories, and announcements</p>
+            <p class="admin-subtitle">Manage users, posts, stories, announcements and support tickets</p>
         </div>
         <span class="admin-badge">Logged in as <strong><%= user %></strong></span>
     </div>
@@ -28,6 +28,7 @@
         <div class="stat-card"><i class="fa-solid fa-bullhorn"></i><div><span id="statAnnouncements">—</span><small>Announcements</small></div></div>
         <div class="stat-card warn"><i class="fa-solid fa-ban"></i><div><span id="statBanned">—</span><small>Banned Users</small></div></div>
         <div class="stat-card warn"><i class="fa-solid fa-flag"></i><div><span id="statReported">—</span><small>Reported Posts</small></div></div>
+        <div class="stat-card info"><i class="fa-solid fa-ticket"></i><div><span id="statFeedback">—</span><small>Open Tickets</small></div></div>
         <div class="stat-card info"><i class="fa-solid fa-clock"></i><div><span id="statUptime">—</span><small>Uptime</small></div></div>
         <div class="stat-card info"><i class="fa-solid fa-memory"></i><div><span id="statMemory">—</span><small>Memory (MB)</small></div></div>
     </div>
@@ -37,6 +38,10 @@
         <button class="admin-tab active" onclick="switchTab('users', event)"><i class="fa-solid fa-users"></i> Users</button>
         <button class="admin-tab" onclick="switchTab('posts', event)"><i class="fa-solid fa-newspaper"></i> Posts</button>
         <button class="admin-tab" onclick="switchTab('announcements', event)"><i class="fa-solid fa-bullhorn"></i> Announcements</button>
+        <button class="admin-tab" onclick="switchTab('feedback', event)">
+            <i class="fa-solid fa-ticket"></i> Tickets
+            <span id="fbTabBadge" style="display:none;background:rgba(248,113,113,.25);color:#f87171;font-size:.7rem;padding:1px 7px;border-radius:6px;font-weight:700;margin-left:2px"></span>
+        </button>
     </div>
 
     <!-- Users Tab -->
@@ -81,6 +86,33 @@
             </button>
         </div>
         <div id="annList" class="ann-list"></div>
+    </div>
+
+    <!-- Feedback / Tickets Tab -->
+    <div class="tab-panel hidden" id="tab-feedback">
+        <div class="panel-toolbar">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn-admin-ghost fb-filter-btn active" data-status="" onclick="setFbFilter('', this)">All</button>
+                <button class="btn-admin-ghost fb-filter-btn" data-status="open" onclick="setFbFilter('open', this)">
+                    <i class="fa-solid fa-circle" style="font-size:.55rem;color:#f87171"></i> Open
+                </button>
+                <button class="btn-admin-ghost fb-filter-btn" data-status="in_progress" onclick="setFbFilter('in_progress', this)">
+                    <i class="fa-solid fa-circle" style="font-size:.55rem;color:#60a5fa"></i> In Progress
+                </button>
+                <button class="btn-admin-ghost fb-filter-btn" data-status="on_hold" onclick="setFbFilter('on_hold', this)">
+                    <i class="fa-solid fa-circle" style="font-size:.55rem;color:#fbbf24"></i> On Hold
+                </button>
+                <button class="btn-admin-ghost fb-filter-btn" data-status="resolved" onclick="setFbFilter('resolved', this)">
+                    <i class="fa-solid fa-circle" style="font-size:.55rem;color:#4ade80"></i> Resolved
+                </button>
+                <button class="btn-admin-ghost fb-filter-btn" data-status="closed" onclick="setFbFilter('closed', this)">
+                    <i class="fa-solid fa-circle" style="font-size:.55rem;color:#6b7280"></i> Closed
+                </button>
+            </div>
+        </div>
+        <!-- Ticket cards rendered here by JS -->
+        <div id="feedbackTicketList" class="ticket-list"></div>
+        <div class="pagination" id="feedbackPagination"></div>
     </div>
 </div>
 
@@ -131,11 +163,9 @@
 
         <input type="hidden" id="annEditId">
 
-        <!-- Title -->
         <label class="admin-label">Title *</label>
         <input class="admin-input" id="annTitle" placeholder="Announcement title…">
 
-        <!-- Changes — one bullet per line -->
         <label class="admin-label" style="margin-top:10px">
             Changes <span style="opacity:.5;font-weight:400;text-transform:none">(one item per line → bullet list)</span>
         </label>
@@ -143,13 +173,11 @@
             placeholder="Added user profiles&#10;Fixed sidebar bug&#10;Improved performance"
             rows="5"></textarea>
 
-        <!-- Known Issues -->
         <label class="admin-label" style="margin-top:10px">Known Issues <span style="opacity:.5;font-weight:400;text-transform:none">(optional)</span></label>
         <textarea class="admin-textarea" id="annKnownIssues"
             placeholder="Some features may not work as expected…"
             rows="2"></textarea>
 
-        <!-- Version + Tags row -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
             <div>
                 <label class="admin-label">Version</label>
@@ -161,13 +189,10 @@
             </div>
         </div>
 
-        <!-- ── Media Section ────────────────────────────────────────────── -->
         <div style="margin-top:14px">
             <label class="admin-label">
                 Media <span style="opacity:.5;font-weight:400;text-transform:none">(up to 10 images or videos)</span>
             </label>
-
-            <!-- Upload buttons row -->
             <div class="ann-media-actions">
                 <label class="btn-admin-ghost ann-media-btn" for="annMediaFileInput">
                     <i class="fa-solid fa-image"></i> Upload Images
@@ -183,29 +208,154 @@
                     <i class="fa-solid fa-link"></i> Video URL
                 </button>
             </div>
-
-            <!-- Video URL inline input (hidden by default) -->
-            <div id="annVideoUrlRow" style="display:none;margin-top:8px;display:none;gap:6px;align-items:center">
+            <div id="annVideoUrlRow" style="display:none;margin-top:8px;gap:6px;align-items:center">
                 <input class="admin-input" id="annVideoUrl" placeholder="https://example.com/video.mp4"
                     style="flex:1" onkeydown="if(event.key==='Enter')addVideoUrl()">
                 <button class="btn-admin-primary" style="white-space:nowrap" onclick="addVideoUrl()">
                     <i class="fa-solid fa-plus"></i> Add
                 </button>
             </div>
-
-            <!-- Media preview grid -->
             <div id="annMediaPreview" class="ann-media-preview">
                 <p class="ann-media-empty"><i class="fa-solid fa-photo-film"></i> No media added yet</p>
             </div>
         </div>
 
-        <!-- Error -->
         <div id="annError" class="post-error" style="display:none;margin-top:10px"></div>
 
         <div class="modal-footer" style="justify-content:flex-end;gap:8px;margin-top:14px">
             <button class="btn-admin-ghost" onclick="closeAnnModal()">Cancel</button>
             <button class="btn-admin-primary" onclick="submitAnnouncement()">
                 <i class="fa-solid fa-paper-plane"></i> Save
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ── Ticket Detail Modal ─────────────────────────────────────────────── -->
+<div class="modal-backdrop" id="fbDetailModal" onclick="closeFbModal(event)">
+    <div class="modal-box ticket-modal-box" onclick="event.stopPropagation()">
+
+        <!-- Modal header -->
+        <div class="modal-header">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <span id="fbDetailTicketNum" class="ticket-id-badge"></span>
+                <h3 id="fbDetailTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Ticket</h3>
+            </div>
+            <button class="modal-close-btn" onclick="closeFbModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- Meta pills -->
+        <div id="fbDetailMeta" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px"></div>
+
+        <!-- Original message -->
+        <label class="admin-label">Message</label>
+        <div id="fbDetailMessage" class="ticket-message-body"></div>
+
+        <!-- Contact email if provided -->
+        <div id="fbDetailEmailSection" style="display:none;margin-top:10px">
+            <label class="admin-label">Contact Email</label>
+            <div id="fbDetailEmail" class="ticket-contact-email"></div>
+        </div>
+
+        <!-- Attachments -->
+        <div id="fbDetailAttachSection" style="display:none;margin-top:14px">
+            <label class="admin-label" style="margin-bottom:8px">Attachments</label>
+            <div id="fbDetailAttachments" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+        </div>
+
+        <!-- Device Info -->
+        <div id="fbDetailDeviceSection" style="display:none;margin-top:14px">
+            <label class="admin-label" style="margin-bottom:8px">Device &amp; Region Info</label>
+            <div id="fbDetailDevice" class="ticket-device-grid"></div>
+        </div>
+
+        <!-- ── Conversation / Reply Thread ────────────────────────────── -->
+        <div id="fbReplyThread" style="margin-top:20px">
+
+            <!-- Inner tab bar: Conversation | Internal Notes -->
+            <div class="ticket-inner-tabs">
+                <button class="ticket-inner-tab active" id="fbTabConversation"
+                        onclick="switchTicketInnerTab('conversation')">
+                    <i class="fa-solid fa-comments"></i> Conversation
+                </button>
+                <button class="ticket-inner-tab" id="fbTabInternalNotes"
+                        onclick="switchTicketInnerTab('internal')">
+                    <i class="fa-solid fa-lock"></i> Internal Notes
+                    <span id="fbInternalBadge" style="display:none;background:rgba(251,191,36,.2);color:#fbbf24;font-size:.65rem;padding:1px 6px;border-radius:5px;font-weight:700;margin-left:3px"></span>
+                </button>
+            </div>
+
+            <!-- ── Conversation panel ────────────────────────────────── -->
+            <div id="fbPanelConversation">
+                <div id="fbRepliesList" class="ticket-replies-list"></div>
+
+                <!-- Reply compose box (hidden for anon/no-contact) -->
+                <div class="ticket-reply-compose" id="fbReplyCompose">
+                    <textarea
+                        id="fbReplyInput"
+                        class="admin-textarea"
+                        rows="3"
+                        placeholder="Write a reply visible to the user…"
+                        style="margin-bottom:8px"
+                    ></textarea>
+                    <div style="display:flex;justify-content:flex-end;gap:8px">
+                        <button class="btn-admin-primary" onclick="sendFbReply()">
+                            <i class="fa-solid fa-paper-plane"></i> Send Reply
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Internal Notes panel ─────────────────────────────── -->
+            <div id="fbPanelInternalNotes" style="display:none">
+                <!-- Notice banner -->
+                <div class="ticket-internal-notice">
+                    <i class="fa-solid fa-lock"></i>
+                    Internal notes are <strong>only visible to admins</strong> — users cannot see these.
+                </div>
+
+                <div id="fbInternalNotesList" class="ticket-replies-list"></div>
+
+                <div class="ticket-reply-compose">
+                    <textarea
+                        id="fbInternalNoteInput"
+                        class="admin-textarea"
+                        rows="3"
+                        placeholder="Post an internal note for other admins…"
+                        style="margin-bottom:8px"
+                    ></textarea>
+                    <div style="display:flex;justify-content:flex-end;gap:8px">
+                        <button class="btn-admin-warn" onclick="sendInternalNote()">
+                            <i class="fa-solid fa-note-sticky"></i> Post Note
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /#fbReplyThread -->
+
+        <!-- ── Status & Actions footer ───────────────────────────────── -->
+        <div class="modal-footer ticket-modal-footer" style="justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:16px">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                <span style="font-size:.75rem;color:rgba(255,255,255,.4);margin-right:4px">Set status:</span>
+                <button class="btn-admin-sm btn-ok"     onclick="setFbStatus(currentFbId,'open')">
+                    <i class="fa-solid fa-circle-dot"></i> Open
+                </button>
+                <button class="btn-admin-sm btn-ok"     onclick="setFbStatus(currentFbId,'in_progress')" style="background:rgba(96,165,250,.12);border-color:rgba(96,165,250,.3);color:#60a5fa">
+                    <i class="fa-solid fa-spinner"></i> In Progress
+                </button>
+                <button class="btn-admin-sm btn-warn"   onclick="setFbStatus(currentFbId,'on_hold')">
+                    <i class="fa-solid fa-pause"></i> On Hold
+                </button>
+                <button class="btn-admin-sm btn-ok"     onclick="setFbStatus(currentFbId,'resolved')">
+                    <i class="fa-solid fa-check"></i> Resolved
+                </button>
+                <button class="btn-admin-sm btn-danger" onclick="setFbStatus(currentFbId,'closed')" style="background:rgba(107,114,128,.12);border-color:rgba(107,114,128,.3);color:#9ca3af">
+                    <i class="fa-solid fa-xmark"></i> Closed
+                </button>
+            </div>
+            <button class="btn-admin-sm btn-danger" onclick="deleteFeedback(currentFbId)">
+                <i class="fa-solid fa-trash"></i> Delete
             </button>
         </div>
     </div>

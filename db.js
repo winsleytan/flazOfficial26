@@ -11,7 +11,7 @@ const client = new MongoClient(uri, {
 });
 
 let db;
-let users, chats, posts, stories, announcements;
+let users, chats, posts, stories, announcements, feedback;
 
 async function connectDB() {
   try {
@@ -22,12 +22,15 @@ async function connectDB() {
     posts         = db.collection("posts");
     stories       = db.collection("stories");
     announcements = db.collection("announcements");
+    feedback      = db.collection("feedback");
 
     // Create indexes for performance
     await posts.createIndex({ createdAt: -1 });
     await posts.createIndex({ userId: 1 });
     await stories.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }); // TTL index
     await announcements.createIndex({ createdAt: -1 });
+    await feedback.createIndex({ createdAt: -1 });
+    await feedback.createIndex({ status: 1 });
 
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
@@ -41,5 +44,6 @@ function getChats()         { if (!db) throw new Error("Database not connected."
 function getPosts()         { if (!db) throw new Error("Database not connected."); return db.collection("posts"); }
 function getStories()       { if (!db) throw new Error("Database not connected."); return db.collection("stories"); }
 function getAnnouncements() { if (!db) throw new Error("Database not connected."); return db.collection("announcements"); }
+function getFeedback()      { if (!db) throw new Error("Database not connected."); return db.collection("feedback"); }
 
-module.exports = { connectDB, getUsers, getChats, getPosts, getStories, getAnnouncements };
+module.exports = { connectDB, getUsers, getChats, getPosts, getStories, getAnnouncements, getFeedback };

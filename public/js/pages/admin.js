@@ -1,7 +1,13 @@
 // ── State ──────────────────────────────────────────────────────────────────
-let usersPage = 1, postsPage = 1;
+let usersPage = 1, postsPage = 1, feedbackPage = 1;
 let userSearchTimer;
 let annMediaArr = []; // { type: 'image'|'video', url: string }[]
+let fbStatusFilter = '';
+let currentFbId = null;
+let currentFbData = null;
+
+// Ticket data cache — avoids JSON-in-onclick HTML-attribute breakage
+const _fbCache = {};
 
 // ── Init ───────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -18,6 +24,7 @@ function switchTab(name, e) {
     if (name === 'users')         loadUsers(1);
     if (name === 'posts')         loadPosts(1);
     if (name === 'announcements') loadAnnouncements();
+    if (name === 'feedback')      loadFeedback(1);
 }
 
 // ── Stats ──────────────────────────────────────────────────────────────────
@@ -32,6 +39,15 @@ async function loadStats() {
     document.getElementById('statReported').textContent      = d.reportedCount;
     document.getElementById('statUptime').textContent        = fmtUptime(d.uptime);
     document.getElementById('statMemory').textContent        = `${d.memory.used}/${d.memory.total}`;
+
+    const openCount = d.openFeedbackCount ?? d.newFeedbackCount ?? 0;
+    const el = document.getElementById('statFeedback');
+    if (el) el.textContent = openCount;
+    const badge = document.getElementById('fbTabBadge');
+    if (badge) {
+        if (openCount > 0) { badge.textContent = openCount; badge.style.display = 'inline'; }
+        else               { badge.style.display = 'none'; }
+    }
 }
 
 function fmtUptime(s) {
@@ -220,7 +236,6 @@ async function loadAnnouncements() {
     }).join('');
 }
 
-// ── Announcement Modal ─────────────────────────────────────────────────────
 function openAnnModal(isEdit = false) {
     if (!isEdit) {
         document.getElementById('annEditId').value   = '';
@@ -251,7 +266,6 @@ function editAnnouncement(a) {
     document.getElementById('annKnownIssues').value = a.knownIssues || '';
     document.getElementById('annVersion').value  = a.version || '';
     document.getElementById('annTags').value     = (a.tags || []).join(', ');
-    // Restore media
     annMediaArr = (a.media || (a.image ? [{ type: 'image', url: a.image }] : [])).map(m => ({ ...m }));
     renderMediaPreview();
     openAnnModal(true);
@@ -278,11 +292,7 @@ async function submitAnnouncement() {
 
     const url    = id ? `/api/admin/announcements/${id}` : '/api/admin/announcements';
     const method = id ? 'PUT' : 'POST';
-
-    const result = await apiFetch(url, method, {
-        title, changes, knownIssues, version, tags,
-        media: annMediaArr
-    });
+    const result = await apiFetch(url, method, { title, changes, knownIssues, version, tags, media: annMediaArr });
 
     if (result?.success || result?.id) {
         closeAnnModal();
@@ -306,62 +316,42 @@ function handleMediaFiles(files) {
     const remaining = 10 - annMediaArr.length;
     if (remaining <= 0) { alert('Maximum 10 media items allowed.'); return; }
     const toProcess = Array.from(files).slice(0, remaining);
-
     toProcess.forEach(file => {
         const type = file.type.startsWith('video') ? 'video' : 'image';
-        if (type === 'video' && file.size > 50 * 1024 * 1024) {
-            alert(`"${file.name}" exceeds 50 MB — use a hosted URL instead.`);
-            return;
-        }
-        if (type === 'image' && file.size > 5 * 1024 * 1024) {
-            alert(`"${file.name}" exceeds 5 MB. Please compress or use a URL.`);
-            return;
-        }
+        if (type === 'video' && file.size > 50 * 1024 * 1024) { alert(`"${file.name}" exceeds 50 MB.`); return; }
+        if (type === 'image' && file.size > 5 * 1024 * 1024)  { alert(`"${file.name}" exceeds 5 MB.`);  return; }
         const reader = new FileReader();
-        reader.onload = e => {
-            annMediaArr.push({ type, url: e.target.result });
-            renderMediaPreview();
-        };
+        reader.onload = e => { annMediaArr.push({ type, url: e.target.result }); renderMediaPreview(); };
         reader.readAsDataURL(file);
     });
-
-    // Reset file inputs so the same file can be re-selected
     document.getElementById('annMediaFileInput').value = '';
     document.getElementById('annVideoFileInput').value = '';
 }
-
 function openVideoUrlPrompt() {
     const row = document.getElementById('annVideoUrlRow');
     const isHidden = row.style.display === 'none' || row.style.display === '';
     row.style.display = isHidden ? 'flex' : 'none';
     if (isHidden) document.getElementById('annVideoUrl').focus();
 }
-
 function hideVideoUrlRow() {
     document.getElementById('annVideoUrlRow').style.display = 'none';
     document.getElementById('annVideoUrl').value = '';
 }
-
 function addVideoUrl() {
     const input = document.getElementById('annVideoUrl');
     const url   = input.value.trim();
     if (!url) return;
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
-        alert('Please enter a valid URL starting with http:// or https://');
-        return;
-    }
+    if (!url.startsWith('http://') && !url.startsWith('https://')) { alert('Please enter a valid URL.'); return; }
     if (annMediaArr.length >= 10) { alert('Maximum 10 media items allowed.'); return; }
     annMediaArr.push({ type: 'video', url });
     input.value = '';
     hideVideoUrlRow();
     renderMediaPreview();
 }
-
 function removeMedia(idx) {
     annMediaArr.splice(idx, 1);
     renderMediaPreview();
 }
-
 function renderMediaPreview() {
     const container = document.getElementById('annMediaPreview');
     if (!annMediaArr.length) {
@@ -381,6 +371,389 @@ function renderMediaPreview() {
             </div>
             ${i === 0 ? '<span class="ann-media-primary-badge">Primary</span>' : ''}
         </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  FEEDBACK / TICKETS
+// ═══════════════════════════════════════════════════════════════════════════
+
+const FB_CATEGORY_LABELS = {
+    general: 'General', bug: 'Bug Report', feature: 'Feature Request',
+    ui: 'UI/Design', performance: 'Performance', other: 'Other'
+};
+const FB_CATEGORY_COLORS = {
+    general: '#93c5fd', bug: '#f87171', feature: '#fbbf24',
+    ui: '#c4b5fd', performance: '#6ee7b7', other: '#d1d5db'
+};
+const FB_STATUS_COLORS = {
+    new: '#f87171', open: '#f87171',
+    in_progress: '#60a5fa',
+    on_hold: '#fbbf24',
+    resolved: '#4ade80',
+    closed: '#9ca3af',
+    read: '#fbbf24'
+};
+const FB_STATUS_LABELS = {
+    new: 'Open', open: 'Open',
+    in_progress: 'In Progress',
+    on_hold: 'On Hold',
+    resolved: 'Resolved',
+    closed: 'Closed',
+    read: 'Read'
+};
+const FB_STATUS_ICONS = {
+    new: 'fa-circle-dot', open: 'fa-circle-dot',
+    in_progress: 'fa-spinner',
+    on_hold: 'fa-pause',
+    resolved: 'fa-check-circle',
+    closed: 'fa-xmark-circle',
+    read: 'fa-eye'
+};
+
+function setFbFilter(status, btn) {
+    fbStatusFilter = status;
+    document.querySelectorAll('.fb-filter-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    loadFeedback(1);
+}
+
+function ticketNum(id) {
+    return String(id).slice(-6).toUpperCase();
+}
+
+async function loadFeedback(page) {
+    feedbackPage = page;
+    const qs = `?page=${page}${fbStatusFilter ? '&status=' + fbStatusFilter : ''}`;
+    const d  = await apiFetch(`/api/admin/feedback${qs}`);
+    if (!d) return;
+
+    const container = document.getElementById('feedbackTicketList');
+
+    if (!d.feedback || !d.feedback.length) {
+        container.innerHTML = '<div class="ticket-empty"><i class="fa-solid fa-inbox"></i><p>No tickets found.</p></div>';
+        renderPagination('feedbackPagination', page, 0, loadFeedback);
+        return;
+    }
+
+    d.feedback.forEach(f => { _fbCache[String(f._id)] = f; });
+
+    container.innerHTML = d.feedback.map(f => {
+        const statusColor = FB_STATUS_COLORS[f.status]  || '#93c5fd';
+        const statusLabel = FB_STATUS_LABELS[f.status]  || f.status;
+        const statusIcon  = FB_STATUS_ICONS[f.status]   || 'fa-circle';
+        const catColor    = FB_CATEGORY_COLORS[f.category] || '#93c5fd';
+        const catLabel    = FB_CATEGORY_LABELS[f.category] || f.category;
+        const isNew       = f.status === 'new' || f.status === 'open';
+        const hasAttach   = (f.attachments || []).length > 0;
+        const replyCount  = (f.replies || []).length;
+        const noteCount   = (f.internalNotes || []).length;
+        const authorStr   = f.isAnonymous
+            ? '<i class="fa-solid fa-user-secret"></i> Anonymous'
+            : `<i class="fa-solid fa-user"></i> ${esc(f.authorId || '?')}`;
+        // Check if most recent reply is from user (needs response)
+        const lastReply = (f.replies || []).at(-1);
+        const needsResponse = lastReply && lastReply.type === 'user';
+
+        return `
+        <div class="ticket-card${isNew ? ' ticket-card-new' : ''}" onclick="openFbModal('${String(f._id)}')">
+            <div class="ticket-card-left">
+                <span class="ticket-num">#${ticketNum(f._id)}</span>
+                <div class="ticket-card-meta">
+                    <span class="ticket-category" style="color:${catColor}">${esc(catLabel)}</span>
+                    <span class="ticket-author">${authorStr}</span>
+                </div>
+            </div>
+
+            <div class="ticket-card-body">
+                <div class="ticket-subject">${esc(f.subject || f.message.substring(0, 60) + (f.message.length > 60 ? '…' : ''))}</div>
+                <div class="ticket-preview">${esc(f.message.substring(0, 100))}${f.message.length > 100 ? '…' : ''}</div>
+            </div>
+
+            <div class="ticket-card-right">
+                <span class="ticket-status-pill" style="color:${statusColor};border-color:${statusColor}20;background:${statusColor}14">
+                    <i class="fa-solid ${statusIcon}" style="font-size:.65rem"></i> ${statusLabel}
+                </span>
+                <div class="ticket-card-badges">
+                    ${hasAttach  ? '<span class="ticket-badge"><i class="fa-solid fa-paperclip"></i></span>' : ''}
+                    ${replyCount ? `<span class="ticket-badge"><i class="fa-solid fa-reply"></i> ${replyCount}</span>` : ''}
+                    ${noteCount  ? `<span class="ticket-badge" title="${noteCount} internal note(s)" style="color:#fbbf24"><i class="fa-solid fa-lock"></i> ${noteCount}</span>` : ''}
+                    ${needsResponse ? '<span class="ticket-badge" title="User replied — needs response" style="color:#f87171"><i class="fa-solid fa-circle-exclamation"></i></span>' : ''}
+                    ${f.contactEmail ? '<span class="ticket-badge" title="Has contact email"><i class="fa-solid fa-envelope"></i></span>' : ''}
+                </div>
+                <span class="ticket-date">${new Date(f.createdAt).toLocaleDateString()}</span>
+            </div>
+        </div>`;
+    }).join('');
+
+    renderPagination('feedbackPagination', page, d.pages, loadFeedback);
+}
+
+// ── Ticket Detail Modal ────────────────────────────────────────────────────
+function openFbModal(idOrObj) {
+    const f = (typeof idOrObj === 'string') ? _fbCache[idOrObj] : idOrObj;
+    if (!f) { console.error('openFbModal: ticket not found', idOrObj); return; }
+
+    currentFbId   = String(f._id);
+    currentFbData = f;
+
+    // Ticket number badge
+    document.getElementById('fbDetailTicketNum').textContent = `#${ticketNum(f._id)}`;
+    document.getElementById('fbDetailTitle').textContent = f.subject || 'Ticket Detail';
+
+    // Meta pills
+    const statusColor = FB_STATUS_COLORS[f.status] || '#93c5fd';
+    const catColor    = FB_CATEGORY_COLORS[f.category] || '#93c5fd';
+    const statusLabel = FB_STATUS_LABELS[f.status] || f.status;
+    const authorStr   = f.isAnonymous
+        ? '<i class="fa-solid fa-user-secret"></i> Anonymous'
+        : `<i class="fa-solid fa-user"></i> ${esc(f.authorId || 'unknown')}`;
+    document.getElementById('fbDetailMeta').innerHTML = `
+        <span class="ticket-meta-pill" style="color:${catColor}">
+            ${esc(FB_CATEGORY_LABELS[f.category] || f.category)}
+        </span>
+        <span class="ticket-meta-pill" style="color:${statusColor}">${statusLabel}</span>
+        <span class="ticket-meta-pill">${authorStr}</span>
+        <span style="opacity:.4;font-size:.78rem;align-self:center">${new Date(f.createdAt).toLocaleString()}</span>`;
+
+    // Message
+    document.getElementById('fbDetailMessage').textContent = f.message;
+
+    // Contact email
+    const emailSection = document.getElementById('fbDetailEmailSection');
+    const emailEl      = document.getElementById('fbDetailEmail');
+    if (f.contactEmail) {
+        emailEl.innerHTML = `<a href="mailto:${esc(f.contactEmail)}" style="color:#a5b4fc">${esc(f.contactEmail)}</a>`;
+        emailSection.style.display = 'block';
+    } else {
+        emailSection.style.display = 'none';
+    }
+
+    // Attachments
+    const attachSection   = document.getElementById('fbDetailAttachSection');
+    const attachContainer = document.getElementById('fbDetailAttachments');
+    if (f.attachments && f.attachments.length) {
+        attachContainer.innerHTML = f.attachments.map(a => `
+            <a href="${a.data}" target="_blank" rel="noopener"
+               style="display:block;width:100px;height:100px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.1)">
+                <img src="${a.data}" alt="${esc(a.name || 'attachment')}" style="width:100%;height:100%;object-fit:cover">
+            </a>`).join('');
+        attachSection.style.display = 'block';
+    } else {
+        attachSection.style.display = 'none';
+    }
+
+    // Device Info
+    const deviceSection   = document.getElementById('fbDetailDeviceSection');
+    const deviceContainer = document.getElementById('fbDetailDevice');
+    if (f.deviceInfo) {
+        const d = f.deviceInfo;
+        const rows = [
+            ['Browser', d.browser], ['OS', d.os], ['Screen', d.screen],
+            ['Timezone', d.timezone], ['Language', d.language], ['IP', d.ip],
+        ];
+        deviceContainer.innerHTML = rows.map(([label, val]) => `
+            <div>
+                <span style="color:rgba(255,255,255,.4);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em">${label}</span>
+                <div style="color:rgba(255,255,255,.8);margin-top:2px">${esc(val || '—')}</div>
+            </div>`).join('');
+        deviceSection.style.display = 'block';
+    } else {
+        deviceSection.style.display = 'none';
+    }
+
+    // ── Conversation tab: show/hide reply compose for anon/no-contact ──
+    const canReply = !f.isAnonymous || !!f.contactEmail;
+    const replyCompose = document.getElementById('fbReplyCompose');
+    if (replyCompose) replyCompose.style.display = canReply ? 'block' : 'none';
+
+    // Remove old anon notice if present
+    const oldNotice = document.getElementById('fbAnonNotice');
+    if (oldNotice) oldNotice.remove();
+
+    if (!canReply) {
+        const notice = document.createElement('div');
+        notice.id = 'fbAnonNotice';
+        notice.style.cssText = 'margin-top:14px;padding:12px 16px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.4);font-size:.84rem;display:flex;align-items:center;gap:10px';
+        notice.innerHTML = '<i class="fa-solid fa-user-secret" style="font-size:1rem;flex-shrink:0;opacity:.5"></i><span>This ticket was submitted anonymously with no contact email — it is read-only for admin review.</span>';
+        document.getElementById('fbPanelConversation').appendChild(notice);
+    }
+
+    // Render conversation
+    renderReplies(f.replies || [], f.authorId);
+    document.getElementById('fbReplyInput').value = '';
+
+    // Render internal notes
+    renderInternalNotes(f.internalNotes || []);
+    document.getElementById('fbInternalNoteInput').value = '';
+    const noteBadge = document.getElementById('fbInternalBadge');
+    if (noteBadge) {
+        const noteCount = (f.internalNotes || []).length;
+        if (noteCount > 0) { noteBadge.textContent = noteCount; noteBadge.style.display = 'inline'; }
+        else               { noteBadge.style.display = 'none'; }
+    }
+
+    // Reset to conversation tab
+    switchTicketInnerTab('conversation');
+
+    // Open modal
+    document.getElementById('fbDetailModal').classList.add('active');
+
+    // Auto-mark as 'open' when admin first views a 'new' ticket
+    if (f.status === 'new') {
+        apiFetch(`/api/admin/feedback/${currentFbId}/status`, 'PATCH', { status: 'open' }).then(res => {
+            if (res?.success) {
+                f.status = 'open';
+                loadStats();
+            }
+        });
+    }
+}
+
+// ── Inner tab switcher (Conversation / Internal Notes) ────────────────────
+function switchTicketInnerTab(tab) {
+    const convPanel   = document.getElementById('fbPanelConversation');
+    const notesPanel  = document.getElementById('fbPanelInternalNotes');
+    const tabConv     = document.getElementById('fbTabConversation');
+    const tabNotes    = document.getElementById('fbTabInternalNotes');
+
+    if (tab === 'conversation') {
+        convPanel.style.display  = 'block';
+        notesPanel.style.display = 'none';
+        tabConv.classList.add('active');
+        tabNotes.classList.remove('active');
+    } else {
+        convPanel.style.display  = 'none';
+        notesPanel.style.display = 'block';
+        tabConv.classList.remove('active');
+        tabNotes.classList.add('active');
+    }
+}
+
+// ── Conversation replies (admin + user bubbles) ───────────────────────────
+function renderReplies(replies, ticketAuthorId) {
+    const list = document.getElementById('fbRepliesList');
+    if (!replies || !replies.length) {
+        list.innerHTML = '<div class="ticket-no-replies">No replies yet. Use the box below to respond.</div>';
+        return;
+    }
+    list.innerHTML = replies.map(r => {
+        // Determine if this is from a user or admin
+        // type='user' → user reply; type='admin' or no type → admin reply
+        const isUser  = r.type === 'user';
+        const isAdmin = !isUser;
+        return `
+        <div class="ticket-reply-bubble ${isUser ? 'user-side' : 'admin-side'}">
+            <div class="ticket-reply-avatar ${isUser ? 'user-avatar' : 'admin-avatar'}">
+                <i class="fa-solid ${isUser ? 'fa-user' : 'fa-shield-halved'}"></i>
+            </div>
+            <div class="ticket-reply-content">
+                <div class="ticket-reply-header">
+                    <span class="ticket-reply-author ${isUser ? 'user-name' : 'admin-name'}">
+                        ${isUser ? `<i class="fa-solid fa-user" style="font-size:.75em"></i> ${esc(r.authorId || 'User')}` : `<i class="fa-solid fa-shield-halved" style="font-size:.75em"></i> ${esc(r.authorId || 'Admin')}`}
+                    </span>
+                    <span class="ticket-reply-time">${new Date(r.createdAt).toLocaleString()}</span>
+                </div>
+                <div class="ticket-reply-body">${esc(r.message)}</div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// ── Internal notes ─────────────────────────────────────────────────────────
+function renderInternalNotes(notes) {
+    const list = document.getElementById('fbInternalNotesList');
+    if (!notes || !notes.length) {
+        list.innerHTML = '<div class="ticket-no-replies">No internal notes yet. Post one below.</div>';
+        return;
+    }
+    list.innerHTML = notes.map(n => `
+        <div class="ticket-internal-note">
+            <div class="ticket-reply-header">
+                <span class="ticket-reply-author" style="color:#fbbf24">
+                    <i class="fa-solid fa-shield-halved" style="font-size:.75em"></i>
+                    ${esc(n.authorId || 'Admin')}
+                    <span style="font-size:.7rem;opacity:.5;margin-left:4px">(internal)</span>
+                </span>
+                <span class="ticket-reply-time">${new Date(n.createdAt).toLocaleString()}</span>
+            </div>
+            <div class="ticket-reply-body">${esc(n.message)}</div>
+        </div>`).join('');
+}
+
+async function sendFbReply() {
+    const message = document.getElementById('fbReplyInput').value.trim();
+    if (!message || !currentFbId) return;
+
+    const sendBtn = document.querySelector('#fbReplyCompose .btn-admin-primary');
+    if (sendBtn) { sendBtn.disabled = true; sendBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending…'; }
+
+    const result = await apiFetch(`/api/admin/feedback/${currentFbId}/reply`, 'POST', { message });
+
+    if (sendBtn) { sendBtn.disabled = false; sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Reply'; }
+
+    if (result?.success) {
+        document.getElementById('fbReplyInput').value = '';
+        if (!currentFbData.replies) currentFbData.replies = [];
+        currentFbData.replies.push(result.reply);
+        renderReplies(currentFbData.replies, currentFbData.authorId);
+        loadFeedback(feedbackPage);
+        loadStats();
+    } else {
+        alert(result?.error || 'Failed to send reply. Please try again.');
+    }
+}
+
+async function sendInternalNote() {
+    const message = document.getElementById('fbInternalNoteInput').value.trim();
+    if (!message || !currentFbId) return;
+
+    const sendBtn = document.querySelector('#fbPanelInternalNotes .btn-admin-warn');
+    if (sendBtn) { sendBtn.disabled = true; sendBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Posting…'; }
+
+    const result = await apiFetch(`/api/admin/feedback/${currentFbId}/internal-note`, 'POST', { message });
+
+    if (sendBtn) { sendBtn.disabled = false; sendBtn.innerHTML = '<i class="fa-solid fa-note-sticky"></i> Post Note'; }
+
+    if (result?.success) {
+        document.getElementById('fbInternalNoteInput').value = '';
+        if (!currentFbData.internalNotes) currentFbData.internalNotes = [];
+        currentFbData.internalNotes.push(result.note);
+        renderInternalNotes(currentFbData.internalNotes);
+        _fbCache[currentFbId] = currentFbData;
+        // Update badge
+        const badge = document.getElementById('fbInternalBadge');
+        if (badge) {
+            badge.textContent   = currentFbData.internalNotes.length;
+            badge.style.display = 'inline';
+        }
+    } else {
+        alert(result?.error || 'Failed to post note. Please try again.');
+    }
+}
+
+function closeFbModal(e) {
+    if (!e || e.target === document.getElementById('fbDetailModal'))
+        document.getElementById('fbDetailModal').classList.remove('active');
+}
+
+async function setFbStatus(id, status) {
+    if (!id) return;
+    const result = await apiFetch(`/api/admin/feedback/${id}/status`, 'PATCH', { status });
+    if (result?.success && _fbCache[id]) {
+        _fbCache[id].status = status;
+    }
+    closeFbModal();
+    loadFeedback(feedbackPage);
+    loadStats();
+}
+
+async function deleteFeedback(id) {
+    if (!confirm('Delete this ticket permanently?')) return;
+    await apiFetch(`/api/admin/feedback/${id}`, 'DELETE');
+    delete _fbCache[id];
+    closeFbModal();
+    loadFeedback(feedbackPage);
+    loadStats();
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -411,7 +784,6 @@ function esc(str) {
         .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-// Safe JSON serialization for inline onclick attributes (avoids XSS via </script>)
 function safeJson(obj) {
     return JSON.stringify(obj)
         .replace(/</g, '\\u003c')
