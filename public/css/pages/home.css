@@ -759,3 +759,303 @@ body {
     transition: all .2s;
     font-family: 'Plus Jakarta Sans', sans-serif;
 }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   MOBILE RESPONSIVE IMPROVEMENTS
+   Breakpoints: 768px (tablet-ish), 640px (small phone), 400px (tiny phone)
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 768px: Tablet & large phones ──────────────────────────────────────── */
+@media (max-width: 768px) {
+
+    /* Hero — trim vertical breathing room */
+    .hero {
+        padding: 5rem 1.2rem 3.5rem;
+    }
+    .hero-glow {
+        width: 400px;
+        height: 300px;
+    }
+
+    /* Section spacing */
+    .home-section {
+        padding: 2rem 1rem;
+    }
+
+    /* Box backgrounds — reduce side padding so content breathes */
+    .box-bg {
+        padding: 1.8rem 1.4rem;
+        border-radius: 10px;
+    }
+
+    /* Projects grid box has its own padding duplicating box-bg */
+    .projects-grid {
+        padding: 1.8rem 1.4rem;
+    }
+
+    /* Hero stats: tighten gap */
+    .hero-stats {
+        gap: 1rem;
+    }
+
+    /* Section header row: allow stacking */
+    .section-header-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+    }
+
+    /* FlazAI banner — stack icon + text + button */
+    .flazai-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.5rem;
+    }
+    .flazai-banner .btn-ai {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+        display: flex;
+        align-items: center;
+        padding: 14px;
+    }
+
+    /* GitHub language bar */
+    .gh-box--full {
+        max-width: 100%;
+    }
+}
+
+/* ── 640px: Standard mobile phones ─────────────────────────────────────── */
+@media (max-width: 640px) {
+
+    .hero-inner {
+        margin-top: 2rem;
+    }
+
+    /* ── Hero ── */
+    .hero {
+        padding: 4rem 1rem 2.8rem;
+    }
+    .hero-title {
+        font-size: clamp(2rem, 10vw, 2.8rem);
+        letter-spacing: -1px;
+    }
+    .hero-sub {
+        font-size: 0.92rem;
+    }
+
+    /* Stack CTA buttons full-width */
+    .hero-btns {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+    .hero-btns .btn-main,
+    .hero-btns .btn-sec {
+        width: 100%;
+        max-width: 300px;
+        justify-content: center;
+        text-align: center;
+    }
+
+    /* Hide vertical stat dividers — they look broken when stats wrap */
+    .hstat-div {
+        display: none;
+    }
+    .hero-stats {
+        gap: 0;
+        column-gap: 1.8rem;
+        row-gap: 0.8rem;
+    }
+    .hstat-n {
+        font-size: 1.3rem;
+    }
+    .hstat-l {
+        font-size: 0.65rem;
+    }
+
+    /* ── Sections ── */
+    .home-section {
+        padding: 1.5rem 0.75rem;
+    }
+    .box-bg {
+        padding: 1.4rem 2rem;
+        border-radius: 10px;
+    }
+    .projects-grid {
+        padding: 1.4rem 1.1rem;
+        gap: 0.9rem;
+    }
+    .section-title {
+        font-size: clamp(1.3rem, 5vw, 1.8rem);
+        margin-bottom: 1.2rem;
+    }
+
+    /* ── About links — tighter pills ── */
+    .about-links {
+        gap: 8px;
+    }
+    .alink {
+        padding: 7px 12px;
+        font-size: 0.8rem;
+    }
+
+    /* ── Stack pills wrap better ── */
+    .stack-grid {
+        gap: 6px;
+    }
+    .stack-pill {
+        font-size: 0.74rem;
+        padding: 5px 11px;
+    }
+
+    /* ── Project cards ── */
+    .proj-card {
+        padding: 1.2rem;
+    }
+    .proj-name {
+        font-size: 1.05rem;
+    }
+    .proj-desc {
+        font-size: 0.82rem;
+    }
+
+    /* ── GitHub repo cards ── */
+    .gh-repos-row {
+        grid-template-columns: 1fr;
+    }
+    .gh-repo-card {
+        padding: 12px 14px;
+    }
+
+    /* ── Favourites — handle long song titles ── */
+    .fav-link {
+        font-size: 0.8rem;
+        padding: 6px 8px;
+    }
+    .fav-em {
+        font-size: 0.9rem;
+    }
+    /* Truncate very long text on one line with an ellipsis */
+    .fav-link span:not(.fav-em):not(.fav-ext) {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+        flex: 1;
+    }
+    .fav-ext {
+        /* Always show external icon so user knows it's a link */
+        opacity: 0.5;
+        flex-shrink: 0;
+    }
+
+    /* ── Announcement cards ── */
+    .ann-list {
+        grid-template-columns: 1fr;
+    }
+    .ann-card {
+        padding: 1rem 1.1rem;
+    }
+    .ann-title {
+        font-size: 0.85rem;
+    }
+
+    /* ── Feedback strip ── */
+    .feedback-strip {
+        padding: 2.5rem 1.2rem;
+    }
+    .feedback-strip p {
+        font-size: 0.85rem;
+    }
+    .btn-feedback {
+        width: 100%;
+        max-width: 280px;
+        justify-content: center;
+    }
+
+    /* ── Popup → bottom-sheet on mobile ── */
+    .ann-popup {
+        align-items: flex-end;
+        padding: 0;
+    }
+    .ann-popup-box {
+        border-radius: 20px 20px 0 0;
+        padding: 1.5rem 1.4rem 2rem;
+        max-width: 100%;
+        width: 100%;
+        /* Slide up from bottom */
+        animation: sheet-up 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes sheet-up {
+        from { transform: translateY(100%); opacity: 0; }
+        to   { transform: translateY(0);    opacity: 1; }
+    }
+    .ann-close {
+        top: 1rem;
+        right: 1rem;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        font-size: 1rem;
+    }
+    /* Drag handle indicator */
+    .ann-popup-box::before {
+        content: '';
+        display: block;
+        width: 36px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 999px;
+        margin: 0 auto 1.2rem;
+    }
+    #ann-countdown {
+        position: static !important;
+        display: block;
+        margin-top: 0.8rem;
+        text-align: right;
+        font-size: 0.72rem;
+        opacity: 0.5;
+    }
+    .ann-popup-box h2 {
+        font-size: 1.15rem;
+        padding-right: 2rem; /* avoid overlap with close btn */
+    }
+    .ann-popup-box .btn-main {
+        display: block !important;
+        text-align: center;
+        margin-top: 1.2rem !important;
+    }
+}
+
+/* ── 400px: Tiny phones ─────────────────────────────────────────────────── */
+@media (max-width: 400px) {
+    .hero {
+        padding: 3.5rem 0.9rem 2.5rem;
+    }
+    .hero-chip {
+        font-size: 0.65rem;
+        padding: 5px 11px;
+    }
+    .hero-title {
+        font-size: clamp(1.8rem, 9vw, 2.4rem);
+        letter-spacing: -0.5px;
+    }
+    .home-section {
+        padding: 1.2rem 0.6rem;
+    }
+    .box-bg {
+        padding: 1.2rem 2rem;
+    }
+    .projects-grid {
+        padding: 1.2rem 0.9rem;
+    }
+    .about-layout {
+        gap: 1.8rem;
+    }
+    /* Announcements full-width */
+    .ann-popup-box {
+        padding: 1.2rem 1rem 1.8rem;
+    }
+}

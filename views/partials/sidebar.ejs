@@ -1,22 +1,82 @@
 <link rel="stylesheet" href="/css/sidebar.css">
-<script src="/js/sidebar.js"></script>
 
+<!-- ═══════════════════════════════════════
+     MOBILE TOP BAR (only visible on ≤768px)
+════════════════════════════════════════ -->
+<div class="mobile-topbar">
+    <button class="mobile-hamburger" id="mobileHamburger" aria-label="Open menu">☰</button>
+    <img src="/assets/flazLogo.svg" alt="FlazOfficial" class="mobile-topbar-logo">
+    <!-- avatar synced by JS — redirects to profile if logged in, login page if not -->
+    <a href="<%= isLoggedIn ? '/profile/' + user : '/login' %>" class="mobile-topbar-avatar" id="mobileTopbarAvatar">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M12,12.5c-3.04,0-5.5,1.73-5.5,3.5s2.46,3.5,5.5,3.5,5.5-1.73,5.5-3.5-2.46-3.5-5.5-3.5Zm0-.5c1.66,0,3-1.34,3-3s-1.34-3-3-3-3,1.34-3,3,1.34,3,3,3Z"></path>
+        </svg>
+    </a>
+</div>
+
+<!-- Backdrop overlay (mobile) -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<!-- ═══════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════ -->
 <div class="sidebar no-transition">
     <button id="toggleSidebar" class="toggleSidebar">☰</button>
     <img src="/assets/flazLogo.svg" alt="logo" class="logo">
 
+    <!-- ── Mobile-only drawer header (hidden on desktop via CSS) ── -->
+    <div class="mobile-drawer-header">
+        <button class="mobile-drawer-close" id="mobileDrawerClose" aria-label="Close menu">✕</button>
+
+        <% if (isLoggedIn) { %>
+        <a href="/profile/<%= user %>" style="text-decoration:none;display:contents">
+            <div class="mobile-drawer-avatar" id="mobileDrawerAvatar">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M12,12.5c-3.04,0-5.5,1.73-5.5,3.5s2.46,3.5,5.5,3.5,5.5-1.73,5.5-3.5-2.46-3.5-5.5-3.5Zm0-.5c1.66,0,3-1.34,3-3s-1.34-3-3-3-3,1.34-3,3,1.34,3,3,3Z"></path>
+                </svg>
+                <div class="status-user"></div>
+            </div>
+        </a>
+        <% } else { %>
+        <div class="mobile-drawer-avatar" id="mobileDrawerAvatar" onclick="window.location.href='/login'">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M12,12.5c-3.04,0-5.5,1.73-5.5,3.5s2.46,3.5,5.5,3.5,5.5-1.73,5.5-3.5-2.46-3.5-5.5-3.5Zm0-.5c1.66,0,3-1.34,3-3s-1.34-3-3-3-3,1.34-3,3,1.34,3,3,3Z"></path>
+            </svg>
+        </div>
+        <% } %>
+
+        <div class="mobile-drawer-info">
+            <div class="mobile-drawer-name" id="mobileDrawerName"><%= isLoggedIn ? user : 'Guest' %></div>
+            <div class="mobile-drawer-handle" id="mobileDrawerHandle"><%= isLoggedIn ? '@' + user : 'Not logged in' %></div>
+        </div>
+
+        <% if (isLoggedIn) { %>
+        <button class="mobile-drawer-auth logout" onclick="window.location.href='/logout'">
+            <svg viewBox="0 0 512 512"><path d="M217.9 105.9L340.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L217.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1L32 320c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM352 416l64 0c17.7 0 32-14.3 32-32l0-256c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c53 0 96 43 96 96l0 256c0 53-43 96-96 96l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path></svg>
+            Logout
+        </button>
+        <% } else { %>
+        <button class="mobile-drawer-auth login" onclick="window.location.href='/login'">
+            <svg viewBox="0 0 512 512"><path d="M217.9 105.9L340.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L217.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1L32 320c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM352 416l64 0c17.7 0 32-14.3 32-32l0-256c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c53 0 96 43 96 96l0 256c0 53-43 96-96 96l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path></svg>
+            Login
+        </button>
+        <% } %>
+    </div>
+    <!-- end mobile-drawer-header -->
+
     <div class="topSidebar">
-        <!-- Profile button — clickable if logged in -->
+        <!-- Profile button -->
         <% if (isLoggedIn) { %>
         <a href="/profile/<%= user %>" style="width:100%;text-decoration:none">
             <button id="btn-message" class="button-message">
                 <div class="content-avatar">
-                    <div class="status-user"></div>
                     <div class="avatar" id="sidebarAvatarWrap">
                         <svg class="user-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                             <path d="M12,12.5c-3.04,0-5.5,1.73-5.5,3.5s2.46,3.5,5.5,3.5,5.5-1.73,5.5-3.5-2.46-3.5-5.5-3.5Zm0-.5c1.66,0,3-1.34,3-3s-1.34-3-3-3-3,1.34-3,3,1.34,3,3,3Z"></path>
                         </svg>
                     </div>
+                    <!-- status dot AFTER avatar so it layers on top cleanly -->
+                    <div class="status-user"></div>
                 </div>
                 <div class="notice-content">
                     <div class="username" id="sidebarDisplayName"><%= user %></div>
@@ -57,13 +117,14 @@
         <% } %>
     </div>
 
+    <span class="mobile-drawer-section-label">Navigation</span>
     <ul>
         <li>
             <a href="/"><button id="home" type="button"><i class="fa-regular fa-house"></i><p>Home</p></button></a>
         </li>
         <li>
             <a href="/flazai/"><button id="flazai" type="button">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-stars" viewBox="0 0 16 16">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-stars" viewBox="0 0 16 16" style="flex-shrink:0">
                     <path d="M7.657 6.247c.11-.33.576-.33.686 0l.645 1.937a2.89 2.89 0 0 0 1.829 1.828l1.936.645c.33.11.33.576 0 .686l-1.937.645a2.89 2.89 0 0 0-1.828 1.829l-.645 1.936a.361.361 0 0 1-.686 0l-.645-1.937a2.89 2.89 0 0 0-1.828-1.828l-1.937-.645a.361.361 0 0 1 0-.686l1.937-.645a2.89 2.89 0 0 0 1.828-1.828zM3.794 1.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387A1.73 1.73 0 0 0 4.593 5.69l-.387 1.162a.217.217 0 0 1-.412 0L3.407 5.69A1.73 1.73 0 0 0 2.31 4.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387A1.73 1.73 0 0 0 3.407 2.31zM10.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732L9.1 2.137a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z"/>
                 </svg>
                 <p>FlazAI</p>
@@ -75,11 +136,6 @@
         <li>
             <a href="/announcements/"><button id="articles" type="button"><i class="fa-solid fa-bullhorn"></i><p>Announcements</p></button></a>
         </li>
-        <!-- <% if (isLoggedIn) { %>
-        <li>
-            <a href="/profile/<%= user %>"><button type="button"><i class="fa-solid fa-user"></i><p>My Profile</p></button></a>
-        </li>
-        <% } %> -->
         <li>
             <button type="button" class="dropdown-toggle">
                 <i class="fa-solid fa-diagram-project"></i><p>Projects</p>
@@ -109,7 +165,6 @@
         <li><a href="/about/"><button id="about" type="button"><i class="fa-solid fa-info"></i><p>About</p></button></a></li>
         <li><a href="/feedback/"><button id="feedback" type="button"><i class="fa-solid fa-bug"></i><p>Feedback</p></button></a></li>
 
-        <!-- Admin Panel — only shown to admins via JS check -->
         <li id="adminNavItem" style="display:none">
             <a href="/admin"><button type="button" style="color:#fbbf24"><i class="fa-solid fa-shield-halved"></i><p>Admin Panel</p></button></a>
         </li>
@@ -125,44 +180,9 @@
 </div>
 
 <script>
-// Load sidebar avatar, display name, @handle, and admin role from profile API
-(async () => {
-    try {
-        const userId = '<%= isLoggedIn ? user : "" %>';
-        if (!userId) return;
-
-        const r = await fetch(`/api/profile/${userId}`);
-        if (!r.ok) return;
-        const { user: userData } = await r.json();
-        if (!userData) return;
-
-        // ── Avatar ───────────────────────────────────────────────────────────
-        if (userData.avatar) {
-            const wrap = document.getElementById('sidebarAvatarWrap');
-            if (wrap) {
-                wrap.style.background = 'none';
-                wrap.innerHTML = `<img src="${userData.avatar}"
-                    style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
-            }
-        }
-
-        // ── Display Name ─────────────────────────────────────────────────────
-        const nameEl = document.getElementById('sidebarDisplayName');
-        if (nameEl && userData.displayName) {
-            nameEl.textContent = userData.displayName;
-        }
-
-        // ── @Handle — uses username if set, falls back to the account id ─────
-        const handleEl = document.getElementById('sidebarHandle');
-        if (handleEl) {
-            handleEl.textContent = '@' + (userData.username || userId);
-        }
-
-        // ── Admin / Mod nav item ─────────────────────────────────────────────
-        if (userData.role === 'admin' || userData.role === 'moderator') {
-            const el = document.getElementById('adminNavItem');
-            if (el) el.style.display = '';
-        }
-    } catch (e) {}
-})();
+// Only this block needs to be inline — it uses the server-rendered EJS value.
+// All interaction logic (mobile drawer, dropdowns, collapse) lives in sidebar.js.
+window.__sidebarUserId = '<%= isLoggedIn ? user : "" %>';
 </script>
+
+<script src="/js/sidebar.js"></script>

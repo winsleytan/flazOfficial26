@@ -1,14 +1,201 @@
-<div class="footer">
-  <p>&copy; 2024-2026 FlazOfficial. Stay tuned!! (pre26.0.6 release)</p>
-</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+
+    <!-- Brand column -->
+    <div class="footer-brand">
+      <img src="/assets/flazLogo.svg" alt="FlazOfficial" class="footer-logo">
+      <p class="footer-tagline">A personal platform by Flaschon — AI chat, community feeds, and more.</p>
+      <div class="footer-socials">
+        <a href="https://discord.gg/A725pd8b5j" target="_blank" class="footer-social-btn" title="Discord">
+          <i class="fa-brands fa-discord"></i>
+        </a>
+        <a href="https://github.com/winsleytan" target="_blank" class="footer-social-btn" title="GitHub">
+          <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="https://www.youtube.com/@flaz_1108" target="_blank" class="footer-social-btn footer-social-yt" title="YouTube">
+          <i class="fa-brands fa-youtube"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Links columns -->
+    <div class="footer-links-group">
+      <div class="footer-links-col">
+        <span class="footer-col-heading">Platform</span>
+        <a href="/">Home</a>
+        <a href="/feeds/">Feeds</a>
+        <a href="/flazai/">FlazAI</a>
+        <a href="/announcements/">Announcements</a>
+      </div>
+      <div class="footer-links-col">
+        <span class="footer-col-heading">More</span>
+        <a href="/about/">About</a>
+        <a href="/feedback/">Feedback</a>
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="footer-bottom">
+    <span class="footer-copy">&copy; 2024&ndash;2026 FlazOfficial. All rights reserved.</span>
+    <span class="footer-version">pre26.0.7</span>
+  </div>
+</footer>
 
 <style>
-.footer {
+/* ─── Site Footer ─────────────────────────────────── */
+.site-footer {
   width: 100%;
-  text-align: center;
-  color: #ffffff;
-  font-family: 'Franklin Gothic Medium';
-  padding: 20px 0; /* Add some padding instead of 'bottom: 10px' */
-  background-color: transparent; /* Or your preferred color */
+  margin-top: 40px;
+  background: rgba(4, 10, 25, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid rgba(255,255,255,0.07);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.footer-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 28px 28px;
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+/* ── Brand ── */
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 240px;
+  flex: 1 1 200px;
+}
+
+.footer-logo {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(59,130,246,0.35));
+}
+
+.footer-tagline {
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ── Social buttons ── */
+.footer-socials {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.footer-social-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.7);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: background .22s, color .22s, transform .18s, box-shadow .22s;
+}
+.footer-social-btn:hover {
+  background: rgba(88,101,242,0.22);
+  color: white;
+  border-color: rgba(88,101,242,0.35);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(88,101,242,0.2);
+}
+.footer-social-btn.footer-social-yt:hover {
+  background: rgba(255,0,0,0.15);
+  border-color: rgba(255,0,0,0.3);
+  box-shadow: 0 6px 18px rgba(255,0,0,0.15);
+}
+
+/* ── Link columns ── */
+.footer-links-group {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+}
+
+.footer-links-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 110px;
+}
+
+.footer-col-heading {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 4px;
+}
+
+.footer-links-col a {
+  font-size: 13.5px;
+  color: rgba(255,255,255,0.55);
+  text-decoration: none;
+  transition: color .18s, transform .15s;
+  display: inline-block;
+}
+.footer-links-col a:hover {
+  color: #60a5fa;
+  transform: translateX(3px);
+}
+
+/* ── Bottom bar ── */
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.footer-copy {
+  font-size: 12px;
+  color: rgba(255,255,255,0.3);
+}
+
+.footer-version {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(59,130,246,0.6);
+  background: rgba(59,130,246,0.1);
+  border: 1px solid rgba(59,130,246,0.18);
+  padding: 3px 9px;
+  border-radius: 20px;
+  letter-spacing: 0.04em;
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .footer-inner {
+    padding: 30px 18px 20px;
+    gap: 28px;
+  }
+  .footer-brand { max-width: 100%; }
+  .footer-links-group { gap: 28px; }
+  .footer-bottom { padding: 12px 18px; }
 }
 </style>
