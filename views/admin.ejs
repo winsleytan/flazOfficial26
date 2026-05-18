@@ -37,6 +37,10 @@
     <div class="admin-tabs">
         <button class="admin-tab active" onclick="switchTab('users', event)"><i class="fa-solid fa-users"></i> Users</button>
         <button class="admin-tab" onclick="switchTab('posts', event)"><i class="fa-solid fa-newspaper"></i> Posts</button>
+        <button class="admin-tab" onclick="switchTab('reports', event)">
+            <i class="fa-solid fa-flag"></i> Reports
+            <span id="reportsTabBadge" style="display:none;background:rgba(248,113,113,.25);color:#f87171;font-size:.7rem;padding:1px 7px;border-radius:6px;font-weight:700;margin-left:2px"></span>
+        </button>
         <button class="admin-tab" onclick="switchTab('announcements', event)"><i class="fa-solid fa-bullhorn"></i> Announcements</button>
         <button class="admin-tab" onclick="switchTab('feedback', event)">
             <i class="fa-solid fa-ticket"></i> Tickets
@@ -78,6 +82,31 @@
         <div class="pagination" id="postsPagination"></div>
     </div>
 
+    <!-- Reports Tab -->
+    <div class="tab-panel hidden" id="tab-reports">
+        <div class="panel-toolbar" style="justify-content:space-between">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn-admin-ghost report-type-filter active" data-type="" onclick="setReportTypeFilter('',this)">All</button>
+                <button class="btn-admin-ghost report-type-filter" data-type="post" onclick="setReportTypeFilter('post',this)">
+                    <i class="fa-solid fa-newspaper" style="color:#a5b4fc"></i> Post Reports
+                </button>
+                <button class="btn-admin-ghost report-type-filter" data-type="user" onclick="setReportTypeFilter('user',this)">
+                    <i class="fa-solid fa-user-slash" style="color:#fbbf24"></i> User Reports
+                </button>
+            </div>
+            <span id="reportsTotalLabel" style="font-size:.78rem;color:rgba(255,255,255,.35)"></span>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table" id="reportsTable">
+                <thead><tr>
+                    <th>Target</th><th>Author</th><th>Type</th><th>Top Reason</th><th>Reports</th><th>Latest</th><th>Actions</th>
+                </tr></thead>
+                <tbody id="reportsBody"></tbody>
+            </table>
+        </div>
+        <div class="pagination" id="reportsPagination"></div>
+    </div>
+
     <!-- Announcements Tab -->
     <div class="tab-panel hidden" id="tab-announcements">
         <div class="panel-toolbar">
@@ -113,6 +142,46 @@
         <!-- Ticket cards rendered here by JS -->
         <div id="feedbackTicketList" class="ticket-list"></div>
         <div class="pagination" id="feedbackPagination"></div>
+    </div>
+</div>
+
+<!-- ── Report Detail Modal ─────────────────────────────────────────────────── -->
+<div class="modal-backdrop" id="reportDetailModal" onclick="closeReportDetailModal(event)">
+    <div class="modal-box report-modal-box" onclick="event.stopPropagation()">
+
+        <div class="modal-header">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <i class="fa-solid fa-flag" style="color:#f87171;font-size:1.1rem;flex-shrink:0"></i>
+                <h3 id="reportDetailTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Report Details</h3>
+                <span id="reportDetailBadge" class="report-count-badge"></span>
+            </div>
+            <button class="modal-close-btn" onclick="closeReportDetailModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- Post / User preview -->
+        <div id="reportDetailPreview" class="report-post-preview"></div>
+
+        <!-- Report entries list -->
+        <div class="report-list-header">
+            <span class="report-list-title"><i class="fa-solid fa-list-ul" style="margin-right:5px"></i>Report Submissions</span>
+            <span id="reportDetailSubtitle" style="font-size:.75rem;color:rgba(255,255,255,.3)"></span>
+        </div>
+        <div id="reportDetailEntries" class="report-entries-list"></div>
+
+        <!-- Footer actions -->
+        <div class="report-modal-footer">
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+                <button class="btn-admin-sm btn-ok" id="reportClearBtn" onclick="clearTargetReports()">
+                    <i class="fa-solid fa-eraser"></i> Clear All Reports
+                </button>
+                <button class="btn-admin-sm btn-danger" id="reportDeleteBtn" onclick="deleteReportTarget()">
+                    <i class="fa-solid fa-trash"></i> <span id="reportDeleteLabel">Delete Post</span>
+                </button>
+            </div>
+            <button class="btn-admin-ghost" onclick="closeReportDetailModal()" style="padding:5px 14px;font-size:.82rem">
+                Close
+            </button>
+        </div>
     </div>
 </div>
 

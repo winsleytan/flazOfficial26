@@ -1,13 +1,17 @@
 // ── State ──────────────────────────────────────────────────────────────────
-let usersPage = 1, postsPage = 1, feedbackPage = 1;
+let usersPage = 1, postsPage = 1, feedbackPage = 1, reportsPage = 1;
 let userSearchTimer;
 let annMediaArr = []; // { type: 'image'|'video', url: string }[]
 let fbStatusFilter = '';
+let reportTypeFilter = '';
 let currentFbId = null;
 let currentFbData = null;
+let currentReportTarget = null; // { type:'post'|'user', id, data }
 
 // Ticket data cache — avoids JSON-in-onclick HTML-attribute breakage
 const _fbCache = {};
+// Post data cache for report modal
+const _postCache = {};
 
 // ── Init ───────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -23,6 +27,7 @@ function switchTab(name, e) {
     if (e && e.currentTarget) e.currentTarget.classList.add('active');
     if (name === 'users')         loadUsers(1);
     if (name === 'posts')         loadPosts(1);
+    if (name === 'reports')       loadReports(1);
     if (name === 'announcements') loadAnnouncements();
     if (name === 'feedback')      loadFeedback(1);
 }
@@ -48,6 +53,10 @@ async function loadStats() {
         if (openCount > 0) { badge.textContent = openCount; badge.style.display = 'inline'; }
         else               { badge.style.display = 'none'; }
     }
+    // Reports tab badge
+    const rBadge = document.getElementById('reportsTabBadge');
+    if (rBadge && d.reportedCount > 0) { rBadge.textContent = d.reportedCount; rBadge.style.display = 'inline'; }
+    else if (rBadge)                   { rBadge.style.display = 'none'; }
 }
 
 function fmtUptime(s) {
@@ -149,15 +158,20 @@ async function loadPosts(page) {
     const d = await apiFetch(`/api/admin/posts?page=${page}&reported=${reported}`);
     if (!d) return;
     const tbody = document.getElementById('postsBody');
-    tbody.innerHTML = d.posts.map(p => `
+    tbody.innerHTML = d.posts.map(p => {
+        _postCache[String(p._id)] = p;
+        const reportCount = (p.reports||[]).length;
+        return `
         <tr>
             <td><a href="/profile/${esc(p.userId)}" target="_blank" class="admin-link">${esc(p.userId)}</a></td>
             <td class="post-content-cell">${esc(p.content || '').substring(0,100)}${(p.media||[]).length?` <span class="media-badge">[${p.media.length} media]</span>`:''}</td>
             <td>${(p.likes||[]).length}</td>
             <td><button class="admin-link" onclick="expandComments('${p._id}', this)">${(p.comments||[]).length} 💬</button></td>
-            <td>${(p.reports||[]).length ? `<span class="badge-warn">${p.reports.length}</span>` : '0'}</td>
+            <td>${reportCount ? `<button class="badge-warn" style="background:rgba(251,191,36,.15);color:#fbbf24;border:none;cursor:pointer;padding:2px 8px;border-radius:6px;font-size:.78rem;font-weight:700" onclick="openReportDetailModal('post','${p._id}')">${reportCount} <i class="fa-solid fa-flag" style="font-size:.7rem"></i></button>` : '0'}</td>
             <td>${new Date(p.createdAt).toLocaleDateString()}</td>
-            <td><button class="btn-admin-sm btn-danger" onclick="deletePost('${p._id}')"><i class="fa-solid fa-trash"></i></button></td>
+            <td>
+                <button class="btn-admin-sm btn-danger" onclick="deletePost('${p._id}')"><i class="fa-solid fa-trash"></i></button>
+            </td>
         </tr>
         <tr id="comments-${p._id}" class="comments-row hidden">
             <td colspan="7">
@@ -170,7 +184,8 @@ async function loadPosts(page) {
                         </div>`).join('') || '<em style="opacity:.5">No comments.</em>'}
                 </div>
             </td>
-        </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;opacity:.5">No posts found.</td></tr>';
+        </tr>`;
+    }).join('') || '<tr><td colspan="7" style="text-align:center;opacity:.5">No posts found.</td></tr>';
     renderPagination('postsPagination', page, d.pages, loadPosts);
 }
 
@@ -753,6 +768,184 @@ async function deleteFeedback(id) {
     delete _fbCache[id];
     closeFbModal();
     loadFeedback(feedbackPage);
+    loadStats();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  REPORTS TAB
+// ═══════════════════════════════════════════════════════════════════════════
+
+function setReportTypeFilter(type, btn) {
+    reportTypeFilter = type;
+    document.querySelectorAll('.report-type-filter').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    loadReports(1);
+}
+
+async function loadReports(page) {
+    reportsPage = page;
+    let qs = `?page=${page}&reported=true`;
+    if (reportTypeFilter) qs += `&reportType=${encodeURIComponent(reportTypeFilter)}`;
+    const d = await apiFetch(`/api/admin/posts${qs}`);
+    if (!d) return;
+
+    const tbody  = document.getElementById('reportsBody');
+    const label  = document.getElementById('reportsTotalLabel');
+    if (label) label.textContent = `${d.total || 0} reported post${d.total !== 1 ? 's' : ''}`;
+
+    if (!d.posts || !d.posts.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;opacity:.5;padding:32px 0"><i class="fa-solid fa-shield-check" style="margin-right:8px;color:#4ade80"></i>No reported posts found.</td></tr>';
+        renderPagination('reportsPagination', page, 0, loadReports);
+        return;
+    }
+
+    d.posts.forEach(p => { _postCache[String(p._id)] = p; });
+
+    tbody.innerHTML = d.posts.map(p => {
+        const reports    = p.reports || [];
+        const latestAt   = reports.length ? new Date(Math.max(...reports.map(r => new Date(r.reportedAt)))).toLocaleDateString() : '—';
+        // Tally reasons
+        const reasonMap  = {};
+        reports.forEach(r => { const k = r.reason || 'Unknown'; reasonMap[k] = (reasonMap[k] || 0) + 1; });
+        const topReason  = Object.entries(reasonMap).sort((a,b) => b[1]-a[1])[0];
+        const topStr     = topReason ? `${topReason[0]}${topReason[1] > 1 ? ` ×${topReason[1]}` : ''}` : '—';
+        // Report types breakdown
+        const postReps   = reports.filter(r => !r.reportType || r.reportType === 'post').length;
+        const userReps   = reports.filter(r => r.reportType === 'user').length;
+        const typeStr    = [postReps && `<span style="color:#a5b4fc">${postReps} post</span>`, userReps && `<span style="color:#fbbf24">${userReps} user</span>`].filter(Boolean).join(', ');
+
+        return `<tr>
+            <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.content||'').substring(0,60) || '<em style="opacity:.4">No text</em>'}</td>
+            <td><a href="/profile/${esc(p.userId)}" target="_blank" class="admin-link">${esc(p.userId)}</a></td>
+            <td style="font-size:.78rem">${typeStr || '—'}</td>
+            <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem">${esc(topStr)}</td>
+            <td><span class="badge-warn">${reports.length}</span></td>
+            <td style="font-size:.8rem;color:rgba(255,255,255,.45)">${latestAt}</td>
+            <td>
+                <button class="btn-admin-sm" style="background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.25);color:#fca5a5"
+                    onclick="openReportDetailModal('post','${p._id}')">
+                    <i class="fa-solid fa-eye"></i> View
+                </button>
+                <button class="btn-admin-sm btn-danger" onclick="deletePost('${p._id}')">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </td>
+        </tr>`;
+    }).join('');
+
+    renderPagination('reportsPagination', page, d.pages, loadReports);
+}
+
+// ── Report Detail Modal ────────────────────────────────────────────────────
+function openReportDetailModal(type, id) {
+    const p = _postCache[String(id)];
+    if (!p) { alert('Post data not loaded yet. Please refresh the tab.'); return; }
+    currentReportTarget = { type, id: String(id), data: p };
+
+    const reports = p.reports || [];
+
+    // Title & badge
+    document.getElementById('reportDetailTitle').textContent =
+        type === 'user' ? `Reports on @${p.userId}` : 'Post Report Details';
+    document.getElementById('reportDetailBadge').textContent =
+        `${reports.length} report${reports.length !== 1 ? 's' : ''}`;
+
+    // Post preview
+    const mediaBadge = (p.media || []).length
+        ? `<span class="report-post-meta-chip"><i class="fa-solid fa-photo-film"></i> ${p.media.length} media</span>` : '';
+    document.getElementById('reportDetailPreview').innerHTML = `
+        <div class="report-post-preview-author">
+            <i class="fa-solid fa-user" style="font-size:.75rem;opacity:.5"></i>
+            <a href="/profile/${esc(p.userId)}" target="_blank">${esc(p.userId)}</a>
+            <span style="opacity:.35">·</span>
+            <span>${new Date(p.createdAt).toLocaleString()}</span>
+        </div>
+        ${p.content ? `<div class="report-post-preview-content">${esc(p.content.substring(0, 300))}${p.content.length > 300 ? '…' : ''}</div>` : ''}
+        <div class="report-post-preview-meta">
+            <span class="report-post-meta-chip"><i class="fa-solid fa-heart"></i> ${(p.likes||[]).length} likes</span>
+            <span class="report-post-meta-chip"><i class="fa-solid fa-comment"></i> ${(p.comments||[]).length} comments</span>
+            ${mediaBadge}
+        </div>`;
+
+    // Subtitle
+    document.getElementById('reportDetailSubtitle').textContent =
+        `${reports.length} submission${reports.length !== 1 ? 's' : ''} — sorted newest first`;
+
+    // Report entries
+    const entries = document.getElementById('reportDetailEntries');
+    if (!reports.length) {
+        entries.innerHTML = '<div class="report-empty-state"><i class="fa-solid fa-shield-check" style="font-size:1.8rem;margin-bottom:8px;opacity:.3"></i><br>No reports found for this post.</div>';
+    } else {
+        // Sort newest first
+        const sorted = [...reports].sort((a, b) => new Date(b.reportedAt) - new Date(a.reportedAt));
+        entries.innerHTML = sorted.map(r => {
+            const isUserReport = r.reportType === 'user';
+            const typeChip = isUserReport
+                ? `<span class="report-type-chip user-report"><i class="fa-solid fa-user-slash"></i> User Report</span>`
+                : `<span class="report-type-chip post-report"><i class="fa-solid fa-newspaper"></i> Post Report</span>`;
+            const reporter = r.userId || r.reportedBy || '—';
+            return `
+            <div class="report-entry">
+                <div class="report-entry-reason">${esc(r.reason || 'No reason given')}</div>
+                <div class="report-entry-time">${r.reportedAt ? new Date(r.reportedAt).toLocaleString() : '—'}</div>
+                <div class="report-entry-meta">
+                    ${typeChip}
+                    <span class="report-reporter-chip"><i class="fa-solid fa-user" style="font-size:.65rem"></i>${esc(reporter)}</span>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    // Delete label
+    document.getElementById('reportDeleteLabel').textContent = type === 'user' ? 'Ban User' : 'Delete Post';
+
+    document.getElementById('reportDetailModal').classList.add('active');
+}
+
+function closeReportDetailModal(e) {
+    if (!e || e.target === document.getElementById('reportDetailModal'))
+        document.getElementById('reportDetailModal').classList.remove('active');
+}
+
+async function clearTargetReports() {
+    if (!currentReportTarget) return;
+    const { type, id } = currentReportTarget;
+    if (!confirm(`Clear all reports for this ${type}? The content will remain.`)) return;
+
+    const btn = document.getElementById('reportClearBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Clearing…';
+
+    const result = await apiFetch(`/api/admin/posts/${id}/reports`, 'DELETE');
+
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-eraser"></i> Clear All Reports';
+
+    if (result?.success) {
+        // Update cache
+        if (_postCache[id]) _postCache[id].reports = [];
+        closeReportDetailModal();
+        loadPosts(postsPage);
+        loadReports(reportsPage);
+        loadStats();
+    } else {
+        alert(result?.error || 'Failed to clear reports.');
+    }
+}
+
+async function deleteReportTarget() {
+    if (!currentReportTarget) return;
+    const { type, id, data } = currentReportTarget;
+    if (type === 'user') {
+        if (!confirm(`Ban user "${data.userId}"?`)) return;
+        await apiFetch(`/api/admin/users/${encodeURIComponent(data.userId)}/ban`, 'POST', { reason: 'Reported by users' });
+    } else {
+        if (!confirm('Delete this post permanently?')) return;
+        await apiFetch(`/api/admin/posts/${id}`, 'DELETE');
+    }
+    closeReportDetailModal();
+    loadPosts(postsPage);
+    loadReports(reportsPage);
     loadStats();
 }
 

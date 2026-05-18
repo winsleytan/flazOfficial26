@@ -1,6 +1,6 @@
 /* =============================================================================
-   profile.js  –  FlazOfficial26 Profile Page
-   All functions wired to profile.ejs buttons/inputs.
+   profile.js  –  FlazOfficial26 Profile Page  (Redesigned)
+   Wired to the new profile.ejs / profile.css
 ============================================================================= */
 'use strict';
 
@@ -12,7 +12,21 @@ let isLoadingPosts    = false;
 // ── Boot ──────────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
     loadProfilePosts(1);
+    applyStatusUI();
 });
+
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  TABS
+// ═════════════════════════════════════════════════════════════════════════════
+function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const panel = document.getElementById('tab-' + tabId);
+    if (panel) panel.classList.add('active');
+    if (btn) btn.classList.add('active');
+}
+
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  POSTS — load & render
@@ -25,7 +39,7 @@ function loadProfilePosts(page) {
     const loadMoreWrap = document.getElementById('profileLoadMoreWrap');
 
     if (page === 1) {
-        container.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> Loading posts...</div>';
+        container.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> Loading posts…</div>';
     }
 
     fetch(`/api/feeds/posts?userId=${encodeURIComponent(PROFILE_USER_ID)}&page=${page}`, {
@@ -44,7 +58,7 @@ function loadProfilePosts(page) {
 
         if (!data.posts || data.posts.length === 0) {
             if (page === 1) {
-                container.innerHTML = '<div class="loading-spinner" style="color:rgba(255,255,255,0.35)"><i class="fa-regular fa-face-meh"></i> No posts yet.</div>';
+                container.innerHTML = '<div class="loading-spinner" style="color:rgba(255,255,255,0.25)"><i class="fa-regular fa-face-meh"></i>&nbsp; No posts yet.</div>';
             }
             loadMoreWrap.style.display = 'none';
         } else {
@@ -53,7 +67,7 @@ function loadProfilePosts(page) {
         }
     })
     .catch(() => {
-        container.innerHTML = '<div class="loading-spinner" style="color:rgba(255,255,255,0.35)">Failed to load posts.</div>';
+        container.innerHTML = '<div class="loading-spinner" style="color:rgba(255,255,255,0.25)">Failed to load posts.</div>';
     })
     .finally(() => { isLoadingPosts = false; });
 }
@@ -78,7 +92,7 @@ function buildProfilePostCard(post) {
     }
 
     const editedTag = post.editedAt
-        ? `<span><i class="fa-solid fa-pen-to-square" style="font-size:0.7rem"></i> edited</span>`
+        ? `<span><i class="fa-solid fa-pen-to-square" style="font-size:0.65rem"></i> edited</span>`
         : '';
 
     return `
@@ -94,7 +108,7 @@ function buildProfilePostCard(post) {
 </div>`;
 }
 
-// Simple full-screen media preview
+// ── Full-screen media preview ─────────────────────────────────────────────────
 function previewMedia(src) {
     const existing = document.getElementById('profileMediaOverlay');
     if (existing) existing.remove();
@@ -102,25 +116,57 @@ function previewMedia(src) {
     const overlay = document.createElement('div');
     overlay.id = 'profileMediaOverlay';
     overlay.style.cssText = [
-        'position:fixed', 'inset:0', 'background:rgba(0,0,0,0.92)', 'z-index:9999',
-        'display:flex', 'align-items:center', 'justify-content:center', 'cursor:pointer'
+        'position:fixed', 'inset:0', 'background:rgba(0,0,0,0.92)', 'z-index:99999',
+        'display:flex', 'align-items:center', 'justify-content:center', 'cursor:zoom-out'
     ].join(';');
-    overlay.innerHTML = `<img src="${esc(src)}" style="max-width:95vw;max-height:95vh;object-fit:contain;border-radius:10px">`;
-    overlay.onclick = () => overlay.remove();
+    overlay.innerHTML = `
+        <img src="${esc(src)}"
+             style="max-width:95vw;max-height:95vh;object-fit:contain;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,0.7)">
+        <button onclick="document.getElementById('profileMediaOverlay').remove()"
+                style="position:absolute;top:20px;right:20px;background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.2);
+                       color:white;width:40px;height:40px;border-radius:50%;font-size:1.1rem;cursor:pointer;backdrop-filter:blur(8px)">
+            <i class="fa-solid fa-xmark"></i>
+        </button>`;
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
     document.body.appendChild(overlay);
 }
 
+
 // ═════════════════════════════════════════════════════════════════════════════
-//  SAVE PROFILE  (display name + @username + bio + social links)
+//  EDIT PROFILE MODAL
+// ═════════════════════════════════════════════════════════════════════════════
+function openEditModal() {
+    const overlay = document.getElementById('editModalOverlay');
+    if (!overlay) return;
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeEditModal(e) {
+    // If triggered by overlay click, only close if clicking the overlay itself
+    if (e && e.target !== document.getElementById('editModalOverlay')) return;
+    const overlay = document.getElementById('editModalOverlay');
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+// Close on Escape
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeEditModal();
+});
+
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  SAVE PROFILE
 // ═════════════════════════════════════════════════════════════════════════════
 function saveProfile() {
     if (IS_OWN !== 'true') return;
 
     const displayName = (document.getElementById('displayNameInput')?.value || '').trim();
     const username    = (document.getElementById('usernameInput')?.value    || '').trim();
-    const bio         = document.getElementById('bioInput')?.value || '';
+    const bio         = (document.getElementById('bioInput')?.value         || '');
 
-    // Basic username validation (client-side; server re-validates)
     if (username && !/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
         showToast('Username must be 3–30 characters: letters, numbers, underscores only.', 'error');
         return;
@@ -151,18 +197,32 @@ function saveProfile() {
         if (data.error) { showToast(data.error, 'error'); return; }
         showToast('Profile saved!', 'success');
 
-        // Live-update the handle display
-        const handleEl = document.querySelector('.profile-handle');
-        if (handleEl && username) handleEl.textContent = '@' + username;
+        // Live-update view elements
+        if (displayName) {
+            const nameEl = document.getElementById('viewDisplayName');
+            if (nameEl) nameEl.textContent = displayName;
+        }
+        if (username) {
+            const handleEl = document.getElementById('viewHandle');
+            if (handleEl) handleEl.textContent = '@' + username;
+        }
+        if (bio !== undefined) {
+            const bioEl = document.getElementById('viewBio');
+            if (bioEl) bioEl.textContent = bio || '';
+        }
+
+        // Close modal after short delay
+        setTimeout(() => closeEditModal(), 800);
     })
     .catch(() => showToast('Failed to save profile.', 'error'))
     .finally(() => {
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Profile';
+            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Changes';
         }
     });
 }
+
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  UPLOAD AVATAR
@@ -172,7 +232,7 @@ function uploadAvatar(event) {
     if (!file) return;
 
     if (file.size > 2 * 1024 * 1024) {
-        showToast('Avatar image too large (max 2 MB).', 'error');
+        showToast('Avatar too large (max 2 MB).', 'error');
         return;
     }
 
@@ -183,8 +243,7 @@ function uploadAvatar(event) {
         // Optimistic preview
         const avatarEl = document.getElementById('profileAvatar');
         if (avatarEl) {
-            avatarEl.innerHTML = `<img src="${dataUrl}" id="avatarImg"
-                style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+            avatarEl.innerHTML = `<img src="${dataUrl}" id="avatarImg" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
         }
 
         fetch('/api/profile/avatar', {
@@ -201,20 +260,19 @@ function uploadAvatar(event) {
         .catch(() => showToast('Failed to upload avatar.', 'error'));
     };
     reader.readAsDataURL(file);
-
-    // Reset so the same file can be re-selected
     event.target.value = '';
 }
 
+
 // ═════════════════════════════════════════════════════════════════════════════
-//  UPLOAD BANNER
+//  UPLOAD BANNER  (fixed)
 // ═════════════════════════════════════════════════════════════════════════════
 function uploadBanner(event) {
     const file = event.target.files[0];
     if (!file) return;
 
     if (file.size > 4 * 1024 * 1024) {
-        showToast('Banner image too large (max 4 MB).', 'error');
+        showToast('Banner too large (max 4 MB).', 'error');
         return;
     }
 
@@ -222,11 +280,12 @@ function uploadBanner(event) {
     reader.onload = e => {
         const dataUrl = e.target.result;
 
-        // Optimistic preview
+        // Immediate optimistic preview
         const bannerEl = document.getElementById('profileBanner');
         if (bannerEl) {
-            bannerEl.style.backgroundImage = `url('${dataUrl}')`;
-            bannerEl.style.backgroundSize  = 'cover';
+            bannerEl.style.backgroundImage    = `url('${dataUrl}')`;
+            bannerEl.style.backgroundSize     = 'cover';
+            bannerEl.style.backgroundPosition = 'center';
         }
 
         fetch('/api/profile/update', {
@@ -243,9 +302,81 @@ function uploadBanner(event) {
         .catch(() => showToast('Failed to upload banner.', 'error'));
     };
     reader.readAsDataURL(file);
-
     event.target.value = '';
 }
+
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  STATUS  — set + persist
+// ═════════════════════════════════════════════════════════════════════════════
+/**
+ * Maps status key → { dot color, label }
+ */
+const STATUS_MAP = {
+    available: { color: '#22c55e', label: 'Available' },
+    dnd:       { color: '#ef4444', label: 'Do Not Disturb' },
+    writing:   { color: '#f59e0b', label: 'Writing…' },
+};
+
+function applyStatusUI() {
+    const ringEl   = document.getElementById('statusRingEl');
+    const dotEl    = document.getElementById('statusDotEl');
+    const textEl   = document.getElementById('statusTextEl');
+    if (!ringEl) return;
+
+    const status   = ringEl.dataset.status || 'available';
+    const statusTxt = textEl?.textContent || STATUS_MAP[status]?.label || status;
+
+    // Apply dot color to status pill
+    if (dotEl) dotEl.style.background = STATUS_MAP[status]?.color || '#22c55e';
+
+    // Highlight active status option button (own profile)
+    document.querySelectorAll('.status-opt').forEach(btn => btn.classList.remove('active'));
+    const activeOpt = document.querySelector(`.status-opt.${status}`);
+    if (activeOpt) activeOpt.classList.add('active');
+}
+
+function setStatus(type) {
+    if (IS_OWN !== 'true') return;
+
+    let statusKey  = type;
+    let statusText = STATUS_MAP[type]?.label || type;
+
+    if (type === 'custom') {
+        const val = (document.getElementById('customStatusInput')?.value || '').trim();
+        if (!val) { showToast('Please type a custom status first.', 'error'); return; }
+        statusText = val;
+        statusKey  = 'custom';
+    }
+
+    // Optimistic UI
+    const ringEl = document.getElementById('statusRingEl');
+    const dotEl  = document.getElementById('statusDotEl');
+    const textEl = document.getElementById('statusTextEl');
+
+    if (ringEl) ringEl.dataset.status = statusKey;
+    if (dotEl)  dotEl.style.background = STATUS_MAP[statusKey]?.color || '#8b5cf6';
+    if (textEl) textEl.textContent = statusText;
+
+    document.querySelectorAll('.status-opt').forEach(b => b.classList.remove('active'));
+    const activeOpt = document.querySelector(`.status-opt.${statusKey}`);
+    if (activeOpt) activeOpt.classList.add('active');
+
+    // Persist to server
+    fetch('/api/profile/status', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ status: statusKey, statusText })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) { showToast(data.error, 'error'); return; }
+        showToast('Status updated!', 'success');
+    })
+    .catch(() => showToast('Failed to update status.', 'error'));
+}
+
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  ADMIN ACTIONS
@@ -277,6 +408,7 @@ function adminAction(action, userId) {
     .catch(() => showToast('Action failed. Please try again.', 'error'));
 }
 
+
 // ═════════════════════════════════════════════════════════════════════════════
 //  UTILITIES
 // ═════════════════════════════════════════════════════════════════════════════
@@ -302,13 +434,21 @@ function timeAgo(dateStr) {
 
 function showToast(msg, type = 'info') {
     document.querySelectorAll('.toast').forEach(t => t.remove());
+    const icons = { success: '✓', error: '✕', info: 'ℹ' };
     const toast = document.createElement('div');
-    toast.className   = 'toast' + (type === 'error' ? ' error' : '');
-    toast.textContent = msg;
+    toast.className   = `toast ${type}`;
+    toast.innerHTML   = `<span style="font-weight:700">${icons[type] || ''}</span> ${msg}`;
     document.body.appendChild(toast);
     setTimeout(() => {
         toast.style.opacity    = '0';
-        toast.style.transition = 'opacity 0.3s';
+        toast.style.transform  = 'translateY(12px)';
+        toast.style.transition = 'opacity 0.3s, transform 0.3s';
         setTimeout(() => toast.remove(), 350);
     }, 3000);
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard?.writeText(text)
+        .then(() => showToast('Copied to clipboard!', 'success'))
+        .catch(() => showToast('Could not copy.', 'error'));
 }

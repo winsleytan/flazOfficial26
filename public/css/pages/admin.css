@@ -339,6 +339,177 @@
     padding-top: 14px; margin-top: 0;
 }
 
+/* ── Report Detail Modal ─────────────────────────────────────────────────── */
+.report-modal-box { max-width: 620px; }
+
+.report-post-preview {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.report-post-preview-author {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .82rem;
+    color: rgba(255,255,255,.5);
+}
+.report-post-preview-author a { color: #93c5fd; text-decoration: none; }
+.report-post-preview-author a:hover { text-decoration: underline; }
+.report-post-preview-content {
+    font-size: .9rem;
+    color: rgba(255,255,255,.82);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.report-post-preview-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+}
+.report-post-meta-chip {
+    font-size: .74rem;
+    color: rgba(255,255,255,.35);
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 5px;
+    padding: 2px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.report-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 8px;
+}
+.report-list-title {
+    font-size: .8rem;
+    font-weight: 700;
+    color: rgba(255,255,255,.45);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+.report-count-badge {
+    background: rgba(248,113,113,.18);
+    border: 1px solid rgba(248,113,113,.35);
+    color: #fca5a5;
+    font-size: .72rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 6px;
+}
+
+.report-entries-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 2px;
+    margin-bottom: 16px;
+}
+.report-entries-list::-webkit-scrollbar { width: 4px; }
+.report-entries-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 4px; }
+
+.report-entry {
+    background: rgba(248,113,113,.06);
+    border: 1px solid rgba(248,113,113,.14);
+    border-radius: 10px;
+    padding: 11px 14px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    align-items: start;
+    transition: background .15s;
+}
+.report-entry:hover { background: rgba(248,113,113,.1); }
+
+.report-entry-reason {
+    font-size: .88rem;
+    color: rgba(255,255,255,.88);
+    font-weight: 600;
+    line-height: 1.45;
+    grid-column: 1;
+    word-break: break-word;
+}
+.report-entry-time {
+    font-size: .72rem;
+    color: rgba(255,255,255,.3);
+    white-space: nowrap;
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: start;
+    padding-top: 2px;
+}
+.report-entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    grid-column: 1;
+}
+.report-type-chip {
+    font-size: .7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.report-type-chip.post-report {
+    background: rgba(99,102,241,.15);
+    border: 1px solid rgba(99,102,241,.3);
+    color: #a5b4fc;
+}
+.report-type-chip.user-report {
+    background: rgba(251,191,36,.13);
+    border: 1px solid rgba(251,191,36,.3);
+    color: #fbbf24;
+}
+.report-reporter-chip {
+    font-size: .7rem;
+    color: rgba(255,255,255,.4);
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 5px;
+    padding: 2px 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.report-empty-state {
+    text-align: center;
+    padding: 32px 0;
+    color: rgba(255,255,255,.25);
+    font-size: .88rem;
+    border: 1px dashed rgba(255,255,255,.08);
+    border-radius: 10px;
+    margin-bottom: 16px;
+}
+
+.report-modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(255,255,255,.07);
+    padding-top: 14px;
+    margin-top: 0;
+}
+
 /* ── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 700px) {
     .admin-content { padding: 16px 12px 50px; }

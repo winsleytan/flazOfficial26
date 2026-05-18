@@ -19,15 +19,16 @@
             <h1 class="feeds-title"><i class="fa-solid fa-rss"></i> Feeds</h1>
             <p class="feeds-subtitle">Share, connect, and explore with the FlazOfficial community</p>
         </div>
-        <% if (isAdmin) { %>
-        <a href="/admin" class="admin-shortcut-btn"><i class="fa-solid fa-shield-halved"></i> Admin Panel</a>
-        <% } %>
+        <div class="feeds-header-actions">
+            <% if (isAdmin) { %>
+            <a href="/admin" class="admin-shortcut-btn"><i class="fa-solid fa-shield-halved"></i> Admin Panel</a>
+            <% } %>
+        </div>
     </div>
 
     <!-- Stories Row -->
     <div class="stories-section">
         <div class="stories-scroll" id="storiesScroll">
-            <!-- Loaded by JS -->
             <div class="story-skeleton"></div>
             <div class="story-skeleton"></div>
             <div class="story-skeleton"></div>
@@ -61,7 +62,36 @@
                     </button>
                 </div>
             </div>
+            <% } else { %>
+            <!-- Guest create-post teaser -->
+            <div class="create-post-card guest-teaser" onclick="openLoginModal('post')">
+                <div class="create-post-top">
+                    <div class="cp-avatar guest-avatar"><i class="fa-solid fa-user"></i></div>
+                    <div class="guest-teaser-text">
+                        <span>What's on your mind?</span>
+                        <small>Log in to share with the community</small>
+                    </div>
+                    <span class="guest-teaser-cta">Join now <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
             <% } %>
+
+            <!-- Feed Sort Tabs -->
+            <div class="feed-sort-tabs" style="align-items:center">
+                <button class="sort-tab active" id="tab-latest" onclick="switchSort('latest')">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Latest
+                </button>
+                <button class="sort-tab" id="tab-hot" onclick="switchSort('hot')">
+                    <i class="fa-solid fa-fire"></i> Hot
+                </button>
+                <button class="sort-tab" id="tab-media" onclick="switchSort('media')">
+                    <i class="fa-solid fa-photo-film"></i> Media
+                </button>
+                <span id="feedLoadPct"></span>
+            </div>
+
+            <!-- Feed loading progress bar -->
+            <div id="feedLoadBar"><div id="feedLoadBarFill"></div></div>
 
             <!-- Posts Feed -->
             <div id="postsContainer"></div>
@@ -74,42 +104,88 @@
             </div>
 
             <div id="feedsEmptyState" style="display:none" class="empty-state">
-                <i class="fa-solid fa-face-smile" style="font-size:3rem;color:rgba(255,255,255,0.2)"></i>
+                <i class="fa-solid fa-face-smile-beam"></i>
                 <p>No posts yet. Be the first to share something!</p>
+                <% if (isLoggedIn) { %>
+                <button class="btn-empty-post" onclick="openPostModal()"><i class="fa-solid fa-pen"></i> Create a Post</button>
+                <% } %>
             </div>
         </div>
 
-        <!-- Sidebar Widget -->
+        <!-- Sidebar Widgets -->
         <div class="feeds-sidebar-widget">
+
+            <!-- Community Stats -->
             <div class="widget-card">
                 <h3 class="widget-title"><i class="fa-solid fa-fire"></i> Community</h3>
                 <div id="communityStats" class="community-stats">
                     <div class="cs-item"><i class="fa-solid fa-users"></i> <span id="csUsers">—</span> Members</div>
                     <div class="cs-item"><i class="fa-solid fa-newspaper"></i> <span id="csPosts">—</span> Posts</div>
+                    <div class="cs-item online-dot-row"><i class="fa-solid fa-circle" style="color:#22c55e;font-size:0.5rem"></i> <span id="csOnline">—</span> Online now</div>
                 </div>
             </div>
+
+            <!-- Trending Posts -->
+            <div class="widget-card">
+                <h3 class="widget-title"><i class="fa-solid fa-chart-line"></i> Trending</h3>
+                <div id="trendingList" class="trending-list">
+                    <div class="trending-skeleton"></div>
+                    <div class="trending-skeleton"></div>
+                    <div class="trending-skeleton"></div>
+                </div>
+            </div>
+
+            <!-- Login prompt (guests) -->
             <% if (!isLoggedIn) { %>
             <div class="widget-card login-prompt-widget">
-                <p>Join the community to post, like, and comment!</p>
-                <a href="/login" class="btn-widget-login">Log In</a>
-                <a href="/register" class="btn-widget-register">Register</a>
+                <div class="login-prompt-icon"><i class="fa-solid fa-door-open"></i></div>
+                <p>Join the community to post, like, comment, and more!</p>
+                <a href="/login" class="btn-widget-login"><i class="fa-solid fa-right-to-bracket"></i> Log In</a>
+                <a href="/register" class="btn-widget-register"><i class="fa-solid fa-user-plus"></i> Register</a>
+            </div>
+            <% } else { %>
+            <!-- Logged-in quick links -->
+            <div class="widget-card">
+                <h3 class="widget-title"><i class="fa-solid fa-bolt"></i> Quick Actions</h3>
+                <div class="quick-actions-list">
+                    <button class="quick-action-item" onclick="openPostModal()"><i class="fa-solid fa-pen-nib"></i> New Post</button>
+                    <button class="quick-action-item" onclick="openStoryModal()"><i class="fa-solid fa-circle-plus"></i> New Story</button>
+                    <a class="quick-action-item" href="/profile/<%= user %>"><i class="fa-solid fa-user"></i> My Profile</a>
+                </div>
             </div>
             <% } %>
+
+            <!-- Community Rules -->
             <div class="widget-card">
                 <h3 class="widget-title"><i class="fa-solid fa-circle-info"></i> Community Rules</h3>
                 <ul class="rules-list">
-                    <li>Be respectful to others</li>
-                    <li>No spam or self-promotion</li>
-                    <li>No NSFW content</li>
-                    <li>No hate speech or harassment</li>
-                    <li>AI moderation is active 🤖</li>
+                    <li><i class="fa-solid fa-heart-circle-check"></i> Be respectful to others</li>
+                    <li><i class="fa-solid fa-ban"></i> No spam or self-promotion</li>
+                    <li><i class="fa-solid fa-shield-halved"></i> No NSFW content</li>
+                    <li><i class="fa-solid fa-hand-fist"></i> No hate speech or harassment</li>
+                    <li><i class="fa-solid fa-robot"></i> AI moderation is active</li>
                 </ul>
             </div>
         </div>
     </div>
 </div>
 
-<!-- ── Post Creation Modal ─────────────────────────────────────────────── -->
+<!-- ── Login Required Modal ──────────────────────────────────────────────────── -->
+<div class="modal-backdrop" id="loginRequiredModal" onclick="closeLoginModal(event)">
+    <div class="modal-box login-required-box" onclick="event.stopPropagation()">
+        <button class="modal-close-btn" onclick="closeLoginModal()" style="position:absolute;top:14px;right:14px"><i class="fa-solid fa-xmark"></i></button>
+        <div class="login-required-icon"><i class="fa-solid fa-lock"></i></div>
+        <h3 class="login-required-title">Log in to continue</h3>
+        <p class="login-required-desc" id="loginRequiredDesc">Log in to interact with the community.</p>
+        <div class="login-required-btns">
+            <a href="/login" class="btn-widget-login full"><i class="fa-solid fa-right-to-bracket"></i> Log In</a>
+            <a href="/register" class="btn-widget-register full"><i class="fa-solid fa-user-plus"></i> Create Account</a>
+        </div>
+        <p class="login-required-hint">It's free and takes less than a minute.</p>
+    </div>
+</div>
+
+<!-- ── Post Creation Modal ─────────────────────────────────────────────────── -->
 <div class="modal-backdrop" id="postModal" onclick="closePostModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
         <div class="modal-header">
@@ -118,7 +194,10 @@
         </div>
         <div class="modal-user-row">
             <div class="modal-avatar" id="modalAvatarWrap"><i class="fa-solid fa-user"></i></div>
-            <span class="modal-username"><%= isLoggedIn ? user : 'Guest' %></span>
+            <div>
+                <span class="modal-username"><%= isLoggedIn ? user : 'Guest' %></span>
+                <div class="modal-audience-badge"><i class="fa-solid fa-earth-americas"></i> Everyone</div>
+            </div>
         </div>
         <textarea class="post-textarea" id="postContent" placeholder="What's on your mind?" maxlength="2000"></textarea>
         <div class="char-counter"><span id="charCount">0</span>/2000</div>
@@ -126,25 +205,37 @@
         <!-- Media previews -->
         <div id="mediaPreviewGrid" class="media-preview-grid"></div>
 
+        <!-- URL attachments -->
+        <div id="urlAttachList" class="url-attach-list"></div>
+
+        <!-- Add URL row (hidden by default) -->
+        <div id="addUrlRow" class="add-url-row" style="display:none">
+            <input type="url" id="urlInput" class="url-text-input" placeholder="https://…" maxlength="500">
+            <input type="text" id="urlLabelInput" class="url-label-input" placeholder="Label (optional)" maxlength="100">
+            <button class="url-add-confirm-btn" onclick="confirmAddUrl()"><i class="fa-solid fa-check"></i></button>
+            <button class="url-add-cancel-btn" onclick="cancelAddUrl()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
         <div class="modal-footer">
             <div class="modal-attach-actions">
                 <button class="attach-btn" onclick="document.getElementById('mediaInput').click()" title="Add Image/Video">
                     <i class="fa-solid fa-image"></i>
                 </button>
                 <input type="file" id="mediaInput" accept="image/*,video/*" multiple style="display:none" onchange="handleMediaUpload(event)">
+                <button class="attach-btn" onclick="openAddUrlRow()" title="Add Link" id="addUrlBtn">
+                    <i class="fa-solid fa-link"></i>
+                </button>
             </div>
             <div id="postError" class="post-error" style="display:none"></div>
             <button class="btn-submit-post" id="submitPostBtn" onclick="submitPost()">
                 <i class="fa-solid fa-paper-plane"></i> Post
             </button>
         </div>
-
-        <!-- Edit mode hidden data -->
         <input type="hidden" id="editPostId" value="">
     </div>
 </div>
 
-<!-- ── Story Creation Modal ───────────────────────────────────────────────── -->
+<!-- ── Story Creation Modal ───────────────────────────────────────────────────── -->
 <div class="modal-backdrop" id="storyModal" onclick="closeStoryModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
         <div class="modal-header">
@@ -158,7 +249,7 @@
         </div>
         <input type="file" id="storyInput" accept="image/*,video/*" style="display:none" onchange="handleStoryUpload(event)">
         <div id="storyPreview" style="display:none;text-align:center;margin:12px 0"></div>
-        <input type="text" id="storyCaption" class="story-caption-input" placeholder="Add a caption... (optional)" maxlength="150">
+        <input type="text" id="storyCaption" class="story-caption-input" placeholder="Add a caption… (optional)" maxlength="150">
         <div class="modal-footer" style="justify-content:flex-end">
             <button class="btn-submit-post" id="submitStoryBtn" onclick="submitStory()">
                 <i class="fa-solid fa-circle-plus"></i> Share Story
@@ -167,7 +258,7 @@
     </div>
 </div>
 
-<!-- ── Story Viewer Modal ─────────────────────────────────────────────────── -->
+<!-- ── Story Viewer Modal ─────────────────────────────────────────────────────── -->
 <div class="story-viewer-backdrop" id="storyViewer" onclick="closeStoryViewer()">
     <div class="story-viewer-box" onclick="event.stopPropagation()">
         <div class="story-viewer-header" id="storyViewerHeader"></div>
@@ -182,24 +273,72 @@
 
 <!-- ── Report Modal ────────────────────────────────────────────────────────── -->
 <div class="modal-backdrop" id="reportModal" onclick="closeReportModal(event)">
-    <div class="modal-box" style="max-width:380px" onclick="event.stopPropagation()">
-        <div class="modal-header">
-            <h3>Report Post</h3>
+    <div class="modal-box" style="max-width:400px;padding:0" onclick="event.stopPropagation()">
+        <div class="modal-header" style="padding:16px 18px 12px">
+            <h3><i class="fa-solid fa-flag" style="color:#f87171;margin-right:6px"></i> Submit a Report</h3>
             <button class="modal-close-btn" onclick="closeReportModal()"><i class="fa-solid fa-xmark"></i></button>
         </div>
+
+        <!-- Hidden state -->
         <input type="hidden" id="reportPostId">
-        <div class="report-options">
-            <button class="report-option-btn" onclick="submitReport('Spam')">🚫 Spam</button>
-            <button class="report-option-btn" onclick="submitReport('Sexual Content')">🔞 Sexual Content</button>
-            <button class="report-option-btn" onclick="submitReport('Hate Speech')">⚠️ Hate Speech</button>
-            <button class="report-option-btn" onclick="submitReport('Harassment')">😡 Harassment</button>
-            <button class="report-option-btn" onclick="submitReport('Violence')">💢 Violence</button>
-            <button class="report-option-btn" onclick="submitReport('Other')">❓ Other</button>
+        <input type="hidden" id="reportUserId">
+        <input type="hidden" id="reportType" value="post">
+
+        <!-- Type toggle: Report Post vs Report User -->
+        <div class="report-type-toggle">
+            <button class="report-type-btn active" id="reportTypePost" onclick="setReportType('post')">
+                <i class="fa-solid fa-newspaper"></i> Report Post
+            </button>
+            <button class="report-type-btn" id="reportTypeUser" onclick="setReportType('user')">
+                <i class="fa-solid fa-user-slash"></i> Report User
+            </button>
+        </div>
+        <div class="report-target-info" id="reportTargetInfo">Choose a reason below</div>
+
+        <!-- Reason buttons -->
+        <div class="report-options" id="reportOptions">
+            <button class="report-option-btn" onclick="selectReportReason(this,'Spam')">
+                🚫 Spam<i class="fa-solid fa-check check-icon"></i>
+            </button>
+            <button class="report-option-btn" onclick="selectReportReason(this,'Sexual Content')">
+                🔞 Sexual Content<i class="fa-solid fa-check check-icon"></i>
+            </button>
+            <button class="report-option-btn" onclick="selectReportReason(this,'Hate Speech')">
+                ⚠️ Hate Speech<i class="fa-solid fa-check check-icon"></i>
+            </button>
+            <button class="report-option-btn" onclick="selectReportReason(this,'Harassment')">
+                😡 Harassment<i class="fa-solid fa-check check-icon"></i>
+            </button>
+            <button class="report-option-btn" onclick="selectReportReason(this,'Violence')">
+                💢 Violence<i class="fa-solid fa-check check-icon"></i>
+            </button>
+            <button class="report-option-btn" onclick="selectReportReason(this,'Misinformation')">
+                🧪 Misinformation<i class="fa-solid fa-check check-icon"></i>
+            </button>
+            <button class="report-option-btn" onclick="selectReportReason(this,'Others')">
+                ✏️ Others — describe below<i class="fa-solid fa-check check-icon"></i>
+            </button>
+        </div>
+
+        <!-- Custom reason textarea (shown only when "Others" is selected) -->
+        <div class="report-custom-wrap" id="reportCustomWrap">
+            <textarea class="report-custom-textarea" id="reportCustomText"
+                      placeholder="Describe the issue in your own words…"
+                      maxlength="300" oninput="updateReportCharCount(this)"></textarea>
+            <div class="report-char-count"><span id="reportCharCount">0</span>/300</div>
+        </div>
+
+        <!-- Submit / Cancel -->
+        <div class="report-submit-row">
+            <button class="report-cancel-btn" onclick="closeReportModal()">Cancel</button>
+            <button class="report-submit-btn" id="reportSubmitBtn" onclick="submitReport()" disabled>
+                <i class="fa-solid fa-flag"></i> Submit Report
+            </button>
         </div>
     </div>
 </div>
 
-<!-- ── Media Preview ──────────────────────────────────────────────────────── -->
+<!-- ── Media Preview ──────────────────────────────────────────────────────────── -->
 <div class="media-preview-fullscreen" id="mediaFullscreen" onclick="this.style.display='none'">
     <img id="fullscreenImg" style="max-width:95vw;max-height:95vh;object-fit:contain;border-radius:8px">
 </div>

@@ -46,8 +46,10 @@
         <% } %>
 
         <div class="mobile-drawer-info">
-            <div class="mobile-drawer-name" id="mobileDrawerName"><%= isLoggedIn ? user : 'Guest' %></div>
-            <div class="mobile-drawer-handle" id="mobileDrawerHandle"><%= isLoggedIn ? '@' + user : 'Not logged in' %></div>
+            <!-- <div class="mobile-drawer-name" id="mobileDrawerName"><%= isLoggedIn ? user : 'Guest' %></div>
+            <div class="mobile-drawer-handle" id="mobileDrawerHandle"><%= isLoggedIn ? '@' + user : 'Not logged in' %></div> -->
+            <div class="mobile-drawer-name" id="mobileDrawerName"><%= isLoggedIn ? 'Loading..' : 'Guest' %></div>
+            <div class="mobile-drawer-handle" id="mobileDrawerHandle"><%= isLoggedIn ? 'Loading..' : 'Not logged in' %></div>
         </div>
 
         <% if (isLoggedIn) { %>
@@ -79,8 +81,10 @@
                     <div class="status-user"></div>
                 </div>
                 <div class="notice-content">
-                    <div class="username" id="sidebarDisplayName"><%= user %></div>
-                    <div class="user-id" id="sidebarHandle">@<%= user %></div>
+                    <!-- <div class="username" id="sidebarDisplayName"><%= user %></div>
+                    <div class="user-id" id="sidebarHandle">@<%= user %></div> -->
+                    <div class="username" id="sidebarDisplayName">Loading..</div>
+                    <div class="user-id" id="sidebarHandle">Loading..</div>
                 </div>
             </button>
         </a>
