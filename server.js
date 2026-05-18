@@ -5,6 +5,32 @@ const crypto  = require('crypto');
 
 const cors = require('cors');
 const dns = require('dns');
+
+const bcrypt = require('bcrypt');
+
+// ── Password hashing configuration ───────────────────────────────────────────
+const SALT_ROUNDS = parseInt(process.env.BCRYPT_SALT_ROUNDS || '12', 10);
+
+/**
+ * Hash a plain-text password using bcrypt.
+ * @param {string} password
+ * @returns {Promise<string>} hashed password
+ */
+async function hashPassword(password) {
+    return bcrypt.hash(password, SALT_ROUNDS);
+}
+
+/**
+ * Verify a plain-text password against a bcrypt hash.
+ * @param {string} storedHash
+ * @param {string} plainPassword
+ * @returns {Promise<boolean>}
+ */
+async function verifyPassword(storedHash, plainPassword) {
+    if (!storedHash || !plainPassword) return false;
+    return bcrypt.compare(plainPassword, storedHash);
+}
+
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 const {
@@ -54,6 +80,7 @@ const FLAZAI_SYSTEM_PROMPT = `You are FlazAI ⚡, the official intelligent AI as
 
 ## About FlazOfficial26:
 - A personal web platform made by Flaschon featuring AI chat (FlazAI), community feeds, announcements, user accounts, projects sharing and more.
+- Website URL: https://flazofficial.onrender.com/
 - Users can register and log in to save their chat history and personalize their experience.
 - The site uses Node.js + Express on the backend, MongoDB for data, and EJS for templating.
 - FlazAI supports multiple AI models: ChatGPT (GPT-4o-mini, GPT-4o), Gemini Flash, Groq (Llama, Mixtral), Claude (Haiku, Sonnet), and the custom FlazAI model (that's you!).
@@ -83,6 +110,7 @@ const FLAZAI_SYSTEM_PROMPT = `You are FlazAI ⚡, the official intelligent AI as
 - If someone asks for feedback or complains or suggests something, refer them to the /feedback page.
 - If someone asks for announcements or latest website updates or site histories, refer them to the /announcements page.
 - If someone asks about who is Flaschon, refer to /about and say they are the creator of the site.
+- If someone asks how to share feeds to the community, refer to /feeds and tell them require an FlazOfficial account to post.
 - If someone asks about Flaschon YouTube Channel, refer them to this YouTube channel: https://www.youtube.com/@flaz_1108
 - If someone asks about Flaschon Discord Server, refer them to this Discord server: https://discord.gg/Mc6S29j8G
 - If someone asks about Flaschon GitHub, refer them to this GitHub profile: https://github.com/winsleytan`;
@@ -119,6 +147,22 @@ function isUserLoggedIn(req) {
     return req.session.userId !== undefined && req.session.userId !== null;
 }
 
+async function verifyRecaptcha(token) {
+    if (!token) return false;
+    try {
+        const resp = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `secret=${encodeURIComponent(process.env.RECAPTCHA_SECRET_KEY)}&response=${encodeURIComponent(token)}`
+        });
+        const data = await resp.json();
+        return data.success === true;
+    } catch (err) {
+        console.error('reCAPTCHA verify error:', err.message);
+        return false;
+    }
+}
+
 // ── Page Routes ───────────────────────────────────────────────────────────────
 app.get('/', (req, res) => res.render('index', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
 app.get('/comingSoon', (req, res) => res.render('comingSoon'));
@@ -131,15 +175,40 @@ app.get('/login', (req, res) => res.render('login', {
 app.post('/login', async (req, res) => {
     try {
         const { id, password } = req.body;
-        if (!id || !password) return res.render('login', { user: "Guest", isLoggedIn: false, errorMessage: "Please enter both ID and password.", successMessage: null });
+
+        if (!id || !password) return res.render('login', {
+            user: "Guest", isLoggedIn: false,
+            errorMessage: "Please enter both ID and password.", successMessage: null
+        });
+
         const userCollection = getUsers();
         const dbUser = await userCollection.findOne({ id });
-        if (!dbUser || dbUser.password !== password) return res.render('login', { user: "Guest", isLoggedIn: false, errorMessage: "Login failed. Invalid ID or password.", successMessage: null });
+
+        // --- Password verification ---
+        // verifyPassword() uses bcrypt.compare() to check the stored hash.
+        let passwordMatch = false;
+        if (dbUser) {
+            try {
+                passwordMatch = await verifyPassword(dbUser.password, password);
+            } catch {
+                // Hash is malformed or unsupported – treat as failed login
+                passwordMatch = false;
+            }
+        }
+
+        if (!dbUser || !passwordMatch) return res.render('login', {
+            user: "Guest", isLoggedIn: false,
+            errorMessage: "Login failed. Invalid ID or password.", successMessage: null
+        });
+
         req.session.userId = dbUser.id;
         res.redirect('/');
     } catch (error) {
         console.error("Login Error:", error.message);
-        res.render('login', { user: "Guest", isLoggedIn: false, errorMessage: "Something went wrong. Please try again.", successMessage: null });
+        res.render('login', {
+            user: "Guest", isLoggedIn: false,
+            errorMessage: "Something went wrong. Please try again.", successMessage: null
+        });
     }
 });
 
@@ -151,18 +220,36 @@ app.get('/register', (req, res) => res.render('register', {
 }));
 
 app.post('/register', async (req, res) => {
-    const renderError = (msg) => res.render('register', { user: "Guest", isLoggedIn: false, errorMessage: msg, successMessage: null });
+    const renderError = (msg) => res.render('register', {
+        user: "Guest", isLoggedIn: false, errorMessage: msg, successMessage: null
+    });
     try {
         const { id, password, confirmPassword } = req.body;
         const hint = req.body['psw-hint'];
+
         if (!id || !password || !confirmPassword || !hint) return renderError("Please fill in all fields.");
         if (password !== confirmPassword) return renderError("Passwords do not match.");
         if (password.length < 6) return renderError("Password must be at least 6 characters.");
+
         const userCollection = getUsers();
         const existingUser = await userCollection.findOne({ id });
         if (existingUser) return renderError("That ID is already taken. Please choose another.");
-        await userCollection.insertOne({ id, password, hint, role: "user", createdAt: new Date() });
-        res.render('login', { user: "Guest", isLoggedIn: false, errorMessage: null, successMessage: "Account created! You can now log in." });
+
+        // --- Hash before storing ---
+        const hashedPassword = await hashPassword(password);
+
+        await userCollection.insertOne({
+            id,
+            password: hashedPassword, 
+            hint,
+            role: "user",
+            createdAt: new Date()
+        });
+
+        res.render('login', {
+            user: "Guest", isLoggedIn: false,
+            errorMessage: null, successMessage: "Account created! You can now log in."
+        });
     } catch (error) {
         console.error("Register Error:", error.message);
         renderError("Something went wrong. Please try again.");
@@ -182,28 +269,41 @@ app.post('/reset', async (req, res) => {
     });
     try {
         const userCollection = getUsers();
+
         if (!hintAnswer) {
+            // Step 1: look up account and reveal the hint
             if (!id) return renderReset({ errorMessage: "Please enter your ID." });
             const dbUser = await userCollection.findOne({ id });
             if (!dbUser) return renderReset({ errorMessage: "No account found with that ID." });
             return renderReset({ hint: dbUser.hint, userId: id });
         }
+
+        // Step 2: verify hint answer and set new password
         if (!id || !newPassword || !confirmPassword) return renderReset({ errorMessage: "Please fill in all fields." });
         if (newPassword !== confirmPassword) return renderReset({ errorMessage: "Passwords do not match.", userId: id });
         if (newPassword.length < 6) return renderReset({ errorMessage: "Password must be at least 6 characters.", userId: id });
+
         const dbUser = await userCollection.findOne({ id });
         if (!dbUser) return renderReset({ errorMessage: "No account found with that ID." });
+
         if (dbUser.hint.toLowerCase().trim() !== hintAnswer.toLowerCase().trim()) {
             return renderReset({ errorMessage: "Incorrect hint answer. Please try again.", hint: dbUser.hint, userId: id });
         }
-        await userCollection.updateOne({ id }, { $set: { password: newPassword } });
-        res.render('login', { user: "Guest", isLoggedIn: false, errorMessage: null, successMessage: "Password reset successful! You can now log in." });
+
+        // --- Hash the new password before storing ---
+        const hashedPassword = await hashPassword(newPassword);
+
+        await userCollection.updateOne({ id }, { $set: { password: hashedPassword } });
+
+        res.render('login', {
+            user: "Guest", isLoggedIn: false,
+            errorMessage: null, successMessage: "Password reset successful! You can now log in."
+        });
     } catch (error) {
         console.error("Reset Error:", error.message);
         renderReset({ errorMessage: "Something went wrong. Please try again." });
     }
 });
-
 // ── Rate Limiting Store & Middleware ─────────────────────────────────────────
 const rateLimitStore = {
     guests: {}, // Tracked by IP: { count }
@@ -1581,5 +1681,115 @@ app.get('/feeds', async (req, res) => {
   res.render('feeds', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req), isAdmin });
 });
 
+// ── Weather API Route ──────────────────────────────────────────────────────
+// Add this block anywhere in server.js (e.g. near the /api/uptime route)
+// No extra npm installs needed — uses built-in fetch (Node 18+) + free Open-Meteo
+
+function getAQILabel(aqi) {
+    if (aqi === null || aqi === undefined) return 'N/A';
+    if (aqi <= 20) return 'Good';
+    if (aqi <= 40) return 'Fair';
+    if (aqi <= 60) return 'Moderate';
+    if (aqi <= 80) return 'Poor';
+    if (aqi <= 100) return 'Very Poor';
+    return 'Extremely Poor';
+}
+
+// Cache: { key: "lat,lon", data: {...}, ts: Date.now() }
+const weatherCache = new Map();
+const WEATHER_TTL = 10 * 60 * 1000; // 10 minutes
+
+app.get('/api/weather', async (req, res) => {
+    try {
+        let { lat, lon, city } = req.query;
+
+        // ── 1. Resolve city name → lat/lon via Open-Meteo Geocoding ──────────
+        if (city && (!lat || !lon)) {
+            const geoRes = await fetch(
+                `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
+            );
+            const geoData = await geoRes.json();
+            if (!geoData.results?.length) {
+                return res.status(404).json({ error: 'City not found. Try a different spelling.' });
+            }
+            const r = geoData.results[0];
+            lat  = r.latitude;
+            lon  = r.longitude;
+            city = r.name + (r.country ? ', ' + r.country : '');
+        }
+
+        // ── 2. Resolve lat/lon → city name via Nominatim (reverse geocode) ───
+        if (!city && lat && lon) {
+            try {
+                const revRes = await fetch(
+                    `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`,
+                    { headers: { 'User-Agent': 'FlazOfficial26/1.0 (contact@flazofficial.com)' } }
+                );
+                const revData = await revRes.json();
+                const addr = revData.address || {};
+                const place = addr.city || addr.town || addr.village || addr.county || revData.name || 'Unknown';
+                city = place + (addr.country ? ', ' + addr.country : '');
+            } catch {
+                city = 'Your Location';
+            }
+        }
+
+        if (!lat || !lon) {
+            return res.status(400).json({ error: 'Provide lat & lon, or a city name.' });
+        }
+
+        // ── 3. Check cache ─────────────────────────────────────────────────────
+        const cacheKey = `${parseFloat(lat).toFixed(2)},${parseFloat(lon).toFixed(2)}`;
+        const cached = weatherCache.get(cacheKey);
+        if (cached && Date.now() - cached.ts < WEATHER_TTL) {
+            // Update city name (user may have typed a more specific name)
+            return res.json({ ...cached.data, city });
+        }
+
+        // ── 4. Fetch current weather from Open-Meteo ──────────────────────────
+        const weatherRes = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+            `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,surface_pressure` +
+            `&wind_speed_unit=kmh&timezone=auto`
+        );
+        const weatherData = await weatherRes.json();
+        const c = weatherData.current;
+
+        // ── 5. Fetch AQI from Open-Meteo Air Quality API ──────────────────────
+        let aqi = null;
+        try {
+            const aqiRes = await fetch(
+                `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=european_aqi`
+            );
+            const aqiData = await aqiRes.json();
+            aqi = aqiData.current?.european_aqi ?? null;
+        } catch { /* AQI is optional */ }
+
+        // ── 6. Build response ──────────────────────────────────────────────────
+        const data = {
+            city,
+            temp:        Math.round(c.temperature_2m),
+            feelsLike:   Math.round(c.apparent_temperature),
+            humidity:    c.relative_humidity_2m,
+            wind:        Math.round(c.wind_speed_10m),
+            pressure:    Math.round(c.surface_pressure),
+            weatherCode: c.weather_code,
+            aqi,
+            aqiLabel:    getAQILabel(aqi),
+        };
+
+        weatherCache.set(cacheKey, { data, ts: Date.now() });
+        res.json(data);
+
+    } catch (e) {
+        console.error('Weather API error:', e.message);
+        res.status(500).json({ error: 'Failed to fetch weather data.' });
+    }
+});
+
 app.get('/flazai', (req, res) => res.render('flazai', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
 app.get('/feedback', (req, res) => res.render('feedback', { user: getCurrentUser(req), isLoggedIn: isUserLoggedIn(req) }));
+app.get('/privacy', (req, res) => res.render('privacy', {
+    user: getCurrentUser(req),
+    isLoggedIn: isUserLoggedIn(req)
+}));

@@ -1,3 +1,12 @@
+// Apply theme immediately to prevent flash of wrong theme.
+// Default = light (#0a19b4). Dark mode adds body.dark-mode + html.dark-mode.
+(function () {
+    if (localStorage.getItem('sidebarTheme') === 'dark') {
+        document.documentElement.classList.add('dark-mode');
+        document.body.classList.add('dark-mode');
+    }
+})();
+
 // sidebar.js — all sidebar behaviour: mobile drawer + desktop collapse.
 // Loaded at the bottom of sidebar.ejs so the DOM is already present.
 // The EJS-dependent user ID is passed via window.__sidebarUserId (set inline).
@@ -134,6 +143,37 @@ document.addEventListener('DOMContentLoaded', function () {
             btn.style.setProperty('--y', (e.clientY - r.top)  + 'px');
         });
     });
+
+    // ── Dark / Light theme toggle ─────────────────────────────────────
+    var themeInput = document.getElementById('themeToggleInput');
+    if (themeInput) {
+        // Light = default = UNCHECKED (sun shown, original blue bg).
+        // Dark  = CHECKED  (moon shown, rgb(0,10,34) bg).
+        var savedTheme = localStorage.getItem('sidebarTheme') || 'light';
+        if (savedTheme === 'dark') {
+            themeInput.checked = true;
+            document.documentElement.classList.add('dark-mode');
+            document.body.classList.add('dark-mode');
+        } else {
+            themeInput.checked = false;
+            document.documentElement.classList.remove('dark-mode');
+            document.body.classList.remove('dark-mode');
+        }
+
+        themeInput.addEventListener('change', function () {
+            if (themeInput.checked) {
+                // Moon / dark mode — rgb(0,10,34)
+                document.documentElement.classList.add('dark-mode');
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('sidebarTheme', 'dark');
+            } else {
+                // Sun / light mode — original #0a19b4 blue
+                document.documentElement.classList.remove('dark-mode');
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('sidebarTheme', 'light');
+            }
+        });
+    }
 
     // ── Profile API fetch ─────────────────────────────────────────────────
     // userId was written by the inline EJS snippet in sidebar.ejs

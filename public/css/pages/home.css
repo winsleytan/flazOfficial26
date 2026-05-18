@@ -1059,3 +1059,413 @@ body {
         padding: 1.2rem 1rem 1.8rem;
     }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   WEATHER WIDGET — append this entire block to the bottom of home.css
+   Design: matches FlazOfficial26 dark editorial theme (electric-blue accents)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Widget Wrapper (fixed top-right, leaves room for sidebar on desktop) ── */
+.wx-widget {
+    position: fixed;
+    top: 18px;
+    right: 20px;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    /* Pointer events on children only */
+    pointer-events: none;
+}
+
+/* ── Card 1 — main display ─────────────────────────────────────────────── */
+.wx-card1 {
+    pointer-events: all;
+    position: relative;
+    width: 210px;
+    min-height: 72px;
+    background: rgba(18, 18, 30, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(96, 165, 250, 0.18);
+    border-radius: 16px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.35);
+}
+
+.wx-card1:hover {
+    background: rgba(26, 26, 45, 0.95);
+    border-color: rgba(96, 165, 250, 0.38);
+    box-shadow: 0 6px 32px rgba(59, 130, 246, 0.18);
+}
+
+/* Card 1 hover reveals Card 2 */
+.wx-card1:hover ~ .wx-card2,
+.wx-card2:hover {
+    max-height: 180px;
+    opacity: 1;
+    margin-top: 6px;
+    pointer-events: all;
+}
+
+/* ── Card 2 — detail panel (hidden until hover) ───────────────────────── */
+.wx-card2 {
+    pointer-events: none;
+    width: 210px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    background: rgba(18, 18, 30, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(96, 165, 250, 0.15);
+    border-radius: 14px;
+    color: #fff;
+    transition: max-height 0.35s ease, opacity 0.25s ease, margin-top 0.3s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+/* ── Loading state ────────────────────────────────────────────────────── */
+.wx-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    color: rgba(255,255,255,0.4);
+    font-size: 1.1rem;
+    padding: 4px 0;
+}
+
+/* ── Empty/no location state ──────────────────────────────────────────── */
+.wx-empty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.45);
+    font-size: 0.8rem;
+    font-family: 'DM Sans', sans-serif;
+    width: 100%;
+}
+.wx-empty i { font-size: 1.1rem; color: #60a5fa; }
+
+/* ── Loaded content ───────────────────────────────────────────────────── */
+.wx-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.wx-icon {
+    font-size: 2rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.wx-temp {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+}
+
+.wx-city {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.5);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 120px;
+    margin-top: 2px;
+}
+
+/* ── Location pin button ──────────────────────────────────────────────── */
+.wx-pin-btn {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: transparent;
+    border: none;
+    color: #60a5fa;
+    font-size: 0.75rem;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 6px;
+    opacity: 0;
+    transition: opacity 0.2s, background 0.2s;
+    line-height: 1;
+}
+.wx-card1:hover .wx-pin-btn { opacity: 1; }
+.wx-pin-btn:hover { background: rgba(96,165,250,0.12); }
+
+/* ── Card 2 internals ─────────────────────────────────────────────────── */
+.wx-detail-upper {
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 14px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.wx-dstat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wx-dicon {
+    color: #60a5fa;
+    font-size: 0.9rem;
+}
+
+.wx-dtext {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.5;
+    font-family: 'DM Sans', sans-serif;
+}
+.wx-dtext strong {
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.72rem;
+}
+
+.wx-detail-lower {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding: 8px 14px;
+    gap: 4px;
+}
+
+.wx-dstat-sm {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.45);
+    gap: 4px;
+    line-height: 1.4;
+    font-family: 'DM Sans', sans-serif;
+}
+.wx-dstat-sm i { color: #60a5fa; font-size: 0.75rem; }
+.wx-dstat-sm strong { color: #fff; font-size: 0.64rem; }
+
+/* ── AQI status bar ───────────────────────────────────────────────────── */
+.wx-aqi-bar {
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-family: 'Fira Code', monospace;
+    padding: 5px 0;
+    border-radius: 0 0 14px 14px;
+    background: #2ecc71;
+    color: #0a1a0a;
+    letter-spacing: 0.04em;
+    transition: background 0.4s;
+}
+
+/* ── Location Modal ───────────────────────────────────────────────────── */
+.wx-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wx-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+}
+
+.wx-modal-box {
+    position: relative;
+    z-index: 1;
+    background: rgb(0, 9, 76);
+    border: 1px solid rgba(96, 165, 250, 0.2);
+    border-radius: 20px;
+    padding: 2rem 2rem 1.75rem;
+    width: min(92%, 420px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: wx-slide-in 0.25s ease;
+}
+
+@keyframes wx-slide-in {
+    from { opacity: 0; transform: translateY(-16px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.wx-modal-close {
+    position: absolute;
+    top: 14px; right: 16px;
+    background: rgba(255,255,255,0.07);
+    border: none;
+    color: rgba(255,255,255,0.6);
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, color 0.2s;
+}
+.wx-modal-close:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+.wx-modal-icon { font-size: 2.2rem; margin-bottom: 0.6rem; }
+.wx-modal-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.25rem; font-weight: 800;
+    margin: 0 0 0.3rem;
+    color: #fff;
+}
+.wx-modal-sub {
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.45);
+    margin: 0 0 1.4rem;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.wx-modal-gps-btn {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    background: rgba(96, 165, 250, 0.12);
+    border: 1px solid rgba(96, 165, 250, 0.28);
+    color: #60a5fa;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background 0.2s, border-color 0.2s;
+    margin-bottom: 1.2rem;
+}
+.wx-modal-gps-btn:hover { background: rgba(96,165,250,0.2); border-color: rgba(96,165,250,0.45); }
+.wx-modal-gps-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.wx-modal-divider {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.72rem; color: rgba(255,255,255,0.3);
+    font-family: 'Fira Code', monospace;
+    margin-bottom: 1rem;
+}
+.wx-modal-divider::before,
+.wx-modal-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+}
+
+.wx-modal-search {
+    display: flex; gap: 8px;
+}
+
+.wx-modal-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    color: #fff;
+    font-size: 0.88rem;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.wx-modal-input::placeholder { color: rgba(255,255,255,0.25); }
+.wx-modal-input:focus { border-color: rgba(96,165,250,0.4); }
+
+.wx-modal-search-btn {
+    background: #3b82f6;
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    padding: 0 1rem;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex; align-items: center;
+}
+.wx-modal-search-btn:hover { background: #2563eb; }
+
+.wx-modal-status {
+    margin-top: 0.9rem;
+    font-size: 0.8rem;
+    padding: 0.55rem 0.9rem;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+}
+.wx-modal-status.error {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.25);
+    color: #f87171;
+}
+.wx-modal-status.loading {
+    background: rgba(96,165,250,0.08);
+    border: 1px solid rgba(96,165,250,0.15);
+    color: #60a5fa;
+}
+.wx-modal-status.success {
+    background: rgba(34,197,94,0.08);
+    border: 1px solid rgba(34,197,94,0.2);
+    color: #4ade80;
+}
+
+/* ── Mobile Responsive ────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .wx-widget {
+        /* Move to bottom-right on mobile to avoid sidebar/header clash */
+        top: auto;
+        bottom: 80px;
+        right: 14px;
+    }
+
+    .wx-card1 {
+        width: 160px;
+        min-height: 60px;
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .wx-icon   { font-size: 1.6rem; }
+    .wx-temp   { font-size: 1rem; }
+    .wx-city   { font-size: 0.55rem; max-width: 80px; }
+
+    .wx-card2  { width: 160px; }
+
+    .wx-detail-upper { padding: 8px 10px 6px; }
+    .wx-detail-lower { padding: 6px 8px; }
+    .wx-dtext  { font-size: 0.6rem; }
+
+    /* Show card2 below on touch (tap card1 toggles) */
+    .wx-card1.wx-active ~ .wx-card2 {
+        max-height: 180px;
+        opacity: 1;
+        margin-top: 6px;
+        pointer-events: all;
+    }
+
+    .wx-pin-btn { opacity: 1; }
+}
+
+/* ── AQI colour helpers ───────────────────────────────────────────────── */
+.wx-aqi-good        { background: #2ecc71; color: #0a1a0a; }
+.wx-aqi-fair        { background: #a3e635; color: #111; }
+.wx-aqi-moderate    { background: #f59e0b; color: #111; }
+.wx-aqi-poor        { background: #f97316; color: #fff; }
+.wx-aqi-very-poor   { background: #ef4444; color: #fff; }
+.wx-aqi-hazardous   { background: #7f1d1d; color: #fca5a5; }

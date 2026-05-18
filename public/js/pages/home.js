@@ -156,3 +156,203 @@ document.addEventListener('DOMContentLoaded', () => {
         }).observe(annPopup, { attributes: true });
     }
 });
+
+// ═══════════════════════════════════════════════════════════════════════════
+// WEATHER WIDGET — append this entire block to the bottom of home.js
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ── WMO weather code → emoji ───────────────────────────────────────────────
+const WX_ICONS = {
+    0:'☀️', 1:'🌤️', 2:'⛅', 3:'☁️',
+    45:'🌫️', 48:'🌫️',
+    51:'🌦️', 53:'🌦️', 55:'🌧️',
+    56:'🌧️', 57:'🌧️',
+    61:'🌧️', 63:'🌧️', 65:'🌧️',
+    66:'🌨️', 67:'🌨️',
+    71:'❄️', 73:'❄️', 75:'❄️', 77:'🌨️',
+    80:'🌦️', 81:'🌦️', 82:'🌦️',
+    85:'🌨️', 86:'🌨️',
+    95:'⛈️', 96:'⛈️', 99:'⛈️',
+};
+
+// ── AQI colour class ───────────────────────────────────────────────────────
+function wxAQIClass(aqi) {
+    if (aqi === null || aqi === undefined) return 'wx-aqi-good';
+    if (aqi <= 20) return 'wx-aqi-good';
+    if (aqi <= 40) return 'wx-aqi-fair';
+    if (aqi <= 60) return 'wx-aqi-moderate';
+    if (aqi <= 80) return 'wx-aqi-poor';
+    if (aqi <= 100) return 'wx-aqi-very-poor';
+    return 'wx-aqi-hazardous';
+}
+
+// ── Render weather data into the widget ───────────────────────────────────
+function renderWeather(data) {
+    const loading = document.getElementById('wx-loading');
+    const empty   = document.getElementById('wx-empty');
+    const content = document.getElementById('wx-content');
+    if (!content) return;
+
+    loading.style.display = 'none';
+    empty.style.display   = 'none';
+    content.style.display = 'flex';
+
+    document.getElementById('wx-icon').textContent     = WX_ICONS[data.weatherCode] || '🌡️';
+    document.getElementById('wx-temp').textContent     = `${data.temp}°C`;
+    document.getElementById('wx-city').textContent     = data.city;
+    document.getElementById('wx-humidity').textContent = `${data.humidity}%`;
+    document.getElementById('wx-wind').textContent     = `${data.wind} km/h`;
+    document.getElementById('wx-aqi').textContent      = data.aqi !== null ? data.aqi : 'N/A';
+    document.getElementById('wx-feel').textContent     = `${data.feelsLike}°C`;
+    document.getElementById('wx-pressure').textContent = `${data.pressure} hPa`;
+
+    const bar = document.getElementById('wx-aqi-bar');
+    bar.textContent = data.aqiLabel || 'N/A';
+    bar.className   = 'wx-aqi-bar ' + wxAQIClass(data.aqi);
+}
+
+// ── Fetch weather from our backend proxy ──────────────────────────────────
+async function fetchWeather(params) {
+    try {
+        const qs = new URLSearchParams(params).toString();
+        const res = await fetch(`/api/weather?${qs}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Unknown error');
+        return data;
+    } catch (e) {
+        throw e;
+    }
+}
+
+// ── Load saved location on page init ──────────────────────────────────────
+async function initWeatherWidget() {
+    const widget = document.getElementById('weather-widget');
+    if (!widget) return;
+
+    // Touch: tap card1 to toggle card2 on mobile
+    const card1 = document.getElementById('wx-card1');
+    if (card1) {
+        card1.addEventListener('click', function(e) {
+            // Don't toggle if clicking the pin button
+            if (e.target.closest('.wx-pin-btn')) return;
+            if (window.innerWidth <= 768) {
+                card1.classList.toggle('wx-active');
+            }
+        });
+    }
+
+    // Check for saved location
+    const saved = localStorage.getItem('wx_location');
+    if (!saved) {
+        // Show empty state, prompt user
+        document.getElementById('wx-loading').style.display = 'none';
+        document.getElementById('wx-empty').style.display   = 'flex';
+        // Auto-show modal after 1.5s on first visit
+        if (!sessionStorage.getItem('wx_prompted')) {
+            sessionStorage.setItem('wx_prompted', '1');
+            setTimeout(openWeatherModal, 1500);
+        }
+        return;
+    }
+
+    try {
+        const loc  = JSON.parse(saved);
+        const data = await fetchWeather(loc.city
+            ? { city: loc.city }
+            : { lat: loc.lat, lon: loc.lon }
+        );
+        renderWeather(data);
+        // Persist city name update
+        localStorage.setItem('wx_location', JSON.stringify(
+            loc.city ? { city: data.city } : { lat: loc.lat, lon: loc.lon }
+        ));
+    } catch (e) {
+        console.error('Weather init error:', e);
+        document.getElementById('wx-loading').style.display = 'none';
+        document.getElementById('wx-empty').style.display   = 'flex';
+    }
+}
+
+// ── Modal open / close ────────────────────────────────────────────────────
+function openWeatherModal() {
+    const modal = document.getElementById('weather-modal');
+    if (modal) modal.style.display = 'flex';
+}
+
+function closeWeatherModal() {
+    const modal = document.getElementById('weather-modal');
+    if (modal) modal.style.display = 'none';
+    wxSetStatus('', '');
+}
+
+// ── GPS request ───────────────────────────────────────────────────────────
+function requestWeatherGPS() {
+    if (!navigator.geolocation) {
+        wxSetStatus('error', 'Geolocation is not supported by your browser.');
+        return;
+    }
+    const btn = document.getElementById('wx-gps-btn');
+    btn.disabled = true;
+    wxSetStatus('loading', '<i class="fa-solid fa-spinner fa-spin"></i> Getting your location…');
+
+    navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+            const { latitude: lat, longitude: lon } = pos.coords;
+            wxSetStatus('loading', '<i class="fa-solid fa-spinner fa-spin"></i> Fetching weather…');
+            try {
+                const data = await fetchWeather({ lat, lon });
+                localStorage.setItem('wx_location', JSON.stringify({ lat, lon }));
+                renderWeather(data);
+                wxSetStatus('success', `✓ Weather loaded for <strong>${data.city}</strong>`);
+                setTimeout(closeWeatherModal, 1200);
+            } catch (e) {
+                wxSetStatus('error', `Failed to load weather: ${e.message}`);
+            } finally { btn.disabled = false; }
+        },
+        (err) => {
+            btn.disabled = false;
+            const msgs = {
+                1: 'Location access denied. Please allow location in your browser settings, or type a city below.',
+                2: 'Your position is unavailable. Try typing a city instead.',
+                3: 'Location request timed out. Try typing a city instead.',
+            };
+            wxSetStatus('error', msgs[err.code] || 'Could not get location.');
+        },
+        { timeout: 10000 }
+    );
+}
+
+// ── City search ───────────────────────────────────────────────────────────
+async function searchWeatherCity() {
+    const input = document.getElementById('wx-city-input');
+    const city  = input?.value.trim();
+    if (!city) { wxSetStatus('error', 'Please enter a city name.'); return; }
+
+    wxSetStatus('loading', '<i class="fa-solid fa-spinner fa-spin"></i> Searching…');
+    try {
+        const data = await fetchWeather({ city });
+        localStorage.setItem('wx_location', JSON.stringify({ city: data.city }));
+        renderWeather(data);
+        wxSetStatus('success', `✓ Weather loaded for <strong>${data.city}</strong>`);
+        if (input) input.value = '';
+        setTimeout(closeWeatherModal, 1200);
+    } catch (e) {
+        wxSetStatus('error', e.message || 'City not found. Try a different spelling.');
+    }
+}
+
+// ── Status message helper ─────────────────────────────────────────────────
+function wxSetStatus(type, html) {
+    const el = document.getElementById('wx-modal-status');
+    if (!el) return;
+    if (!type) { el.style.display = 'none'; el.className = 'wx-modal-status'; return; }
+    el.style.display = 'block';
+    el.className = `wx-modal-status ${type}`;
+    el.innerHTML = html;
+}
+
+// ── Wire up on DOMContentLoaded ───────────────────────────────────────────
+// Find the existing DOMContentLoaded listener in home.js and ADD this line:
+//     initWeatherWidget();
+// If you prefer not to touch the existing listener, add this standalone one:
+document.addEventListener('DOMContentLoaded', initWeatherWidget);

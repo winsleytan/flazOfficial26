@@ -5,12 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/css/global.css">
     <link rel="stylesheet" href="/css/pages/home.css">
+    <link rel="stylesheet" href="/css/pages/cookie-consent.css">
     <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
     <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
 </head>
+
+
 <body>
     <%- include('partials/sidebar', { isLoggedIn }) %>
 
@@ -301,9 +304,105 @@
                 <i class="fa-solid fa-comment-dots"></i> Send Feedback
             </a>
         </div>
-
-        <%- include('partials/footer') %>
+        
     </div>
+
+    <!-- Weather Widget (fixed, top-right) -->
+<div id="weather-widget" class="wx-widget">
+
+    <!-- Card 1 — main temperature + icon -->
+    <div class="wx-card1" id="wx-card1">
+        <!-- Loading state -->
+        <div class="wx-loading" id="wx-loading">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+        </div>
+
+        <!-- Empty state (no location set yet) -->
+        <div class="wx-empty" id="wx-empty" style="display:none">
+            <i class="fa-solid fa-cloud-sun"></i>
+            <span>Add location</span>
+        </div>
+
+        <!-- Loaded content -->
+        <div class="wx-content" id="wx-content" style="display:none">
+            <span class="wx-icon" id="wx-icon">☀️</span>
+            <div class="wx-temp" id="wx-temp">--°C</div>
+            <div class="wx-city" id="wx-city">--</div>
+        </div>
+
+        <!-- Location pin button (always visible on card) -->
+        <button class="wx-pin-btn" id="wx-pin-btn" onclick="openWeatherModal()" title="Change location">
+            <i class="fa-solid fa-location-dot"></i>
+        </button>
+    </div>
+
+    <!-- Card 2 — detail panel (shown on hover) -->
+    <div class="wx-card2" id="wx-card2">
+        <div class="wx-detail-upper">
+            <div class="wx-dstat">
+                <i class="fa-solid fa-droplet wx-dicon"></i>
+                <div class="wx-dtext">Humidity<br><strong id="wx-humidity">--%</strong></div>
+            </div>
+            <div class="wx-dstat">
+                <i class="fa-solid fa-wind wx-dicon"></i>
+                <div class="wx-dtext">Wind<br><strong id="wx-wind">-- km/h</strong></div>
+            </div>
+        </div>
+        <div class="wx-detail-lower">
+            <div class="wx-dstat-sm">
+                <i class="fa-solid fa-lungs"></i>
+                <div>AQI<br><strong id="wx-aqi">--</strong></div>
+            </div>
+            <div class="wx-dstat-sm">
+                <i class="fa-solid fa-temperature-half"></i>
+                <div>Feels<br><strong id="wx-feel">--°C</strong></div>
+            </div>
+            <div class="wx-dstat-sm">
+                <i class="fa-solid fa-gauge-high"></i>
+                <div>Pressure<br><strong id="wx-pressure">-- hPa</strong></div>
+            </div>
+        </div>
+        <div class="wx-aqi-bar" id="wx-aqi-bar">Good</div>
+    </div>
+</div>
+
+<!-- Weather Location Modal -->
+<div id="weather-modal" class="wx-modal" style="display:none">
+    <div class="wx-modal-backdrop" onclick="closeWeatherModal()"></div>
+    <div class="wx-modal-box">
+        <button class="wx-modal-close" onclick="closeWeatherModal()">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="wx-modal-icon">🌤️</div>
+        <h3 class="wx-modal-title">Set Your Location</h3>
+        <p class="wx-modal-sub">Get real-time weather right in the header.</p>
+
+        <button class="wx-modal-gps-btn" id="wx-gps-btn" onclick="requestWeatherGPS()">
+            <i class="fa-solid fa-location-crosshairs"></i>
+            Use My Current Location (GPS)
+        </button>
+
+        <div class="wx-modal-divider"><span>or type a city</span></div>
+
+        <div class="wx-modal-search">
+            <input
+                type="text"
+                id="wx-city-input"
+                class="wx-modal-input"
+                placeholder="e.g. Kuala Lumpur, Tokyo, London…"
+                onkeydown="if(event.key==='Enter') searchWeatherCity()"
+                autocomplete="off"
+            />
+            <button class="wx-modal-search-btn" onclick="searchWeatherCity()">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </div>
+
+        <div id="wx-modal-status" class="wx-modal-status" style="display:none"></div>
+    </div>
+</div>
+    <%- include('partials/cookie-consent') %>
+    <%- include('partials/footer') %>
     <script src="/js/pages/home.js"></script>
 </body>
 </html>

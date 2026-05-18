@@ -7,9 +7,12 @@
 
     <link rel="stylesheet" href="/css/global.css">
     <link rel="stylesheet" href="/css/pages/login.css">
+    <link rel="stylesheet" href="/css/pages/cookie-consent.css">
     <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon" sizes="16x16">
 
     <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
+    <!-- Google reCAPTCHA v2 -->
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
 
 <body>
@@ -70,12 +73,23 @@
             <label for="confirmPassword" class="form-label" data-text="confirm password">CONFIRM PASSWORD</label>
           </div>
 
+          <!-- reCAPTCHA Widget (Step 2) -->
+          <div class="recaptcha-wrapper">
+            <div class="g-recaptcha" data-sitekey="<%= process.env.RECAPTCHA_SITE_KEY %>"></div>
+          </div>
+
           <button data-text="RESET PASSWORD" type="submit" class="submit-btn">
             <span class="btn-text">RESET PASSWORD</span>
           </button>
 
         <% } else { %>
           <!-- Step 1: just find the account -->
+
+          <!-- reCAPTCHA Widget (Step 1) -->
+          <div class="recaptcha-wrapper">
+            <div class="g-recaptcha" data-sitekey="<%= process.env.RECAPTCHA_SITE_KEY %>"></div>
+          </div>
+
           <button data-text="NEXT" type="submit" class="submit-btn">
             <span class="btn-text">NEXT</span>
           </button>
@@ -86,6 +100,10 @@
   </div>
 
 </div>
+
+<!-- ── Cookie / Privacy Consent Banner ─────────────────────────────────── -->
+<%- include('partials/cookie-consent') %>
+
 <%- include('partials/footer') %>
 <script src="/js/global.js"></script>
 </div>

@@ -1,0 +1,131 @@
+/* ── Cookie / Privacy Consent Banner ──────────────────────────────────────── */
+
+.cookie-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  background: #0d0d3a;
+  border-top: 1px solid rgba(0, 242, 234, 0.3);
+  box-shadow: 0 -4px 30px rgba(0, 242, 234, 0.08);
+  font-family: "Fira Code", Consolas, "Courier New", Courier, monospace;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+.cookie-banner--hiding {
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+.cookie-banner__inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.9rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+}
+
+.cookie-banner__text {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  flex: 1;
+  min-width: 220px;
+}
+
+.cookie-banner__icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  stroke: #00f2ea;
+  opacity: 0.8;
+}
+
+.cookie-banner__text p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #b0b0c8;
+  line-height: 1.5;
+}
+
+.cookie-banner__link {
+  color: #00f2ea;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(0, 242, 234, 0.4);
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.cookie-banner__link:hover {
+  color: #a855f7;
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.cookie-banner__actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+/* Shared button base */
+.cookie-btn {
+  padding: 0.45em 1.1em;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s, transform 0.1s;
+}
+
+.cookie-btn:active {
+  transform: scale(0.96);
+}
+
+/* Accept — cyan filled */
+.cookie-btn--accept {
+  background: transparent;
+  border-color: #00f2ea;
+  color: #00f2ea;
+}
+
+.cookie-btn--accept:hover,
+.cookie-btn--accept:focus {
+  background: #00f2ea;
+  color: #0d0d3a;
+  box-shadow: 0 0 16px rgba(0, 242, 234, 0.5);
+  outline: none;
+}
+
+/* Decline — muted ghost */
+.cookie-btn--decline {
+  background: transparent;
+  border-color: rgba(180, 180, 200, 0.3);
+  color: #888aaa;
+}
+
+.cookie-btn--decline:hover,
+.cookie-btn--decline:focus {
+  border-color: rgba(180, 180, 200, 0.6);
+  color: #b0b0c8;
+  outline: none;
+}
+
+@media (max-width: 600px) {
+  .cookie-banner__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem;
+  }
+
+  .cookie-banner__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

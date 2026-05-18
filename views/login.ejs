@@ -7,9 +7,12 @@
 
     <link rel="stylesheet" href="/css/global.css">
     <link rel="stylesheet" href="/css/pages/login.css">
+    <link rel="stylesheet" href="/css/pages/cookie-consent.css">
     <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon" sizes="16x16">
 
     <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
+    <!-- Google reCAPTCHA v2 -->
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
 
 <body>
@@ -52,6 +55,11 @@
         <div class="form-group">
           <input type="password" id="password" name="password" required="" placeholder="" />
           <label for="password" class="form-label" data-text="password">PASSWORD</label>
+        </div>
+
+        <!-- reCAPTCHA Widget -->
+        <div class="recaptcha-wrapper">
+          <div class="g-recaptcha" data-sitekey="<%= process.env.RECAPTCHA_SITE_KEY %>"></div>
         </div>
 
         <button data-text="SUBMIT" type="submit" class="submit-btn">
@@ -119,6 +127,9 @@
   </div><!-- end .others -->
 
 </div><!-- end .authentication -->
+
+<!-- ── Cookie / Privacy Consent Banner ─────────────────────────────────── -->
+<%- include('partials/cookie-consent') %>
 
 <script src="/js/global.js"></script>
 <%- include('partials/footer') %>

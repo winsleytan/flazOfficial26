@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Privacy Policy | FlazOfficial26</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FlazOfficial26 privacy policy — what data we collect, how we use it, and your rights.">
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/pages/privacy.css">
+    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon" sizes="16x16">
+
+    <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+<%- include('partials/sidebar', { isLoggedIn }) %>
+<div class="content">
+
+<div class="privacy-page">
+
+  <!-- ── Hero Header ──────────────────────────────────────────────────── -->
+  <header class="privacy-hero">
+    <div class="privacy-hero__bar">
+      <span class="privacy-hero__tag">// LEGAL_DOCUMENT.txt</span>
+      <span class="privacy-hero__version">v1.0 · 2026</span>
+    </div>
+    <h1 class="privacy-hero__title">
+      <span class="privacy-hero__title-glitch" data-text="Privacy Policy">Privacy Policy</span>
+    </h1>
+    <p class="privacy-hero__sub">
+      FlazOfficial26 is committed to being transparent about what data is collected,
+      how it is used, and how it is protected.
+    </p>
+    <div class="privacy-hero__meta">
+      <span><i class="fa-regular fa-calendar"></i> Last updated: <strong>19 May 2026</strong></span>
+      <span><i class="fa-regular fa-user"></i> Operated by: <strong>Flaschon</strong></span>
+    </div>
+  </header>
+
+  <!-- ── Table of Contents ────────────────────────────────────────────── -->
+  <nav class="privacy-toc" aria-label="Table of contents">
+    <div class="privacy-toc__header">
+      <span class="privacy-toc__icon">#</span>
+      <span>TABLE OF CONTENTS</span>
+    </div>
+    <ol class="privacy-toc__list">
+      <li><a href="#who-we-are">Who We Are</a></li>
+      <li><a href="#data-collected">Data We Collect</a></li>
+      <li><a href="#how-we-use">How We Use Your Data</a></li>
+      <li><a href="#cookies">Cookies &amp; Sessions</a></li>
+      <li><a href="#third-parties">Third-Party Services</a></li>
+      <li><a href="#data-storage">Data Storage &amp; Security</a></li>
+      <li><a href="#your-rights">Your Rights</a></li>
+      <li><a href="#childrens-privacy">Children's Privacy</a></li>
+      <li><a href="#changes">Changes to This Policy</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ol>
+  </nav>
+
+  <!-- ── Sections ─────────────────────────────────────────────────────── -->
+  <main class="privacy-sections">
+
+    <!-- 1. Who We Are -->
+    <section class="privacy-card" id="who-we-are">
+      <div class="privacy-card__header">
+        <span class="privacy-card__num">01</span>
+        <h2 class="privacy-card__title">Who We Are</h2>
+      </div>
+      <div class="privacy-card__body">
+        <p>
+          FlazOfficial26 (<strong>flazofficial.onrender.com</strong>) is a personal web platform
+          created and operated by <strong>Flaschon</strong>, an independent developer. The site
+          provides a community feed, AI chat (FlazAI), announcements, user accounts, and project
+          sharing.
+        </p>
+        <p>
+          This platform is a personal, non-commercial project. There is no company, organisation,
+          or legal entity behind it — just one developer. References to "we", "us", or "our" in
+          this document refer to Flaschon as the sole operator.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. Data Collected -->
+    <section class="privacy-card" id="data-collected">
+      <div class="privacy-card__header">
+        <span class="privacy-card__num">02</span>
+        <h2 class="privacy-card__title">Data We Collect</h2>
+      </div>
+      <div class="privacy-card__body">
+        <p>We collect only the minimum data needed to run the platform.</p>
+
+        <h3 class="privacy-subheading">Account data (if you register)</h3>
+        <ul class="privacy-list">
+          <li><span class="tag">ID</span> Your chosen username / display ID.</li>
+          <li><span class="tag">Password</span> Stored as bcrypt in the current implementation (starting from 19 May 2026). <em>Choose a unique password and do not reuse one from another service.</em></li>
+          <li><span class="tag">Password hint</span> A hint phrase you provide to help recover your account.</li>
+          <li><span class="tag">Role</span> Either <code>user</code> or <code>mod</code> or <code>admin</code>, user role is assigned at registration as default.</li>
+          <li><span class="tag">Created at</span> Timestamp of when your account was created.</li>
+        </ul>
+
+        <h3 class="privacy-subheading">Content you create</h3>
+        <ul class="privacy-list">
+          <li><span class="tag">Posts &amp; feeds</span> Text and media you post to the community feed.</li>
+          <li><span class="tag">Stories</span> Short-lived content (auto-deleted after expiry via a database TTL index).</li>
+          <li><span class="tag">Chat history</span> Conversations with FlazAI, stored per account.</li>
+          <li><span class="tag">Feedback</span> Messages submitted through the /feedback page.</li>
+        </ul>
+
+        <h3 class="privacy-subheading">Automatically collected</h3>
+        <ul class="privacy-list">
+          <li><span class="tag">Session data</span> A server-side session is created when you log in to keep you authenticated across page loads.</li>
+          <li><span class="tag">Location Data</span> If you use our weather feature, your browser will prompt you to share your location. We use your coordinates temporarily on our server to fetch local weather conditions. We <strong>do not store</strong> your location history or save it to our database.</li>
+          <li><span class="tag">Server logs</span> Standard Node.js / Render.com hosting logs may record IP addresses and request paths for debugging. These are not stored by us beyond what the hosting platform retains.</li>
+        </ul>
+
+        <div class="privacy-notice privacy-notice--info">
+          <i class="fa-solid fa-circle-info"></i>
+          We do <strong>not</strong> collect your real name, email address, phone number, or any
+          payment information. No analytics tracking scripts (e.g. Google Analytics) are installed.
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. How We Use Your Data -->
+    <section class="privacy-card" id="how-we-use">
+      <div class="privacy-card__header">
+        <span class="privacy-card__num">03</span>
+        <h2 class="privacy-card__title">How We Use Your Data</h2>
+      </div>
+      <div class="privacy-card__body">
+        <p>Your data is used solely to operate the platform:</p>
+        <ul class="privacy-list">
+          <li>Authenticating you when you log in and keeping you signed in via sessions.</li>
+          <li>Displaying your posts, stories, and chat history back to you.</li>
+          <li>Enabling the community feed, where your posts are visible to other logged-in users.</li>
+          <li>Responding to feedback you submit.</li>
+          <li>Administering the platform (e.g. moderation by the admin account).</li>
+        </ul>
+        <p>
+          We do <strong>not</strong> sell, rent, trade, or share your personal data with any
+          third parties for marketing or commercial purposes.
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. Cookies & Sessions -->
+    <section class="privacy-card" id="cookies">
+      <div class="privacy-card__header">
+        <span class="privacy-card__num">04</span>
+        <h2 class="privacy-card__title">Cookies &amp; Sessions</h2>
+      </div>
+      <div class="privacy-card__body">
+        <p>FlazOfficial26 uses a minimal number of cookies:</p>
+
+        <div class="privacy-cookie-table">
+          <div class="cookie-row cookie-row--head">
+            <span>Name</span><span>Type</span><span>Purpose</span><span>Expiry</span>
+          </div>
+          <div class="cookie-row">
+            <span><code>connect.sid</code></span>
+            <span class="tag tag--essential">Essential</span>
+            <span>Session cookie set by Express-Session. Keeps you logged in.</span>
+            <span>Browser session</span>
+          </div>
+          <div class="cookie-row">
+            <span><code>flaz_cookie_consent</code></span>
+            <span class="tag tag--essential">Essential</span>
+            <span>Stores your consent choice for Google reCAPTCHA scripts.</span>
+            <span>Persistent (localStorage)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Third-Party Services -->
+    <section class="privacy-card" id="third-parties">
+      <div class="privacy-card__header">
+        <span class="privacy-card__num">05</span>
+        <h2 class="privacy-card__title">Third-Party Services</h2>
+      </div>
+      <div class="privacy-card__body">
+        <p>We use the following third-party integrations to secure and operate the platform:</p>
+        <ul class="privacy-list">
+          <li>
+            <span class="tag">Security</span> 
+            <strong>Google reCAPTCHA</strong> is used on our Login, Registration, and Password Reset pages to prevent automated bot attacks. This service analyzes your browser configuration and behavior, and places cookies (like <code>_grecaptcha</code>) to verify you are a human. Your use of reCAPTCHA is subject to the <a href="https://google.com" target="_blank">Google Privacy Policy</a> and <a href="https://google.com" target="_blank">Terms of Service</a>.
+          </li>
+          <li>
+            <span class="tag">Hosting</span> 
+            <strong>Render.com</strong> hosts our application backend and database. They collect standard server routing logs necessary to maintain server stability and security.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. Data Storage & Security -->
+    <section class="privacy-card" id="data-storage">
+      <div class="privacy-card__header">
+        <span class="privacy-card__num">06</span>
+        <h2 class="privacy-card__title">Data Storage &amp; Security</h2>
+      </div>
+      <div class="privacy-card__body">
+        <p>
+          Your data is stored in a <strong>MongoDB Atlas</strong> cluster. Atlas encrypts data
+          at rest and in transit using TLS.
+        </p>
+        <p>
+          Stories are automatically deleted by a MongoDB TTL index after their expiry time.
+          All other account data is retained until you request deletion.
+        </p>
+        <p>
+          While we take reasonable precautions, no internet service can guarantee absolute
+          security. Use the platform with this in mind.
+        </p>
+      </div>
+    </section>
+
+    <!-- 7. Your Rights -->
+    <section class="privacy-card" id="your-rights">
+      <div class="privacy-card__header">
+        <span class="privacy-card__num">07</span>
+        <h2 class="privacy-card__title">Your Rights</h2>
+      </div>
+      <div class="privacy-card__body">
+        <p>You have the right to:</p>
+        <ul class="privacy-list">
+          <li><strong>Access</strong> — Request a copy of the data stored against your account.</li>
+          <li><strong>Correction</strong> — Ask for inaccurate data to be corrected.</li>
+          <li><strong>Deletion</strong> — Request that your account and all associated data be permanently deleted.</li>
+          <li><strong>Objection</strong> — Object to any processing of your data.</li>
+        </ul>
+        <p>
+          To exercise any of these rights, contact Flaschon directly via the Discord server
+          (<a href="https://discord.gg/Mc6S29j8G" target="_blank" rel="noopener">discord.gg/Mc6S29j8G</a>)
+          or the <a href="/about">About page</a>.
+          Account deletion requests will be processed within a reasonable timeframe.
+        </p>
+      </div>
+    </section>
+
+    <!-- 8. Children's Privacy -->
+    <section class="privacy-card" id="childrens-privacy">
+      <div class="privacy-card__header">
+        <span class="privacy-card__num">08</span>
+        <h2 class="privacy-card__title">Children's Privacy</h2>
+      </div>
+      <div class="privacy-card__body">
+        <p>
+          FlazOfficial26 is not directed at children under the age of 13. We do not knowingly
+          collect personal data from children under 13. If you believe a child has provided us
+          with personal data without parental consent, please contact us and we will delete
+          it promptly.
+        </p>
+      </div>
+    </section>
+
+    <!-- 9. Changes -->
+    <section class="privacy-card" id="changes">
+      <div class="privacy-card__header">
+        <span class="privacy-card__num">09</span>
+        <h2 class="privacy-card__title">Changes to This Policy</h2>
+      </div>
+      <div class="privacy-card__body">
+        <p>
+          This policy may be updated occasionally as the platform evolves. The "Last updated"
+          date at the top of this page will always reflect the most recent revision.
+          Significant changes will be announced on the
+          <a href="/announcements">Announcements page</a>.
+        </p>
+        <p>
+          Continued use of FlazOfficial26 after changes are posted constitutes acceptance
+          of the revised policy.
+        </p>
+      </div>
+    </section>
+
+    <!-- 10. Contact -->
+    <section class="privacy-card" id="contact">
+      <div class="privacy-card__header">
+        <span class="privacy-card__num">10</span>
+        <h2 class="privacy-card__title">Contact</h2>
+      </div>
+      <div class="privacy-card__body">
+        <p>For any privacy-related questions or requests, reach Flaschon through:</p>
+        <ul class="privacy-list privacy-contact-list">
+          <li>
+            <i class="fa-brands fa-discord"></i>
+            <strong>Discord Server:</strong>
+            <a href="https://discord.gg/Mc6S29j8G" target="_blank" rel="noopener">discord.gg/Mc6S29j8G</a>
+          </li>
+          <li>
+            <i class="fa-brands fa-github"></i>
+            <strong>GitHub:</strong>
+            <a href="https://github.com/winsleytan" target="_blank" rel="noopener">github.com/winsleytan</a>
+          </li>
+          <li>
+            <i class="fa-solid fa-globe"></i>
+            <strong>About page:</strong>
+            <a href="/about">/about</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div> <!-- End of privacy-page -->
+
+</div> <!-- End of content -->
+</body>
+</html>

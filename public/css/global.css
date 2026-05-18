@@ -5,12 +5,40 @@
     box-sizing: border-box;
 }
 
+/* !important on both html and body beats any page-level overrides */
+html {
+    background: #0a19b4 !important;
+}
+
 html, body {
     width: 100%;
     height: 100%;
     min-height: 100vh;
-    overflow:initial;
+    overflow: initial;
     font-family: Arial, Helvetica, sans-serif;
-    background: #0a19b4;
+    background: #0a19b4 !important;  /* default = light mode (original blue) */
 }
 
+/* ── Dark mode ── */
+html.dark-mode,
+body.dark-mode {
+    background: rgb(0, 10, 34) !important;
+}
+
+/* reCAPTCHA widget wrapper — centres the widget and adds spacing */
+.recaptcha-wrapper {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0 0.5rem;
+  /* The reCAPTCHA widget is always 304px wide at default scale.
+     On very narrow screens we scale it down to fit. */
+  overflow: hidden;
+}
+
+/* Scale down gracefully on narrow cards */
+@media (max-width: 320px) {
+  .recaptcha-wrapper .g-recaptcha {
+    transform: scale(0.87);
+    transform-origin: left center;
+  }
+}

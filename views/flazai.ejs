@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/css/global.css">
     <link rel="stylesheet" href="/css/pages/flazai.css">
+    <link rel="stylesheet" href="/css/pages/cookie-consent.css">
     <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon" sizes="16x16">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
     <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
@@ -22,7 +23,7 @@
                 <i class="fa-solid fa-clock-rotate-left"></i>
                 <span>Chat History</span>
             </div>
-            <button class="history-close-btn" onclick="closeHistory()">
+            <button class="history-close-btn" onclick="closeHistory()" title="Close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -46,9 +47,9 @@
     <div class="content">
         <div class="chat-main">
 
-            <!-- ── Top bar: history toggle + tabs + new chat ── -->
+            <!-- ── Top bar ── -->
             <div class="chat-topbar">
-                <button id="history-toggle-btn" class="topbar-icon-btn" title="History" onclick="toggleHistory()">
+                <button id="history-toggle-btn" class="topbar-icon-btn" title="Chat History" onclick="toggleHistory()">
                     <i class="fa-solid fa-clock-rotate-left"></i>
                 </button>
                 <div id="tabs-bar" class="tabs-bar"></div>
@@ -61,30 +62,31 @@
             <div id="chat-window" class="chat-window">
                 <div class="welcome-screen" id="welcome-screen">
                     <div class="welcome-glow"></div>
+                    <div class="welcome-orb"></div>
                     <div class="welcome-badge">⚡ FlazAI</div>
                     <h2 class="welcome-title">How can I help you<% if (isLoggedIn) { %>, <span class="welcome-name"><%= user %></span><% } %>?</h2>
-                    <p class="welcome-sub">Choose a model below or dive straight in.</p>
+                    <p class="welcome-sub">Pick a model below, attach files, or dive straight in.</p>
                     <div class="quick-actions">
-                                    <button onclick="quickPrompt('What features does FlazOfficial26 have?')"><i class="fa-solid fa-globe"></i> About this site</button>
-            <button onclick="quickPrompt('I want to do a complain or suggest something.')"><i class="fa-solid fa-comment"></i> How to feedback?</button>
-            <button onclick="quickPrompt('I want to join Discord server')"><i class="fa-brands fa-discord"></i> Join Discord server</button>
+                        <button onclick="quickPrompt('What features does FlazOfficial26 have?')"><i class="fa-solid fa-globe"></i> About this site</button>
+                        <button onclick="quickPrompt('I want to do a complain or suggest something.')"><i class="fa-solid fa-comment"></i> How to feedback?</button>
+                        <button onclick="quickPrompt('I want to join Discord server')"><i class="fa-brands fa-discord"></i> Join Discord</button>
                         <button onclick="quickPrompt('Tell me a joke')"><i class="fa-solid fa-face-grin-squint"></i> Tell me a joke</button>
                         <button onclick="quickPrompt('Help me debug some code')"><i class="fa-solid fa-code"></i> Help with code</button>
-                    </div>.
+                    </div>
                 </div>
             </div>
 
             <!-- ── Input area ── -->
             <div class="input-container">
 
-                <!-- Controls row -->
+                <!-- Row 1: Model + Utilities -->
                 <div class="chat-controls">
                     <select id="model-select" title="Select AI Model">
                         <optgroup label="⚡ FlazAI">
                             <option value="flazai" selected>⚡ FlazAI</option>
                         </optgroup>
                         <optgroup label="🤖 ChatGPT">
-                            <option value="chatgpt" >GPT-4o-mini</option>
+                            <option value="chatgpt">GPT-4o-mini</option>
                             <option value="chatgpt-4o">GPT-4o</option>
                         </optgroup>
                         <optgroup label="✨ Gemini">
@@ -106,30 +108,37 @@
                     </select>
 
                     <div class="ctrl-group">
-                        <label for="file-upload" class="ctrl-btn" title="Attach Image">
+                        <!-- Attach up to 10 files (images, pdf, txt, etc.) -->
+                        <label for="file-upload" class="ctrl-btn attach-label" title="Attach files (up to 10, max 5 MB each)">
                             <i class="fa-solid fa-paperclip"></i>
+                            <span id="attach-badge" class="attach-badge" style="display:none;">0</span>
                         </label>
-                        <input type="file" id="file-upload" accept="image/*" style="display:none;" onchange="handleFileUpload(event)">
+                        <input
+                            type="file"
+                            id="file-upload"
+                            accept="image/*,application/pdf,.txt,.md,.csv,.json,.doc,.docx"
+                            multiple
+                            style="display:none;"
+                            onchange="handleFileUpload(event)"
+                        >
 
-                        <button class="ctrl-btn" title="Clear Chat" onclick="clearChat()">
+                        <button class="ctrl-btn" title="Clear chat" onclick="clearChat()">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
 
-                        <button class="ctrl-btn" title="Export Chat" onclick="exportChat()">
+                        <button class="ctrl-btn" title="Export chat" onclick="exportChat()">
                             <i class="fa-solid fa-download"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- Image preview -->
-                <div id="image-preview-container" class="image-preview-container" style="display:none;">
-                    <img id="image-preview" src="" alt="Preview">
-                    <button class="remove-image-btn" onclick="removeImage()" title="Remove image">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
+                <!-- Row 2: Attachment strip (shown when files attached) -->
+                <div id="attachment-strip-wrap" class="attachment-strip-wrap" style="display:none;">
+                    <div id="attachment-list" class="attachment-strip"></div>
+                    <span id="attachment-count-label" class="attachment-count-label">0 / 10</span>
                 </div>
 
-                <!-- Input wrapper -->
+                <!-- Row 3: Textarea + send/mic -->
                 <div class="input-wrapper" id="input-wrapper">
                     <textarea
                         id="user-input"
@@ -149,24 +158,32 @@
                     </div>
                 </div>
 
+                <!-- Row 4: Char count + disclaimer -->
                 <div class="input-footer">
                     <span id="char-count" class="char-count">0 / 4000</span>
                     <span class="disclaimer">FlazAI may make mistakes — verify important info.</span>
                 </div>
-            </div>
-        </div>
-    </div>
 
+                <!-- Row 5: Rate-limit progress bar -->
+                <div class="rl-bar-wrap" id="rl-bar-wrap" style="display:none;">
+                    <div class="rl-bar-track">
+                        <div class="rl-bar-fill" id="rl-bar-fill"></div>
+                    </div>
+                    <span class="rl-bar-label" id="rl-bar-label"></span>
+                </div>
+
+            </div><!-- /input-container -->
+        </div><!-- /chat-main -->
+    </div><!-- /content -->
+    <%- include('partials/cookie-consent') %>
     <%- include('partials/footer') %>
     <script src="/js/global.js"></script>
     <script src="/js/pages/flazai.js"></script>
 
     <script>
-    // Pass server-side variables to client-side JS
-    const isUserLoggedIn = "<%= isLoggedIn %>";
-    const currentUserName = "<%= user %>";
-</script>
-
-    
+        // Pass server-side variables to client-side JS
+        const isUserLoggedIn  = "<%= isLoggedIn %>";
+        const currentUserName = "<%= user %>";
+    </script>
 </body>
 </html>
