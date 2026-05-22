@@ -3,6 +3,9 @@
 <head>
     <title>About | FlazOfficial26</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/global.css">
     <link rel="stylesheet" href="/css/pages/cookie-consent.css">
     <link rel="stylesheet" href="/css/pages/about.css">
@@ -11,105 +14,278 @@
 </head>
 <body>
     <%- include('partials/sidebar', { isLoggedIn }) %>
-    
-    <div class="content about-content">
-        <div class="about-hero" style="text-align: center; padding: 3rem 1rem; background: linear-gradient(to bottom right, rgba(30,58,138,0.2), transparent); border-radius: 12px; margin-bottom: 2rem;">
-            <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-bolt" style="color: #fbbf24;"></i> About FlazOfficial</h1>
-            <p style="color: rgba(255,255,255,0.7); font-size: 1.1rem;">Where innovation meets community.</p>
-        </div>
 
-        <div class="about-grid" style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
-            
-            <!-- Creator Profile -->
-            <div class="about-card" style="background: rgba(20,20,20,0.6); padding: 2rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
-                <h2><i class="fa-solid fa-code"></i> The Creator</h2>
-                <div class="creator-profile" style="display: flex; gap: 1.5rem; align-items: flex-start; margin-top: 1.5rem; flex-wrap: wrap;">
-                    <img src="/assets/pfp.jpg" alt="Flaschon" style="width: 140px; height: 140px; border-radius: 12px; object-fit: cover; border: 2px solid rgba(255,255,255,0.1);">
-                    <div style="flex: 1; min-width: 250px;">
-                        <h3 style="margin-bottom: 0.5rem;">Flaschon (风辰)</h3>
-                        <p style="line-height: 1.6; color: rgba(255,255,255,0.8);">
-                            Flaschon is a passionate student developer deeply invested in pushing the boundaries of web development, AI, and game design. Drawing on a strong foundation of academic discipline, Flaschon's current focus lies in mastering core backend technologies like Node.js, alongside C++ and C# for robust Unity 3D game mechanics.
+    <div class="content about-content">
+
+        <!-- ── HERO ── -->
+        <section class="about-hero">
+            <div class="hero-bg-grid"></div>
+            <div class="hero-inner">
+                <span class="hero-eyebrow"><i class="fa-solid fa-bolt"></i> FlazOfficial</span>
+                <h1 class="hero-title">About</h1>
+                <p class="hero-sub">A personal platform where AI, community and creativity converge.</p>
+            </div>
+        </section>
+
+        <div class="about-layout">
+
+            <!-- ── CREATOR CARD ── -->
+            <div class="a-card creator-card">
+                <div class="card-label">The Creator</div>
+                <div class="creator-inner">
+                    <div class="creator-avatar-wrap">
+                        <img src="/assets/pfp.jpg" alt="Flaschon" class="creator-avatar">
+                        <span class="creator-online-badge" title="Active"></span>
+                    </div>
+                    <div class="creator-body">
+                        <div class="creator-name-row">
+                            <h2 class="creator-name">Flaschon</h2>
+                            <span class="creator-handle">风辰</span>
+                        </div>
+                        <p class="creator-bio">
+                            Passionate student developer pushing the boundaries of web development, AI, and game design.
+                            Focused on mastering Node.js, C++ and C# for Unity 3D. When not debugging server environments
+                            or fine‑tuning AI context windows, you'll find him in Genshin Impact or Honkai: Star Rail.
                         </p>
-                        <p style="line-height: 1.6; color: rgba(255,255,255,0.8); margin-top: 10px;">
-                            When not actively debugging server environments, fine-tuning AI model context windows, or developing 3D movement scripts, you'll likely find him unwinding with RPGs like Genshin Impact and Honkai: Star Rail. 
-                        </p>
-                        <div class="social-badges" style="margin-top: 15px; display: flex; gap: 10px;">
-                            <a href="https://github.com/winsleytan" target="_blank" class="badge git"><i class="fa-brands fa-github"></i> GitHub</a>
-                            <a href="https://www.youtube.com/@flaz_1108" target="_blank" class="badge yt"><i class="fa-brands fa-youtube"></i> YouTube</a>
+                        <div class="creator-tags">
+                            <span class="tag"><i class="fa-solid fa-code"></i> Web Dev</span>
+                            <span class="tag"><i class="fa-solid fa-robot"></i> AI</span>
+                            <span class="tag"><i class="fa-solid fa-gamepad"></i> Gaming</span>
+                            <span class="tag"><i class="fa-brands fa-unity"></i> Game Dev</span>
+                        </div>
+                        <div class="creator-links">
+                            <a href="https://github.com/winsleytan" target="_blank" class="social-btn github">
+                                <i class="fa-brands fa-github"></i> GitHub
+                            </a>
+                            <a href="https://www.youtube.com/@flaz_1108" target="_blank" class="social-btn youtube">
+                                <i class="fa-brands fa-youtube"></i> YouTube
+                            </a>
+                            <a href="https://discord.gg/Mc6S29j8G" target="_blank" class="social-btn discord">
+                                <i class="fa-brands fa-discord"></i> Discord
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Platform Evolution -->
-            <div class="about-card" style="background: rgba(20,20,20,0.6); padding: 2rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
-                <h2><i class="fa-solid fa-timeline"></i> Platform Evolution</h2>
-                <div class="timeline" style="margin-top: 1.5rem; padding-left: 1rem; border-left: 2px solid rgba(255,255,255,0.1);">
-                    <div style="margin-bottom: 1.5rem; position: relative;">
-                        <div style="position: absolute; left: -21px; top: 0; width: 10px; height: 10px; background: #3b82f6; border-radius: 50%;"></div>
-                        <h4 style="margin-bottom: 0.2rem;">My Very First Web Development (Alpha)</h4>
-                        <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">Launched as a simple HTML & CSS portfolio website, named as Flaz Official Website.</p>
+            <!-- ── PLATFORM EVOLUTION ── -->
+            <div class="a-card timeline-card">
+                <div class="card-label">Platform Evolution</div>
+                <h2 class="card-title"><i class="fa-solid fa-timeline"></i> From HTML to AI</h2>
+                <ol class="timeline-list">
+                    <li class="tl-item tl-blue">
+                        <div class="tl-dot"></div>
+                        <div class="tl-content">
+                            <span class="tl-badge">Alpha</span>
+                            <h4>My Very First Web Dev</h4>
+                            <p>A simple HTML & CSS portfolio site — born as <em>Flaz Official Website</em>.</p>
+                        </div>
+                    </li>
+                    <li class="tl-item tl-green">
+                        <div class="tl-dot"></div>
+                        <div class="tl-content">
+                            <span class="tl-badge">v1.0</span>
+                            <h4>Static Development</h4>
+                            <p>Improved UI, added a sidebar, and polished the personal portfolio experience.</p>
+                        </div>
+                    </li>
+                    <li class="tl-item tl-purple">
+                        <div class="tl-dot"></div>
+                        <div class="tl-content">
+                            <span class="tl-badge">v2.0</span>
+                            <h4>Getting More Improvements</h4>
+                            <p>Enhanced functionality and UX. Rebranded to <em>FlazOfficial</em>.</p>
+                        </div>
+                    </li>
+                    <li class="tl-item tl-gold">
+                        <div class="tl-dot"></div>
+                        <div class="tl-content">
+                            <span class="tl-badge active">Now</span>
+                            <h4>Dynamic Development</h4>
+                            <p>AI features, MongoDB database, live community feeds, and much more.</p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- ── UPTIME: ALL MONITORS ── -->
+            <div class="uptime-section">
+
+                <!-- Primary Site -->
+                <div class="a-card uptime-card" id="uptime-primary">
+                    <div class="card-label">System Status</div>
+                    <div class="uc-header">
+                        <div>
+                            <h2 class="card-title"><i class="fa-solid fa-server"></i> Primary Site</h2>
+                            <p class="uptime-url">flazofficial.onrender.com</p>
+                        </div>
+                        <div class="uc-live-badge" id="primary-live-badge">
+                            <span class="uc-dot"></span>
+                            <span id="uptime-status">Init...</span>
+                        </div>
                     </div>
-                    <div style="margin-bottom: 1.5rem; position: relative;">
-                        <div style="position: absolute; left: -21px; top: 0; width: 10px; height: 10px; background: #10b981; border-radius: 50%;"></div>
-                        <h4 style="margin-bottom: 0.2rem;">Static Development (ver1.0)</h4>
-                        <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">Improved UI and added sidebar for my personal portfolio.</p>
+                    <div class="uc-main">
+                        <div class="uc-value-wrap">
+                            <span id="uptime-percentage" class="uc-value">--%</span>
+                            <span class="uc-value-sub">all-time uptime</span>
+                        </div>
+                        <div class="uc-chart-wrap">
+                            <canvas id="uptimeChart"></canvas>
+                        </div>
                     </div>
-                    <div style="margin-bottom: 1.5rem; position: relative;">
-                        <div style="position: absolute; left: -21px; top: 0; width: 10px; height: 10px; background: #8b5cf6; border-radius: 50%;"></div>
-                        <h4 style="margin-bottom: 0.2rem;">Getting More Improvements (ver2.0)</h4>
-                        <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">Enhanced functionality and user experience with additional features and improvements. Flaz Official Website now called FlazOfficial.</p>
+                    <div class="uc-stats-row">
+                        <div class="uptime-stat">
+                            <span class="stat-label"><i class="fa-solid fa-gauge-high"></i> Latency</span>
+                            <span id="response-time" class="stat-value">-- ms</span>
+                        </div>
+                        <div class="uptime-stat">
+                            <span class="stat-label"><i class="fa-solid fa-clock"></i> Last Check</span>
+                            <span id="last-check" class="stat-value">--:--</span>
+                        </div>
                     </div>
-                    <div style="position: relative;">
-                        <div style="position: absolute; left: -21px; top: 0; width: 10px; height: 10px; background: #fbbf24; border-radius: 50%;"></div>
-                        <h4 style="margin-bottom: 0.2rem;">Dynamic Development (NOW)</h4>
-                        <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">Added AI features, database integrations and live feeds.</p>
+                    <div class="uc-log-section">
+                        <p class="uc-log-heading"><i class="fa-solid fa-list-ul"></i> Recent Events</p>
+                        <div id="incident-log" class="uc-log-body">
+                            <p class="incident-placeholder">Loading activity log...</p>
+                        </div>
+                    </div>
+                    <a href="https://stats.uptimerobot.com/F8J967X8Rv" target="_blank" class="uptime-link">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Full Historical Report
+                    </a>
+                </div>
+
+                <!-- Alternate Site -->
+                <div class="a-card uptime-card" id="uptime-alternate">
+                    <div class="card-label">System Status</div>
+                    <div class="uc-header">
+                        <div>
+                            <h2 class="card-title"><i class="fa-solid fa-cloud-arrow-up"></i> Alternate Site</h2>
+                            <p class="uptime-url">flazofficial26.onrender.com</p>
+                        </div>
+                        <div class="uc-live-badge" id="alt-live-badge">
+                            <span class="uc-dot"></span>
+                            <span id="alt-status-text">Checking...</span>
+                        </div>
+                    </div>
+                    <div class="uc-main">
+                        <div class="uc-value-wrap">
+                            <span id="alt-status-icon" class="uc-value uc-icon-val">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            </span>
+                            <span class="uc-value-sub">current status</span>
+                        </div>
+                        <div class="uc-chart-wrap">
+                            <canvas id="altUptimeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="uc-stats-row">
+                        <div class="uptime-stat">
+                            <span class="stat-label"><i class="fa-solid fa-gauge-high"></i> Latency</span>
+                            <span id="alt-latency" class="stat-value">-- ms</span>
+                        </div>
+                        <div class="uptime-stat">
+                            <span class="stat-label"><i class="fa-solid fa-clock"></i> Checked At</span>
+                            <span id="alt-checked" class="stat-value">--:--</span>
+                        </div>
+                    </div>
+                    <div class="uc-log-section">
+                        <p class="uc-log-heading"><i class="fa-solid fa-circle-info"></i> Status Detail</p>
+                        <div id="alt-detail" class="uc-log-body">
+                            <p class="incident-placeholder">Pinging server...</p>
+                        </div>
+                    </div>
+                    <a href="https://flazofficial26.onrender.com/about/" target="_blank" class="uptime-link">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Visit Alternate Site
+                    </a>
+                </div>
+
+                <!-- Database -->
+                <div class="a-card uptime-card" id="uptime-database">
+                    <div class="card-label">System Status</div>
+                    <div class="uc-header">
+                        <div>
+                            <h2 class="card-title"><i class="fa-solid fa-database"></i> Database</h2>
+                            <p class="uptime-url">MongoDB Atlas · webDB</p>
+                        </div>
+                        <div class="uc-live-badge" id="db-live-badge">
+                            <span class="uc-dot"></span>
+                            <span id="db-status-text">Checking...</span>
+                        </div>
+                    </div>
+                    <div class="uc-main">
+                        <div class="uc-value-wrap">
+                            <span id="db-status-icon" class="uc-value uc-icon-val">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            </span>
+                            <span class="uc-value-sub">connection status</span>
+                        </div>
+                        <div class="uc-chart-wrap">
+                            <canvas id="dbUptimeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="uc-stats-row">
+                        <div class="uptime-stat">
+                            <span class="stat-label"><i class="fa-solid fa-gauge-high"></i> Ping</span>
+                            <span id="db-latency" class="stat-value">-- ms</span>
+                        </div>
+                        <div class="uptime-stat">
+                            <span class="stat-label"><i class="fa-solid fa-clock"></i> Checked At</span>
+                            <span id="db-checked" class="stat-value">--:--</span>
+                        </div>
+                    </div>
+                    <div class="uc-log-section">
+                        <p class="uc-log-heading"><i class="fa-solid fa-layer-group"></i> Collection Stats</p>
+                        <div id="db-detail" class="uc-log-body">
+                            <p class="incident-placeholder">Fetching database info...</p>
+                        </div>
+                    </div>
+                    <span class="uptime-link uptime-link-static">
+                        <i class="fa-solid fa-shield-halved"></i> Secured via MongoDB Atlas
+                    </span>
+                </div>
+
+            </div><!-- /.uptime-section -->
+
+            <!-- ── TECH STACK ── -->
+            <div class="a-card stack-card">
+                <div class="card-label">Technology</div>
+                <h2 class="card-title"><i class="fa-solid fa-layer-group"></i> Tech Stack</h2>
+                <div class="stack-grid">
+                    <div class="stack-item">
+                        <i class="fa-brands fa-node-js stack-icon node"></i>
+                        <span>Node.js</span>
+                    </div>
+                    <div class="stack-item">
+                        <i class="fa-solid fa-database stack-icon mongo"></i>
+                        <span>MongoDB</span>
+                    </div>
+                    <div class="stack-item">
+                        <i class="fa-brands fa-js stack-icon js"></i>
+                        <span>JavaScript</span>
+                    </div>
+                    <div class="stack-item">
+                        <i class="fa-solid fa-brain stack-icon ai"></i>
+                        <span>Multi-AI</span>
+                    </div>
+                    <div class="stack-item">
+                        <i class="fa-brands fa-css3-alt stack-icon css"></i>
+                        <span>CSS3</span>
+                    </div>
+                    <div class="stack-item">
+                        <i class="fa-solid fa-server stack-icon express"></i>
+                        <span>Express</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Server Uptime -->
-            <div class="about-card" style="background: rgba(20,20,20,0.6); padding: 2rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); text-align: center;">
-                <h2 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-chart-line"></i> Website Uptime</h2>
+        </div><!-- /.about-layout -->
+    </div><!-- /.content -->
 
-                <div style="display: flex; align-items: center; justify-content: center; gap: 2rem; margin-bottom: 2rem; flex-wrap: wrap;">
-                    <div style="text-align: left;">
-                        <p id="uptime-percentage" style="font-size: 2.8rem; font-weight: bold; color: #4ade80; margin: 0; line-height: 1;">--%</p>
-                        <p id="uptime-status" style="color: rgba(255,255,255,0.5); font-size: 0.85rem; margin-top: 8px;">Initialising...</p>
-                    </div>
-                    <div style="width: 160px; height: 70px;">
-                        <canvas id="uptimeChart"></canvas>
-                    </div>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
-                    <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border-top: 2px solid #3b82f6;">
-                        <small style="color: rgba(255,255,255,0.4); text-transform: uppercase; font-size: 0.65rem; display: block; margin-bottom: 4px;">Latency</small>
-                        <span id="response-time" style="font-weight: 600; color: #fff;">-- ms</span>
-                    </div>
-                    <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border-top: 2px solid #fbbf24;">
-                        <small style="color: rgba(255,255,255,0.4); text-transform: uppercase; font-size: 0.65rem; display: block; margin-bottom: 4px;">Verified</small>
-                        <span id="last-check" style="font-weight: 600; color: #fff;">--:--</span>
-                    </div>
-                </div>
-
-                <div style="text-align: left; margin-bottom: 2rem;">
-                    <p style="font-size: 0.75rem; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Recent Events</p>
-                    <div id="incident-log">
-                        <p style="color: rgba(255,255,255,0.2); font-size: 0.8rem;">Loading activity log...</p>
-                    </div>
-                </div>
-
-                <a href="https://stats.uptimerobot.com/F8J967X8Rv" target="_blank" class="history-login-link">
-                    <i class="fa-solid fa-external-link"></i> Full Historical Report
-                </a>
-            </div>
-        </div>
-    </div>
     <%- include('partials/cookie-consent') %>
     <%- include('partials/footer') %>
+
+    <script src="/js/global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/pages/about.js"></script>
 </body>
-<script src="/js/global.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="/js/pages/about.js"></script>
 </html>
