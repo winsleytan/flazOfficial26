@@ -224,9 +224,9 @@ async function loadAnnouncements() {
         const mediaBadge = media.length
             ? `<span class="ann-tag"><i class="fa-solid fa-photo-film"></i> ${media.length} media</span>`
             : '';
-        const changes = a.changes || [];
-        const preview = changes.length
-            ? changes.slice(0, 2).map(c => `<li>${esc(c)}</li>`).join('') + (changes.length > 2 ? `<li style="opacity:.4">+${changes.length - 2} more…</li>` : '')
+        const contentText = a.content || (a.changes||[]).join(' · ') || '';
+        const preview = contentText
+            ? `<p class="ann-content-preview">${esc(contentText.substring(0, 180))}${contentText.length > 180 ? '…' : ''}</p>`
             : '';
         return `
         <div class="ann-card">
@@ -244,7 +244,7 @@ async function loadAnnouncements() {
                         onclick="deleteAnnouncement('${a._id}')"><i class="fa-solid fa-trash"></i></button>
                 </div>
             </div>
-            ${preview ? `<ul class="ann-changes-preview">${preview}</ul>` : ''}
+            ${preview}
             ${a.knownIssues ? `<p class="ann-issues-preview"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(a.knownIssues).substring(0,120)}${a.knownIssues.length>120?'…':''}</p>` : ''}
             <small style="opacity:.35">${new Date(a.createdAt).toLocaleString()}</small>
         </div>`;
@@ -277,7 +277,7 @@ function editAnnouncement(a) {
     document.getElementById('annEditId').value   = a._id;
     document.getElementById('annModalTitle').textContent = 'Edit Announcement';
     document.getElementById('annTitle').value    = a.title || '';
-    document.getElementById('annChanges').value  = (a.changes||[]).join('\n') || (a.body || '');
+    document.getElementById('annChanges').value  = a.content || (a.changes||[]).join('\n') || (a.body || '');
     document.getElementById('annKnownIssues').value = a.knownIssues || '';
     document.getElementById('annVersion').value  = a.version || '';
     document.getElementById('annTags').value     = (a.tags || []).join(', ');
@@ -289,17 +289,15 @@ function editAnnouncement(a) {
 async function submitAnnouncement() {
     const id          = document.getElementById('annEditId').value;
     const title       = document.getElementById('annTitle').value.trim();
-    const changesRaw  = document.getElementById('annChanges').value;
+    const contentRaw  = document.getElementById('annChanges').value.trim();
     const knownIssues = document.getElementById('annKnownIssues').value.trim();
     const version     = document.getElementById('annVersion').value.trim();
     const tags        = document.getElementById('annTags').value
                             .split(',').map(t => t.trim()).filter(Boolean);
-    const changes     = changesRaw.split('\n')
-                            .map(l => l.trim().replace(/^[-•*]\s*/, '')).filter(Boolean);
     const errEl = document.getElementById('annError');
 
-    if (!title || !changes.length) {
-        errEl.textContent = 'Title and at least one change item are required.';
+    if (!title || !contentRaw) {
+        errEl.textContent = 'Title and content are required.';
         errEl.style.display = 'block';
         return;
     }
@@ -307,7 +305,9 @@ async function submitAnnouncement() {
 
     const url    = id ? `/api/admin/announcements/${id}` : '/api/admin/announcements';
     const method = id ? 'PUT' : 'POST';
-    const result = await apiFetch(url, method, { title, changes, knownIssues, version, tags, media: annMediaArr });
+    const result = await apiFetch(url, method, {
+        title, content: contentRaw, knownIssues, version, tags, media: annMediaArr
+    });
 
     if (result?.success || result?.id) {
         closeAnnModal();

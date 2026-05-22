@@ -1324,22 +1324,80 @@ app.get('/admin', requireAdmin, (req, res) => res.render('admin', { user: getCur
 
 app.get('/api/admin/stats', requireAdmin, async (req, res) => {
     try {
-        const [userCount, postCount, storyCount, announcementCount, openFeedbackCount] = await Promise.all([
+        const [userCount, postCount, storyCount, announcementCount, openFeedbackCount, bannedCount, reportedCount] = await Promise.all([
             getUsers().countDocuments(),
             getPosts().countDocuments({ isDeleted: { $ne: true } }),
             getStories().countDocuments({ expiresAt: { $gt: new Date() } }),
             getAnnouncements().countDocuments(),
             getFeedback().countDocuments({ status: { $in: ['new', 'open'] } }),
+            getUsers().countDocuments({ isBanned: true }),
+            getPosts().countDocuments({ 'reports.0': { $exists: true }, isDeleted: { $ne: true } }),
         ]);
-        res.json({ userCount, postCount, storyCount, announcementCount, openFeedbackCount });
+        const uptime = Math.floor(process.uptime());
+        const mem    = process.memoryUsage();
+        const memory = {
+            used:  Math.round(mem.heapUsed  / 1024 / 1024) + ' MB',
+            total: Math.round(mem.heapTotal / 1024 / 1024) + ' MB',
+        };
+        res.json({ userCount, postCount, storyCount, announcementCount, openFeedbackCount, bannedCount, reportedCount, uptime, memory });
     } catch (e) { res.status(500).json({ error: 'Failed to fetch stats' }); }
 });
 
 app.get('/api/admin/users', requireAdmin, async (req, res) => {
     try {
-        const users = await getUsers().find({}, { projection: { password: 0, hint: 0 } }).sort({ createdAt: -1 }).toArray();
-        res.json({ users });
+        const page   = Math.max(1, parseInt(req.query.page) || 1);
+        const limit  = 20;
+        const search = req.query.search?.trim();
+        const query  = search
+            ? { $or: [{ id: { $regex: search, $options: 'i' } }, { username: { $regex: search, $options: 'i' } }] }
+            : {};
+        const [users, total] = await Promise.all([
+            getUsers().find(query, { projection: { password: 0, hint: 0 } }).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).toArray(),
+            getUsers().countDocuments(query),
+        ]);
+        res.json({ users, total, page, pages: Math.ceil(total / limit) });
     } catch { res.status(500).json({ error: 'Failed to fetch users' }); }
+});
+
+// ── POST aliases for user actions (admin panel uses POST) ─────────────────────
+app.post('/api/admin/users/:id/role', requireAdmin, async (req, res) => {
+    try {
+        const { role } = req.body;
+        if (!['user', 'admin', 'moderator'].includes(role)) return res.status(400).json({ error: 'Invalid role.' });
+        await getUsers().updateOne({ id: req.params.id }, { $set: { role } });
+        res.json({ success: true });
+    } catch { res.status(500).json({ error: 'Failed to update role' }); }
+});
+
+app.post('/api/admin/users/:id/ban', requireAdmin, async (req, res) => {
+    try {
+        const { reason } = req.body;
+        await getUsers().updateOne({ id: req.params.id }, { $set: { isBanned: true, banReason: reason || '' } });
+        res.json({ success: true });
+    } catch { res.status(500).json({ error: 'Failed to ban user' }); }
+});
+
+app.post('/api/admin/users/:id/unban', requireAdmin, async (req, res) => {
+    try {
+        await getUsers().updateOne({ id: req.params.id }, { $set: { isBanned: false, banReason: '' } });
+        res.json({ success: true });
+    } catch { res.status(500).json({ error: 'Failed to unban user' }); }
+});
+
+app.post('/api/admin/users/:id/mute', requireAdmin, async (req, res) => {
+    try {
+        const { hours, reason } = req.body;
+        const mutedUntil = new Date(Date.now() + (Math.max(1, parseInt(hours) || 24)) * 60 * 60 * 1000);
+        await getUsers().updateOne({ id: req.params.id }, { $set: { isMuted: true, mutedUntil, muteReason: reason || '' } });
+        res.json({ success: true });
+    } catch { res.status(500).json({ error: 'Failed to mute user' }); }
+});
+
+app.post('/api/admin/users/:id/unmute', requireAdmin, async (req, res) => {
+    try {
+        await getUsers().updateOne({ id: req.params.id }, { $set: { isMuted: false, mutedUntil: null } });
+        res.json({ success: true });
+    } catch { res.status(500).json({ error: 'Failed to unmute user' }); }
 });
 
 app.patch('/api/admin/users/:id/role', requireAdmin, async (req, res) => {
@@ -1365,6 +1423,65 @@ app.patch('/api/admin/users/:id/mute', requireAdmin, async (req, res) => {
         await getUsers().updateOne({ id: req.params.id }, { $set: { isMuted: !!isMuted, mutedUntil: mutedUntil ? new Date(mutedUntil) : null } });
         res.json({ success: true });
     } catch { res.status(500).json({ error: 'Failed to update mute status' }); }
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  SERVER STARTUP
+// ═══════════════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════════════
+//  ADMIN — POSTS & REPORTS (missing routes added)
+// ═══════════════════════════════════════════════════════════════════════════
+app.get('/api/admin/posts', requireAdmin, async (req, res) => {
+    try {
+        const page     = Math.max(1, parseInt(req.query.page) || 1);
+        const limit    = 20;
+        const skip     = (page - 1) * limit;
+        const reported = req.query.reported === 'true';
+
+        const query = { isDeleted: { $ne: true } };
+        if (reported) query['reports.0'] = { $exists: true };
+
+        const [posts, total] = await Promise.all([
+            getPosts().find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+            getPosts().countDocuments(query),
+        ]);
+        res.json({ posts, total, page, pages: Math.ceil(total / limit) });
+    } catch (err) {
+        console.error('Admin posts fetch error:', err);
+        res.status(500).json({ error: 'Failed to fetch posts' });
+    }
+});
+
+app.delete('/api/admin/posts/:id', requireAdmin, async (req, res) => {
+    try {
+        const result = await getPosts().updateOne(
+            { _id: new ObjectId(req.params.id) },
+            { $set: { isDeleted: true, deletedBy: req.session.userId, deletedAt: new Date() } }
+        );
+        if (result.matchedCount === 0) return res.status(404).json({ error: 'Post not found' });
+        res.json({ success: true });
+    } catch { res.status(500).json({ error: 'Failed to delete post' }); }
+});
+
+app.delete('/api/admin/posts/:id/reports', requireAdmin, async (req, res) => {
+    try {
+        const result = await getPosts().updateOne(
+            { _id: new ObjectId(req.params.id) },
+            { $set: { reports: [] } }
+        );
+        if (result.matchedCount === 0) return res.status(404).json({ error: 'Post not found' });
+        res.json({ success: true });
+    } catch { res.status(500).json({ error: 'Failed to clear reports' }); }
+});
+
+app.delete('/api/admin/comments/:postId/:cid', requireAdmin, async (req, res) => {
+    try {
+        await getPosts().updateOne(
+            { _id: new ObjectId(req.params.postId) },
+            { $pull: { comments: { _id: req.params.cid } } }
+        );
+        res.json({ success: true });
+    } catch { res.status(500).json({ error: 'Failed to delete comment' }); }
 });
 
 // ═══════════════════════════════════════════════════════════════════════════

@@ -94,13 +94,22 @@
 /* ═══════════════════════════════════════════════════════════
    LAYOUT GRID
    ═══════════════════════════════════════════════════════════ */
+.about-content {
+    overflow-x: hidden; /* prevent horizontal scroll from card overflow */
+}
+
 .about-layout {
     display:               grid;
     grid-template-columns: 1fr 1fr;
     gap:                   1.5rem;
     width:                 100%;
     max-width:             1100px;
+    padding:               0 1rem;
+    box-sizing:            border-box;
 }
+
+/* All direct grid children must not overflow their column */
+.about-layout > * { min-width: 0; }
 
 /* Creator and timeline span full width */
 .creator-card  { grid-column: 1 / -1; }
@@ -154,6 +163,7 @@
     display:     flex;
     gap:         2.5rem;
     align-items: flex-start;
+    flex-wrap:   wrap;  /* allows wrapping on medium screens before 680px breakpoint */
 }
 
 .creator-avatar-wrap {
@@ -552,9 +562,26 @@
 .express { color: rgba(255,255,255,0.5); }
 
 /* ═══════════════════════════════════════════════════════════
-   RESPONSIVE — TABLET
+   UPTIME CARDS — Unified design (Primary · Alternate · DB)
    ═══════════════════════════════════════════════════════════ */
+
+/* Three-column section wrapper — BASE (mobile overrides below) */
+.uptime-section {
+    grid-column: 1 / -1;
+    display:     grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:         1.5rem;
+}
+
+.uptime-card {
+    display:        flex;
+    flex-direction: column;
+}
+
 @media (max-width: 900px) {
+    .about-layout {
+        padding: 0 1.25rem;
+    }
     .stack-grid {
         grid-template-columns: repeat(3, 1fr);
     }
@@ -567,63 +594,135 @@
 }
 
 /* ═══════════════════════════════════════════════════════════
-   RESPONSIVE — MOBILE
+   RESPONSIVE — MOBILE  (≤680px)
    ═══════════════════════════════════════════════════════════ */
 @media (max-width: 680px) {
+    .about-content {
+        padding-left:  0;
+        padding-right: 0;
+    }
     .about-layout {
         grid-template-columns: 1fr;
+        padding: 0 14px;
+        gap: 1.1rem;
     }
 
+    /* All full-width spans become single column */
     .creator-card,
     .timeline-card,
-    .stack-card { grid-column: 1; }
+    .stack-card,
+    .uptime-section { grid-column: 1; }
 
-    .a-card { padding: 1.5rem; }
+    /* Hero */
+    .about-hero {
+        padding:       2.75rem 1.25rem 2.25rem;
+        margin-bottom: 1.5rem;
+        border-radius: 0;
+    }
+    .hero-title    { font-size: 2rem; }
+    .hero-sub      { font-size: 0.92rem; }
+    .hero-eyebrow  { font-size: 0.65rem; margin-bottom: 1.1rem; }
 
+    /* Cards */
+    .a-card { padding: 1.25rem; }
+
+    /* Creator — stack vertically */
     .creator-inner {
         flex-direction: column;
         align-items:    center;
         text-align:     center;
+        gap:            1.5rem;
     }
-
-    .creator-avatar { width: 110px; height: 110px; }
-
+    .creator-avatar   { width: 100px; height: 100px; }
+    .creator-name     { font-size: 1.4rem; }
     .creator-name-row { justify-content: center; }
-
     .creator-tags,
-    .creator-links { justify-content: center; }
+    .creator-links    { justify-content: center; }
+    .creator-bio      { font-size: 0.88rem; }
 
+    /* Uptime → 1 column */
     .uptime-section {
         grid-template-columns: 1fr;
+        gap: 1.1rem;
     }
-
     #uptime-database { grid-column: 1; }
 
-    .uc-chart-wrap { width: 100px; height: 54px; }
-
-    .stack-grid {
-        grid-template-columns: repeat(2, 1fr);
+    /* Uptime card: prevent header overflow */
+    .uc-header {
+        flex-wrap:     wrap;
+        gap:           0.5rem;
+        margin-bottom: 1rem;
     }
+    .uc-header .card-title { font-size: 1rem; margin-bottom: 0.1rem; }
+    .uptime-url    { font-size: 0.63rem; }
+    .uc-live-badge { font-size: 0.66rem; padding: 0.2rem 0.5rem; }
 
-    .hero-title { font-size: 1.9rem; }
+    /* Big value + sparkline */
+    .uc-main       { gap: 0.5rem; margin-bottom: 1rem; }
+    .uc-value      { font-size: 1.9rem; }
+    .uc-chart-wrap { width: 110px; height: 52px; flex-shrink: 0; }
+
+    .uc-stats-row { gap: 0.5rem; margin-bottom: 1rem; }
+    .uptime-stat  { padding: 0.6rem 0.75rem; }
+    .stat-value   { font-size: 0.85rem; }
+
+    /* Tech stack → 3 cols */
+    .stack-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.65rem;
+    }
+    .stack-item { padding: 1rem 0.5rem; font-size: 0.72rem; }
+    .stack-icon { font-size: 1.4rem; }
+
+    /* Card title */
+    .card-title { font-size: 1.05rem; margin-bottom: 1.1rem; }
+
+    /* Timeline */
+    .tl-item       { gap: 1rem; margin-bottom: 1.4rem; }
+    .tl-content h4 { font-size: 0.9rem; }
 }
 
 /* ═══════════════════════════════════════════════════════════
-   UPTIME CARDS — Unified design (Primary · Alternate · DB)
+   RESPONSIVE — SMALL PHONE  (≤480px)
    ═══════════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+    .about-layout    { padding: 0 12px; gap: 0.9rem; }
+    .about-hero      { padding: 2.5rem 1.1rem 2rem; }
+    .hero-title      { font-size: 1.85rem; }
+    .a-card          { padding: 1.1rem; }
 
-/* Three-column section wrapper */
-.uptime-section {
-    grid-column: 1 / -1;
-    display:     grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap:         1.5rem;
+    /* Uptime chart smaller */
+    .uc-chart-wrap   { width: 96px; height: 48px; }
+    .uc-value        { font-size: 1.7rem; }
+
+    /* Social buttons — ensure wrap and readable size */
+    .creator-links   { gap: 0.5rem; }
+    .social-btn      { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+
+    /* Tags */
+    .creator-tags    { gap: 0.4rem; }
+    .tag             { font-size: 0.7rem; }
 }
 
-.uptime-card {
-    display:        flex;
-    flex-direction: column;
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE — EXTRA SMALL  (≤400px)
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 400px) {
+    .about-layout    { padding: 0 10px; }
+    .about-hero      { padding: 2.25rem 1rem 2rem; }
+    .hero-title      { font-size: 1.75rem; }
+    .a-card          { padding: 1rem; }
+
+    .uc-chart-wrap   { width: 88px; height: 44px; }
+    .uc-value        { font-size: 1.6rem; }
+
+    .stack-grid { grid-template-columns: repeat(2, 1fr); }
+
+    .creator-avatar  { width: 88px; height: 88px; }
+    .creator-name    { font-size: 1.25rem; }
+    .social-btn      { padding: 0.35rem 0.75rem; font-size: 0.76rem; }
 }
+
 
 /* ── Card header row (title + live badge) ─────────────── */
 .uc-header {
@@ -889,4 +988,3 @@
     gap: 0.4rem;
     margin-top: auto;
 }
-
