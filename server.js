@@ -18,6 +18,8 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const Groq                 = require('groq-sdk');
 const Anthropic            = require('@anthropic-ai/sdk');
 
+const study = require('./study')({ requireLogin });
+
 const {
     connectDB,
     getUsers,
@@ -128,6 +130,8 @@ app.use((req, res, next) => {
     if (req.query.id) delete req.query.id;
     next();
 });
+
+app.use(study.router);
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  HELPERS
@@ -1490,6 +1494,7 @@ app.delete('/api/admin/comments/:postId/:cid', requireAdmin, async (req, res) =>
 async function startApp() {
     try {
         await connectDB();
+        await study.init(); 
         const PORT = process.env.PORT || 10000;
         app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
     } catch (err) {

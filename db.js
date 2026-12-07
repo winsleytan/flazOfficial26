@@ -45,5 +45,7 @@ function getPosts()         { if (!db) throw new Error("Database not connected."
 function getStories()       { if (!db) throw new Error("Database not connected."); return db.collection("stories"); }
 function getAnnouncements() { if (!db) throw new Error("Database not connected."); return db.collection("announcements"); }
 function getFeedback()      { if (!db) throw new Error("Database not connected."); return db.collection("feedback"); }
+// NEW — generic accessor used by the Study module (study_* collections)
+function getCollection(name) { if (!db) throw new Error("Database not connected."); return db.collection(name); }
 
-module.exports = { connectDB, getUsers, getChats, getPosts, getStories, getAnnouncements, getFeedback };
+module.exports = { connectDB, getUsers, getChats, getPosts, getStories, getAnnouncements, getFeedback, getCollection };

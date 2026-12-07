@@ -1,0 +1,16 @@
+<div class="study-head">
+    <div>
+        <h1 class="study-title"><%= typeof pageTitle !== 'undefined' ? pageTitle : 'Study Hub' %></h1>
+        <% if (typeof pageSub !== 'undefined') { %><p class="study-sub"><%= pageSub %></p><% } %>
+    </div>
+    <span class="live-pill" id="livePill"><i></i><span>Connecting…</span></span>
+</div>
+<nav class="study-nav" aria-label="Study sections">
+    <a href="/study" class="<%= active === 'dashboard' ? 'active' : '' %>"><i class="fa-solid fa-gauge-high"></i> Overview</a>
+    <a href="/study/pomodoro" class="<%= active === 'pomodoro' ? 'active' : '' %>"><i class="fa-solid fa-hourglass-half"></i> Pomodoro &amp; Tasks</a>
+    <a href="/study/calendar" class="<%= active === 'calendar' ? 'active' : '' %>"><i class="fa-solid fa-calendar-check"></i> Calendar Sync <span class="nav-dot" id="navPending" style="display:none"></span></a>
+    <a href="/study/cgpa" class="<%= active === 'cgpa' ? 'active' : '' %>"><i class="fa-solid fa-chart-line"></i> CGPA</a>
+    <a href="/study/timetable" class="<%= active === 'timetable' ? 'active' : '' %>"><i class="fa-solid fa-table-cells"></i> Timetable</a>
+    <a href="/study/connections" class="<%= active === 'connections' ? 'active' : '' %>"><i class="fa-solid fa-plug"></i> Accounts</a>
+</nav>
+<div class="st-toast-wrap" id="toastWrap" aria-live="polite"></div>

@@ -1,11 +1,16 @@
 <link rel="stylesheet" href="/css/sidebar.css">
 
+
+
 <!-- ═══════════════════════════════════════
      MOBILE TOP BAR (only visible on ≤768px)
 ════════════════════════════════════════ -->
 <div class="mobile-topbar">
     <button class="mobile-hamburger" id="mobileHamburger" aria-label="Open menu">☰</button>
-    <img src="/assets/flazLogo.svg" alt="FlazOfficial" class="mobile-topbar-logo">
+    <a class="brand brand--mobile mobile-topbar-logo" href="/" aria-label="FlazOfficial home">
+        <span class="brand-name">FLAZ</span>
+        <span class="brand-sub">OFFICIAL</span>
+    </a>
     <!-- avatar synced by JS — redirects to profile if logged in, login page if not -->
     <a href="<%= isLoggedIn ? '/profile/' + user : '/login' %>" class="mobile-topbar-avatar" id="mobileTopbarAvatar">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -21,8 +26,19 @@
      SIDEBAR
 ════════════════════════════════════════ -->
 <div class="sidebar no-transition">
-    <button id="toggleSidebar" class="toggleSidebar">☰</button>
-    <img src="/assets/flazLogo.svg" alt="logo" class="logo">
+    <span class="sb-glider" aria-hidden="true"></span>
+
+    <!-- ── Header: toggle (menu ⇄ pin) + logo ── -->
+    <div class="sb-head">
+        <a class="brand" href="/" aria-label="FlazOfficial home">
+            <span class="brand-name">FLAZ</span>
+            <span class="brand-sub">OFFICIAL</span>
+        </a>
+        <button id="toggleSidebar" class="toggleSidebar" type="button" aria-label="Pin sidebar open" aria-pressed="false" title="Pin sidebar open  ( [ )">
+            <i class="fa-solid fa-bars sb-ico-menu"></i>
+            <i class="fa-solid fa-thumbtack sb-ico-pin"></i>
+        </button>
+    </div>
 
     <!-- ── Mobile-only drawer header (hidden on desktop via CSS) ── -->
     <div class="mobile-drawer-header">
@@ -65,34 +81,32 @@
     </div>
     <!-- end mobile-drawer-header -->
 
+    <!-- ── Profile card (sign in / out sits inside it) ── -->
     <div class="topSidebar">
-        <!-- Profile button -->
         <% if (isLoggedIn) { %>
-        <a href="/profile/<%= user %>" style="width:100%;text-decoration:none">
-            <button id="btn-message" class="button-message">
+        <a href="/profile/<%= user %>">
+            <button id="btn-message" class="button-message" type="button">
                 <div class="content-avatar">
                     <div class="avatar" id="sidebarAvatarWrap">
-                        <svg class="user-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                            <path d="M12,12.5c-3.04,0-5.5,1.73-5.5,3.5s2.46,3.5,5.5,3.5,5.5-1.73,5.5-3.5-2.46-3.5-5.5-3.5Zm0-.5c1.66,0,3-1.34,3-3s-1.34-3-3-3-3,1.34-3,3,1.34,3,3,3Z"></path>
-                        </svg>
+                        <svg class="user-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12,12.5c-3.04,0-5.5,1.73-5.5,3.5s2.46,3.5,5.5,3.5,5.5-1.73,5.5-3.5-2.46-3.5-5.5-3.5Zm0-.5c1.66,0,3-1.34,3-3s-1.34-3-3-3-3,1.34-3,3,1.34,3,3,3Z"></path></svg>
                     </div>
-                    <!-- status dot AFTER avatar so it layers on top cleanly -->
                     <div class="status-user"></div>
                 </div>
                 <div class="notice-content">
                     <div class="username" id="sidebarDisplayName"><%= user %></div>
-                    <!-- <div class="user-id" id="sidebarHandle">@<%= user %></div> -->
                     <div class="user-id" id="sidebarHandle">Loading..</div>
                 </div>
             </button>
         </a>
+        <button type="button" class="Btn Btn--logout" aria-label="Log out" title="Log out" onclick="window.location.href='/logout'">
+            <div class="sign"><svg viewBox="0 0 512 512"><path d="M217.9 105.9L340.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L217.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1L32 320c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM352 416l64 0c17.7 0 32-14.3 32-32l0-256c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c53 0 96 43 96 96l0 256c0 53-43 96-96 96l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path></svg></div>
+            <div class="text">Logout</div>
+        </button>
         <% } else { %>
-        <button id="btn-message" class="button-message" onclick="window.location.href='/login'">
+        <button id="btn-message" class="button-message" type="button" onclick="window.location.href='/login'">
             <div class="content-avatar">
                 <div class="avatar">
-                    <svg class="user-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                        <path d="M12,12.5c-3.04,0-5.5,1.73-5.5,3.5s2.46,3.5,5.5,3.5,5.5-1.73,5.5-3.5-2.46-3.5-5.5-3.5Zm0-.5c1.66,0,3-1.34,3-3s-1.34-3-3-3-3,1.34-3,3,1.34,3,3,3Z"></path>
-                    </svg>
+                    <svg class="user-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12,12.5c-3.04,0-5.5,1.73-5.5,3.5s2.46,3.5,5.5,3.5,5.5-1.73,5.5-3.5-2.46-3.5-5.5-3.5Zm0-.5c1.66,0,3-1.34,3-3s-1.34-3-3-3-3,1.34-3,3,1.34,3,3,3Z"></path></svg>
                 </div>
             </div>
             <div class="notice-content">
@@ -100,117 +114,115 @@
                 <div class="user-id">Not logged in</div>
             </div>
         </button>
-        <% } %>
-
-        <% if (isLoggedIn) { %>
-        <button type="button" class="Btn" onclick="window.location.href='/logout'">
-            <div class="sign">
-                <svg viewBox="0 0 512 512"><path d="M217.9 105.9L340.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L217.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1L32 320c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM352 416l64 0c17.7 0 32-14.3 32-32l0-256c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c53 0 96 43 96 96l0 256c0 53-43 96-96 96l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path></svg>
-            </div>
-            <div class="text">Logout</div>
-        </button>
-        <% } else { %>
-        <button type="button" class="Btn" onclick="window.location.href='/login'">
-            <div class="sign">
-                <svg viewBox="0 0 512 512"><path d="M217.9 105.9L340.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L217.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1L32 320c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM352 416l64 0c17.7 0 32-14.3 32-32l0-256c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c53 0 96 43 96 96l0 256c0 53-43 96-96 96l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path></svg>
-            </div>
+        <button type="button" class="Btn Btn--login" onclick="window.location.href='/login'">
+            <div class="sign"><svg viewBox="0 0 512 512"><path d="M217.9 105.9L340.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L217.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1L32 320c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM352 416l64 0c17.7 0 32-14.3 32-32l0-256c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c53 0 96 43 96 96l0 256c0 53-43 96-96 96l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path></svg></div>
             <div class="text">Login</div>
         </button>
         <% } %>
     </div>
 
-    <span class="mobile-drawer-section-label">Navigation</span>
-    <ul>
-        <li>
-            <a href="/"><button id="home" type="button"><i class="fa-regular fa-house"></i><p>Home</p></button></a>
-        </li>
-        <li>
-            <a href="/flazai/"><button id="flazai" type="button">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-stars" viewBox="0 0 16 16" style="flex-shrink:0">
+    <!-- ── Navigation ── -->
+    <nav class="sb-nav" aria-label="Main">
+        <ul>
+            <li class="nav-label"><span>Menu</span></li>
+            <li>
+                <a href="/"><button id="home" type="button"><i class="fa-regular fa-house"></i><p>Home</p></button></a>
+            </li>
+            <li>
+                <a href="/flazai/"><button id="flazai" type="button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-stars" viewBox="0 0 16 16" style="flex-shrink:0">
                     <path d="M7.657 6.247c.11-.33.576-.33.686 0l.645 1.937a2.89 2.89 0 0 0 1.829 1.828l1.936.645c.33.11.33.576 0 .686l-1.937.645a2.89 2.89 0 0 0-1.828 1.829l-.645 1.936a.361.361 0 0 1-.686 0l-.645-1.937a2.89 2.89 0 0 0-1.828-1.828l-1.937-.645a.361.361 0 0 1 0-.686l1.937-.645a2.89 2.89 0 0 0 1.828-1.828zM3.794 1.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387A1.73 1.73 0 0 0 4.593 5.69l-.387 1.162a.217.217 0 0 1-.412 0L3.407 5.69A1.73 1.73 0 0 0 2.31 4.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387A1.73 1.73 0 0 0 3.407 2.31zM10.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732L9.1 2.137a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z"/>
                 </svg>
-                <p>FlazAI</p>
-            </button></a>
-        </li>
-        <li>
-            <a href="/feeds/"><button id="post" type="button"><i class="fa-solid fa-rss"></i><p>Feeds</p></button></a>
-        </li>
-        <li>
-            <a href="/announcements/"><button id="articles" type="button"><i class="fa-solid fa-bullhorn"></i><p>Announcements</p></button></a>
-        </li>
-        <li>
-            <button type="button" class="dropdown-toggle">
-                <i class="fa-solid fa-diagram-project"></i><p>Projects</p>
-                <i class="fa-solid fa-angle-down ai-chevron-down-small"></i>
-            </button>
-            <div class="sub-menu">
-                <ul>
-                    <li><a href="https://flazofficial.pages.dev/en/projects/ordering-homepage.html" target="_blank"><button type="button">Online Ordering Page</button></a></li>
-                    <li><a href="https://flazofficialwebsite-legacy.pages.dev/" target="_blank"><button type="button">Flaz Official ver1.0</button></a></li>
-                    <li><a href="https://flazofficialwebsite-alpha.pages.dev/" target="_blank"><button type="button">Flaz Official Alpha</button></a></li>
-                </ul>
-            </div>
-        </li>
-        <li>
-            <button type="button" class="dropdown-toggle">
-                <i class="fa-solid fa-gamepad"></i><p>Games</p>
-                <i class="fa-solid fa-angle-down ai-chevron-down-small"></i>
-            </button>
-            <div class="sub-menu">
-                <ul>
-                    <li><a href="https://flazofficial.pages.dev/en/games/tictactoe/index.html" target="_blank"><button type="button">Tic Tac Toe</button></a></li>
-                    <li><a href="https://flazofficial.pages.dev/en/games/rockPaperScissors/" target="_blank"><button type="button">Rock Paper Scissors</button></a></li>
-                    <li><a href="https://flazofficial.pages.dev/en/games/towerBlocks/" target="_blank"><button type="button">Tower Blocks</button></a></li>
-                </ul>
-            </div>
-        </li>
-        <li><a href="/about/"><button id="about" type="button"><i class="fa-solid fa-info"></i><p>About</p></button></a></li>
-        <li><a href="/feedback/"><button id="feedback" type="button"><i class="fa-solid fa-bug"></i><p>Feedback</p></button></a></li>
+                    <p>FlazAI</p>
+                </button></a>
+            </li>
+            <li>
+                <a href="/feeds/"><button id="post" type="button"><i class="fa-solid fa-rss"></i><p>Feeds</p></button></a>
+            </li>
+            <li>
+                <a href="/announcements/"><button id="articles" type="button"><i class="fa-solid fa-bullhorn"></i><p>Announcements</p></button></a>
+            </li>
 
-        <li id="adminNavItem" style="display:none">
-            <a href="/admin"><button type="button" style="color:#fbbf24"><i class="fa-solid fa-shield-halved"></i><p>Admin Panel</p></button></a>
-        </li>
+            <li class="nav-label"><span>Study</span></li>
+            <li>
+                <button type="button" class="dropdown-toggle" aria-expanded="false">
+                    <i class="fa-solid fa-graduation-cap"></i><p>Study Hub</p>
+                    <i class="fa-solid fa-angle-down ai-chevron-down-small"></i>
+                </button>
+                <div class="sub-menu">
+                    <ul>
+                        <li><a href="/study/"><button type="button">Dashboard</button></a></li>
+                        <li><a href="/study/pomodoro"><button type="button">Pomodoro &amp; Tasks</button></a></li>
+                        <li><a href="/study/calendar"><button type="button">Smart Calendar Sync</button></a></li>
+                        <li><a href="/study/cgpa"><button type="button">CGPA Calculator</button></a></li>
+                        <li><a href="/study/timetable"><button type="button">CLiC Timetable</button></a></li>
+                        <li><a href="/study/connections"><button type="button">Connected Accounts</button></a></li>
+                    </ul>
+                </div>
+            </li>
 
-        <!-- ── Theme Toggle ── -->
-        <li class="theme-toggle-item">
-            <div class="theme-row">
-                <span class="theme-row-label">Theme</span>
-                <label class="theme-switch" aria-label="Toggle dark/light mode">
-                    <input type="checkbox" class="theme-switch__checkbox" id="themeToggleInput">
-                    <div class="theme-switch__container">
-                        <div class="theme-switch__clouds"></div>
-                        <div class="theme-switch__stars-container">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 55" fill="none">
-                                <path fill-rule="evenodd" clip-rule="evenodd" d="M135.831 3.00688C135.055 3.85027 134.111 4.29946 133 4.35447C134.111 4.40947 135.055 4.85867 135.831 5.71123C136.607 6.55462 136.996 7.56303 136.996 8.72727C136.996 7.95722 137.172 7.25134 137.525 6.59129C137.886 5.93124 138.372 5.39954 138.98 5.00535C139.598 4.60199 140.268 4.39114 141 4.35447C139.88 4.2903 138.936 3.85027 138.16 3.00688C137.384 2.16348 136.996 1.16425 136.996 0C136.996 1.16425 136.607 2.16348 135.831 3.00688ZM31 23.3545C32.1114 23.2995 33.0551 22.8503 33.8313 22.0069C34.6075 21.1635 34.9956 20.1642 34.9956 19C34.9956 20.1642 35.3837 21.1635 36.1599 22.0069C36.9361 22.8503 37.8798 23.2903 39 23.3545C38.2679 23.3911 37.5976 23.602 36.9802 24.0053C36.3716 24.3995 35.8864 24.9312 35.5248 25.5913C35.172 26.2513 34.9956 26.9572 34.9956 27.7273C34.9956 26.563 34.6075 25.5546 33.8313 24.7112C33.0551 23.8587 32.1114 23.4095 31 23.3545ZM0 36.3545C1.11136 36.2995 2.05513 35.8503 2.83131 35.0069C3.6075 34.1635 3.99559 33.1642 3.99559 32C3.99559 33.1642 4.38368 34.1635 5.15987 35.0069C5.93605 35.8503 6.87982 36.2903 8 36.3545C7.26792 36.3911 6.59757 36.602 5.98015 37.0053C5.37155 37.3995 4.88644 37.9312 4.52481 38.5913C4.172 39.2513 3.99559 39.9572 3.99559 40.7273C3.99559 39.563 3.6075 38.5546 2.83131 37.7112C2.05513 36.8587 1.11136 36.4095 0 36.3545ZM56.8313 24.0069C56.0551 24.8503 55.1114 25.2995 54 25.3545C55.1114 25.4095 56.0551 25.8587 56.8313 26.7112C57.6075 27.5546 57.9956 28.563 57.9956 29.7273C57.9956 28.9572 58.172 28.2513 58.5248 27.5913C58.8864 26.9312 59.3716 26.3995 59.9802 26.0053C60.5976 25.602 61.2679 25.3911 62 25.3545C60.8798 25.2903 59.9361 24.8503 59.1599 24.0069C58.3837 23.1635 57.9956 22.1642 57.9956 21C57.9956 22.1642 57.6075 23.1635 56.8313 24.0069ZM81 25.3545C82.1114 25.2995 83.0551 24.8503 83.8313 24.0069C84.6075 23.1635 84.9956 22.1642 84.9956 21C84.9956 22.1642 85.3837 23.1635 86.1599 24.0069C86.9361 24.8503 87.8798 25.2903 89 25.3545C88.2679 25.3911 87.5976 25.602 86.9802 26.0053C86.3716 26.3995 85.8864 26.9312 85.5248 27.5913C85.172 28.2513 84.9956 28.9572 84.9956 29.7273C84.9956 28.563 84.6075 27.5546 83.8313 26.7112C83.0551 25.8587 82.1114 25.4095 81 25.3545ZM136 36.3545C137.111 36.2995 138.055 35.8503 138.831 35.0069C139.607 34.1635 139.996 33.1642 139.996 32C139.996 33.1642 140.384 34.1635 141.16 35.0069C141.936 35.8503 142.88 36.2903 144 36.3545C143.268 36.3911 142.598 36.602 141.98 37.0053C141.372 37.3995 140.886 37.9312 140.525 38.5913C140.172 39.2513 139.996 39.9572 139.996 40.7273C139.996 39.563 139.607 38.5546 138.831 37.7112C138.055 36.8587 137.111 36.4095 136 36.3545ZM101.831 49.0069C101.055 49.8503 100.111 50.2995 99 50.3545C100.111 50.4095 101.055 50.8587 101.831 51.7112C102.607 52.5546 102.996 53.563 102.996 54.7273C102.996 53.9572 103.172 53.2513 103.525 52.5913C103.886 51.9312 104.372 51.3995 104.98 51.0053C105.598 50.602 106.268 50.3911 107 50.3545C105.88 50.2903 104.936 49.8503 104.16 49.0069C103.384 48.1635 102.996 47.1642 102.996 46C102.996 47.1642 102.607 48.1635 101.831 49.0069Z" fill="currentColor"></path>
-                            </svg>
-                        </div>
-                        <div class="theme-switch__circle-container">
-                            <div class="theme-switch__sun-moon-container">
-                                <div class="theme-switch__moon">
-                                    <div class="theme-switch__spot"></div>
-                                    <div class="theme-switch__spot"></div>
-                                    <div class="theme-switch__spot"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </label>
-            </div>
-        </li>
+            <li class="nav-label"><span>Explore</span></li>
+            <li>
+                <button type="button" class="dropdown-toggle" aria-expanded="false">
+                    <i class="fa-solid fa-diagram-project"></i><p>Projects</p>
+                    <i class="fa-solid fa-angle-down ai-chevron-down-small"></i>
+                </button>
+                <div class="sub-menu">
+                    <ul>
+                        <li><a href="https://flazofficial.pages.dev/en/projects/ordering-homepage.html" target="_blank" rel="noopener"><button type="button">Online Ordering Page</button></a></li>
+                        <li><a href="https://flazofficialwebsite-legacy.pages.dev/" target="_blank" rel="noopener"><button type="button">Flaz Official ver1.0</button></a></li>
+                        <li><a href="https://flazofficialwebsite-alpha.pages.dev/" target="_blank" rel="noopener"><button type="button">Flaz Official Alpha</button></a></li>
+                    </ul>
+                </div>
+            </li>
+            <li>
+                <button type="button" class="dropdown-toggle" aria-expanded="false">
+                    <i class="fa-solid fa-gamepad"></i><p>Games</p>
+                    <i class="fa-solid fa-angle-down ai-chevron-down-small"></i>
+                </button>
+                <div class="sub-menu">
+                    <ul>
+                        <li><a href="https://flazofficial.pages.dev/en/games/tictactoe/index.html" target="_blank" rel="noopener"><button type="button">Tic Tac Toe</button></a></li>
+                        <li><a href="https://flazofficial.pages.dev/en/games/rockPaperScissors/" target="_blank" rel="noopener"><button type="button">Rock Paper Scissors</button></a></li>
+                        <li><a href="https://flazofficial.pages.dev/en/games/towerBlocks/" target="_blank" rel="noopener"><button type="button">Tower Blocks</button></a></li>
+                    </ul>
+                </div>
+            </li>
 
-        <li>
-            <div class="socialCard">
-                <a class="socialContainer containerOne" href="https://discord.gg/A725pd8b5j" target="_blank"><i class="fa-brands fa-discord"></i></a>
-                <a class="socialContainer containerTwo" href="https://github.com/winsleytan" target="_blank"><i class="fa-brands fa-github"></i></a>
-                <a class="socialContainer containerThree" href="https://www.youtube.com/@flaz_1108" target="_blank"><i class="fa-brands fa-youtube"></i></a>
-            </div>
-        </li>
-    </ul>
+            <li class="nav-label"><span>Help</span></li>
+            <li><a href="/about/"><button id="about" type="button"><i class="fa-solid fa-info"></i><p>About</p></button></a></li>
+            <li><a href="/feedback/"><button id="feedback" type="button"><i class="fa-solid fa-bug"></i><p>Feedback</p></button></a></li>
+            <li id="adminNavItem" style="display:none">
+                <a href="/admin"><button type="button" style="color:#fbbf24"><i class="fa-solid fa-shield-halved"></i><p>Admin Panel</p></button></a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- ── Footer: theme + community (always visible, even in the rail) ── -->
+    <div class="sb-foot">
+        <label class="theme-row theme-toggle-item" for="themeToggleInput">
+            <span class="theme-icons" aria-hidden="true">
+                <i class="fa-solid fa-sun theme-icon theme-icon--sun"></i>
+                <i class="fa-solid fa-moon theme-icon theme-icon--moon"></i>
+            </span>
+            <span class="theme-row-label">Dark mode</span>
+            <span class="theme-switch">
+                <input type="checkbox" class="theme-switch__checkbox" id="themeToggleInput" aria-label="Toggle dark mode">
+                <span class="theme-switch__track"><span class="theme-switch__knob"></span></span>
+            </span>
+        </label>
+
+        <div class="sb-social">
+            <a class="sb-link sb-link--discord" href="https://discord.gg/A725pd8b5j" target="_blank" rel="noopener" aria-label="Discord"><i class="fa-brands fa-discord"></i><span>Discord</span></a>
+            <a class="sb-link sb-link--github" href="https://github.com/winsleytan" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i><span>GitHub</span></a>
+            <a class="sb-link sb-link--youtube" href="https://www.youtube.com/@flaz_1108" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i><span>YouTube</span></a>
+        </div>
+    </div>
 </div>
 
 <script>
 // Only this block needs to be inline — it uses the server-rendered EJS value.
-// All interaction logic (mobile drawer, dropdowns, collapse) lives in sidebar.js.
+// All interaction logic (mobile drawer, hover-to-open rail, pin, glider, dropdowns) lives in sidebar.js.
 window.__sidebarUserId = '<%= isLoggedIn ? user : "" %>';
 </script>
 

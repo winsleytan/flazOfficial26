@@ -1,33 +1,59 @@
-// Apply theme immediately to prevent flash of wrong theme.
-// Default = light (#0a19b4). Dark mode adds body.dark-mode + html.dark-mode.
+// Apply saved theme + pinned state immediately to prevent a flash.
+// Default = light (#0a19b4). Dark mode adds html.dark-mode + body.dark-mode.
 (function () {
-    if (localStorage.getItem('sidebarTheme') === 'dark') {
-        document.documentElement.classList.add('dark-mode');
-        document.body.classList.add('dark-mode');
-    }
+    try {
+        if (localStorage.getItem('sidebarTheme') === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+            if (document.body) document.body.classList.add('dark-mode');
+        }
+        // This script sits after the sidebar markup, so the element already exists.
+        var sb = document.querySelector('.sidebar');
+        if (sb && window.innerWidth > 768 && localStorage.getItem('sidebarPinned') === 'true') {
+            sb.classList.add('pinned');
+        }
+    } catch (e) {}
 })();
 
-// sidebar.js — all sidebar behaviour: mobile drawer + desktop collapse.
-// Loaded at the bottom of sidebar.ejs so the DOM is already present.
-// The EJS-dependent user ID is passed via window.__sidebarUserId (set inline).
+// sidebar.js — sidebar behaviour:
+//   • desktop: slim rail by default, opens on hover, optional pin ("[" key)
+//   • desktop: a highlight glides between items; labels slide in with a stagger
+//   • mobile: top-sheet drawer
+// The EJS-dependent user ID is passed via window.__sidebarUserId (set inline in sidebar.ejs).
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    var sidebar        = document.querySelector('.sidebar');
-    var backdrop       = document.getElementById('sidebarBackdrop');
-    var hamburger      = document.getElementById('mobileHamburger');
-    var toggleBtn      = document.getElementById('toggleSidebar');
-    var STORAGE_KEY    = 'sidebarCollapsed';
+    var sidebar    = document.querySelector('.sidebar');
+    var backdrop   = document.getElementById('sidebarBackdrop');
+    var hamburger  = document.getElementById('mobileHamburger');
+    var pinBtn     = document.getElementById('toggleSidebar');
+    var topbar     = document.querySelector('.mobile-topbar');
+    var glider     = sidebar ? sidebar.querySelector('.sb-glider') : null;
+    var PIN_KEY    = 'sidebarPinned';
 
     if (!sidebar) return; // partial not included on this page
 
-    // ── Helpers ───────────────────────────────────────────────────────────
+    var HOVER_IN  = 90;    // ms the cursor must rest before the rail opens (ignores fly-bys)
+    var HOVER_OUT = 220;   // ms grace before it closes again
+
     function isMobile() { return window.innerWidth <= 768; }
+    function isPinned() { return sidebar.classList.contains('pinned'); }
+
+    function closeSubmenus() {
+        document.querySelectorAll('.sub-menu').forEach(function (m) { m.classList.remove('active'); });
+        document.querySelectorAll('.ai-chevron-down-small').forEach(function (a) { a.classList.remove('rotate'); });
+        document.querySelectorAll('.dropdown-toggle').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+    }
+
+    // ── Label stagger: each item gets an index (CSS turns it into a delay) ──
+    sidebar.querySelectorAll('.sb-nav > ul > li, .theme-row, .sb-link').forEach(function (el, i) {
+        el.style.setProperty('--i', i + 1);
+    });
 
     // ── Mobile drawer ─────────────────────────────────────────────────────
     function openDrawer() {
         sidebar.classList.add('mobile-open');
         if (backdrop) backdrop.classList.add('active');
+        if (topbar) topbar.classList.remove('is-hidden');
         document.body.style.overflow = 'hidden';
     }
 
@@ -43,83 +69,169 @@ document.addEventListener('DOMContentLoaded', function () {
             sidebar.classList.contains('mobile-open') ? closeDrawer() : openDrawer();
         });
     }
+    if (backdrop) backdrop.addEventListener('click', closeDrawer);
 
-    if (backdrop) {
-        backdrop.addEventListener('click', closeDrawer);
-    }
-
-    // Mobile drawer close button (X inside drawer header)
     var drawerCloseBtn = document.getElementById('mobileDrawerClose');
     if (drawerCloseBtn) {
-        drawerCloseBtn.addEventListener('click', function () {
-            if (isMobile()) closeDrawer();
-        });
+        drawerCloseBtn.addEventListener('click', function () { if (isMobile()) closeDrawer(); });
     }
 
-    // Tapping any nav link closes the drawer on mobile
     sidebar.querySelectorAll('a').forEach(function (link) {
-        link.addEventListener('click', function () {
-            if (isMobile()) closeDrawer();
-        });
+        link.addEventListener('click', function () { if (isMobile()) closeDrawer(); });
     });
 
-    // ── Desktop collapsed state ───────────────────────────────────────────
-    if (!isMobile()) {
-        var saved = localStorage.getItem(STORAGE_KEY);
-        if (saved === 'true')  sidebar.classList.add('collapsed');
-        if (saved === 'false') sidebar.classList.remove('collapsed');
-    }
-
-    // Remove no-transition after first paint so saved state is instant
+    // Remove no-transition after first paint so the saved state appears instantly
     requestAnimationFrame(function () {
         sidebar.classList.remove('no-transition');
+        // Page reloaded with the cursor already over the rail → open it
+        if (!isMobile() && sidebar.matches(':hover')) sidebar.classList.add('expanded');
     });
 
-    if (toggleBtn) {
-        toggleBtn.addEventListener('click', function () {
-            if (isMobile()) return; // desktop-only
+    // ── Desktop: open on hover, close on leave ────────────────────────────
+    var openTimer, closeTimer;
 
-            sidebar.classList.toggle('collapsed');
-            localStorage.setItem(STORAGE_KEY, sidebar.classList.contains('collapsed'));
+    function hoverOpen() {
+        clearTimeout(closeTimer);
+        openTimer = setTimeout(function () { sidebar.classList.add('expanded'); }, HOVER_IN);
+    }
 
-            if (sidebar.classList.contains('collapsed')) {
-                document.querySelectorAll('.sub-menu').forEach(function (m) { m.classList.remove('active'); });
-                document.querySelectorAll('.ai-chevron-down-small').forEach(function (a) { a.classList.remove('rotate'); });
+    function hoverClose() {
+        clearTimeout(openTimer);
+        closeTimer = setTimeout(function () {
+            sidebar.classList.remove('expanded');
+            if (!isPinned()) closeSubmenus();
+        }, HOVER_OUT);
+    }
+
+    sidebar.addEventListener('pointerenter', function (e) {
+        if (isMobile() || e.pointerType === 'touch') return;
+        hoverOpen();
+    });
+    sidebar.addEventListener('pointerleave', function (e) {
+        if (isMobile() || e.pointerType === 'touch') return;
+        hoverClose();
+        hideGlider();
+    });
+
+    // Touch screens wider than 768px have no hover: tap the rail to open, tap outside to close
+    document.addEventListener('pointerdown', function (e) {
+        if (isMobile()) return;
+        if (sidebar.contains(e.target)) {
+            if (e.pointerType === 'touch') {
+                clearTimeout(closeTimer);
+                sidebar.classList.add('expanded');
             }
+        } else if (sidebar.classList.contains('expanded')) {
+            clearTimeout(openTimer);
+            sidebar.classList.remove('expanded');
+            if (!isPinned()) closeSubmenus();
+        }
+    });
+
+    // ── Gliding hover highlight ───────────────────────────────────────────
+    var gliderOn = false;
+
+    function moveGlider(el) {
+        if (!glider || isMobile()) return;
+        var sr = sidebar.getBoundingClientRect();
+        var r  = el.getBoundingClientRect();
+        var y  = r.top - sr.top + sidebar.scrollTop;
+
+        if (!gliderOn) {
+            // first hover after being hidden: appear in place instead of sliding from the old spot
+            glider.style.transition = 'none';
+            glider.style.height = r.height + 'px';
+            glider.style.transform = 'translateY(' + y + 'px)';
+            void glider.offsetWidth;
+            glider.style.transition = '';
+        } else {
+            glider.style.height = r.height + 'px';
+            glider.style.transform = 'translateY(' + y + 'px)';
+        }
+        glider.classList.add('on');
+        gliderOn = true;
+    }
+
+    function hideGlider() {
+        if (!glider) return;
+        glider.classList.remove('on');
+        gliderOn = false;
+    }
+
+    sidebar.querySelectorAll(
+        '.sb-nav > ul > li > button, .sb-nav > ul > li > a > button, .theme-row, .sb-link'
+    ).forEach(function (el) {
+        el.addEventListener('pointerenter', function (e) {
+            if (e.pointerType === 'touch') return;
+            moveGlider(el);
+        });
+        el.addEventListener('focusin', function () { moveGlider(el); });
+        el.addEventListener('focusout', hideGlider);
+    });
+
+    // Header, profile card and sub-menu items have their own hover styles
+    sidebar.querySelectorAll('.sb-head, .topSidebar, .sub-menu').forEach(function (el) {
+        el.addEventListener('pointerenter', hideGlider);
+    });
+
+    // ── Pin button (desktop) ──────────────────────────────────────────────
+    function setPinned(on) {
+        sidebar.classList.toggle('pinned', on);
+        try { localStorage.setItem(PIN_KEY, on ? 'true' : 'false'); } catch (e) {}
+        if (pinBtn) {
+            pinBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            pinBtn.title = on ? 'Unpin sidebar  ( [ )' : 'Pin sidebar open  ( [ )';
+        }
+        if (!on && !sidebar.classList.contains('expanded')) closeSubmenus();
+    }
+
+    if (pinBtn) {
+        setPinned(isPinned()); // sync aria/title with the state applied at the top
+        pinBtn.addEventListener('click', function () {
+            if (isMobile()) return;
+            setPinned(!isPinned());
         });
     }
 
-    // ── Dropdown sub-menus ────────────────────────────────────────────────
+    // "[" toggles the pin from anywhere (ignored while typing)
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== '[' || e.ctrlKey || e.metaKey || e.altKey || isMobile()) return;
+        var t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        setPinned(!isPinned());
+    });
+
+    // ── Dropdown sub-menus (one open at a time) ───────────────────────────
     document.querySelectorAll('.dropdown-toggle').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var sub   = btn.nextElementSibling;
             var arrow = btn.querySelector('.ai-chevron-down-small');
-            if (sub)   sub.classList.toggle('active');
-            if (arrow) arrow.classList.toggle('rotate');
+            var open  = !!sub && !sub.classList.contains('active');
+
+            closeSubmenus();
+            if (sub)   sub.classList.toggle('active', open);
+            if (arrow) arrow.classList.toggle('rotate', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
     });
 
     // ── Active page highlight ─────────────────────────────────────────────
-    // Normalise a path: strip trailing slash, but keep bare "/" as-is.
     function normalisePath(p) {
         return p === '/' ? '/' : p.replace(/\/+$/, '');
     }
     var currentPath = normalisePath(window.location.pathname);
 
-    sidebar.querySelectorAll('a').forEach(function (link) {
+    sidebar.querySelectorAll('.sb-nav a').forEach(function (link) {
         var href = link.getAttribute('href');
-        if (!href || href.startsWith('http')) return; // skip external links
+        if (!href || href.startsWith('http')) return;
 
         var normHref = normalisePath(href.replace(/^\.\//, '/'));
-
-        // Exact match OR current is a sub-path of href.
-        // Never match '/' against everything — only the root page itself.
         var isActive = currentPath === normHref ||
             (normHref !== '/' && currentPath.startsWith(normHref + '/'));
 
         if (isActive) {
-            var btn = link.querySelector('button');
-            if (btn) btn.classList.add('active-page');
+            var b = link.querySelector('button');
+            if (b) b.classList.add('active-page');
         }
     });
 
@@ -127,99 +239,117 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('resize', function () {
         if (!isMobile()) {
             closeDrawer();
-            var s = localStorage.getItem(STORAGE_KEY);
-            if (s === 'true')  sidebar.classList.add('collapsed');
-            if (s === 'false') sidebar.classList.remove('collapsed');
+            if (topbar) topbar.classList.remove('is-hidden');
+            var wantPinned = false;
+            try { wantPinned = localStorage.getItem(PIN_KEY) === 'true'; } catch (e) {}
+            sidebar.classList.toggle('pinned', wantPinned);
         } else {
-            sidebar.classList.remove('collapsed');
+            sidebar.classList.remove('pinned', 'expanded');
+            hideGlider();
         }
     });
 
-    // ── Cursor-tracking glow on nav buttons ───────────────────────────────
-    sidebar.querySelectorAll('ul li button').forEach(function (btn) {
-        btn.addEventListener('mousemove', function (e) {
-            var r = btn.getBoundingClientRect();
-            btn.style.setProperty('--x', (e.clientX - r.left) + 'px');
-            btn.style.setProperty('--y', (e.clientY - r.top)  + 'px');
-        });
-    });
+    // ── Mobile: hide the top bar while scrolling down, show on scroll up ──
+    var MOBILE_HIDE = 80;
+    var DELTA_MIN   = 6;
+    var lastY       = window.pageYOffset || 0;
+    var ticking     = false;
 
-    // ── Dark / Light theme toggle ─────────────────────────────────────
+    function handleScroll() {
+        ticking = false;
+        if (!isMobile() || !topbar) return;
+
+        var y  = Math.max(0, window.pageYOffset || 0);
+        var dy = y - lastY;
+
+        if (sidebar.classList.contains('mobile-open') || y < MOBILE_HIDE) {
+            topbar.classList.remove('is-hidden');
+        } else if (dy > DELTA_MIN) {
+            topbar.classList.add('is-hidden');
+        } else if (dy < -DELTA_MIN) {
+            topbar.classList.remove('is-hidden');
+        }
+
+        if (Math.abs(dy) >= DELTA_MIN || y < MOBILE_HIDE) lastY = y;
+    }
+
+    window.addEventListener('scroll', function () {
+        if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(handleScroll);
+        }
+    }, { passive: true });
+
+    // ── Dark / Light theme toggle ─────────────────────────────────────────
     var themeInput = document.getElementById('themeToggleInput');
     if (themeInput) {
-        // Light = default = UNCHECKED (sun shown, original blue bg).
-        // Dark  = CHECKED  (moon shown, rgb(0,10,34) bg).
-        var savedTheme = localStorage.getItem('sidebarTheme') || 'light';
-        if (savedTheme === 'dark') {
-            themeInput.checked = true;
-            document.documentElement.classList.add('dark-mode');
-            document.body.classList.add('dark-mode');
-        } else {
-            themeInput.checked = false;
-            document.documentElement.classList.remove('dark-mode');
-            document.body.classList.remove('dark-mode');
-        }
+        var savedTheme = 'light';
+        try { savedTheme = localStorage.getItem('sidebarTheme') || 'light'; } catch (e) {}
+        themeInput.checked = savedTheme === 'dark';
+        document.documentElement.classList.toggle('dark-mode', savedTheme === 'dark');
+        document.body.classList.toggle('dark-mode', savedTheme === 'dark');
 
         themeInput.addEventListener('change', function () {
-            if (themeInput.checked) {
-                // Moon / dark mode — rgb(0,10,34)
-                document.documentElement.classList.add('dark-mode');
-                document.body.classList.add('dark-mode');
-                localStorage.setItem('sidebarTheme', 'dark');
-            } else {
-                // Sun / light mode — original #0a19b4 blue
-                document.documentElement.classList.remove('dark-mode');
-                document.body.classList.remove('dark-mode');
-                localStorage.setItem('sidebarTheme', 'light');
-            }
+            var dark = themeInput.checked;
+            document.documentElement.classList.toggle('dark-mode', dark);
+            document.body.classList.toggle('dark-mode', dark);
+            try { localStorage.setItem('sidebarTheme', dark ? 'dark' : 'light'); } catch (e) {}
         });
     }
 
     // ── Profile API fetch ─────────────────────────────────────────────────
-    // userId was written by the inline EJS snippet in sidebar.ejs
     var userId = window.__sidebarUserId || '';
     if (!userId) return;
 
-    fetch('/api/profile/' + userId)
+    function avatarImg(src) {
+        var img = document.createElement('img');
+        img.src = src;
+        img.alt = '';
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%';
+        return img;
+    }
+
+    fetch('/api/profile/' + encodeURIComponent(userId))
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
             if (!data || !data.user) return;
             var u = data.user;
 
-            // Avatar — sidebar
             if (u.avatar) {
                 var wrap = document.getElementById('sidebarAvatarWrap');
                 if (wrap) {
                     wrap.style.background = 'none';
-                    wrap.innerHTML = '<img src="' + u.avatar + '" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';
+                    wrap.textContent = '';
+                    wrap.appendChild(avatarImg(u.avatar));
                 }
-                // Avatar — mobile topbar
+
                 var mobileAv = document.getElementById('mobileTopbarAvatar');
                 if (mobileAv) {
-                    mobileAv.innerHTML = '<img src="' + u.avatar + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+                    mobileAv.textContent = '';
+                    mobileAv.appendChild(avatarImg(u.avatar));
                 }
-                // Avatar — mobile drawer header
+
                 var drawerAv = document.getElementById('mobileDrawerAvatar');
                 if (drawerAv) {
-                    var statusDot = drawerAv.querySelector('.status-user');
-                    drawerAv.innerHTML = '<img src="' + u.avatar + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
-                    if (statusDot) drawerAv.appendChild(statusDot);
+                    // keep the status dot, replace everything else
+                    Array.prototype.slice.call(drawerAv.children).forEach(function (c) {
+                        if (!c.classList.contains('status-user')) drawerAv.removeChild(c);
+                    });
+                    drawerAv.insertBefore(avatarImg(u.avatar), drawerAv.firstChild);
                 }
             }
 
-            // Display name
             var nameEl = document.getElementById('sidebarDisplayName');
             if (nameEl && u.displayName) nameEl.textContent = u.displayName;
             var drawerNameEl = document.getElementById('mobileDrawerName');
             if (drawerNameEl && u.displayName) drawerNameEl.textContent = u.displayName;
 
-            // @Handle
+            var handle = '@' + (u.username || userId);
             var handleEl = document.getElementById('sidebarHandle');
-            if (handleEl) handleEl.textContent = '@' + (u.username || userId);
+            if (handleEl) handleEl.textContent = handle;
             var drawerHandleEl = document.getElementById('mobileDrawerHandle');
-            if (drawerHandleEl) drawerHandleEl.textContent = '@' + (u.username || userId);
+            if (drawerHandleEl) drawerHandleEl.textContent = handle;
 
-            // Admin / Mod nav item
             if (u.role === 'admin' || u.role === 'moderator') {
                 var adminEl = document.getElementById('adminNavItem');
                 if (adminEl) adminEl.style.display = '';

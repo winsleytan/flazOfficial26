@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Connected Accounts | FlazOfficial26</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/pages/study.css">
+    <link rel="stylesheet" href="/css/pages/cookie-consent.css">
+    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon">
+    <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<%- include('partials/sidebar', { isLoggedIn }) %>
+<div class="content study-content">
+<%- include('partials/study-nav', { active: 'connections', pageTitle: 'Connected Accounts', pageSub: 'Link your accounts once — no repeated MMU logins.' }) %>
+
+<div id="connBanner"></div>
+<div class="st-banner info"><i class="fa-solid fa-shield-halved"></i><div><b>We never ask for your MMU password.</b> You sign in on Microsoft's or Google's own page (MFA included) <i>once</i>. They hand us a renewable permission, so you aren't asked again — until MMU or you revoke it, when this page will show <b>Reconnect</b>. Tokens are stored encrypted, and you can disconnect or delete everything below.</div></div>
+<div class="st-grid conn-grid" id="connGrid"></div>
+
+<section class="st-card" style="margin-top:16px">
+    <h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--st-bad)"></i> Delete my study data</h3>
+    <p class="st-small st-dim" style="margin:0 0 12px">Removes your tasks, timer history, timetable, CGPA records, detected events and every connection (tokens are erased and Google access is revoked).</p>
+    <div class="st-row"><input class="st-input" id="delConfirm" placeholder="Type DELETE to confirm" style="max-width:240px"><button class="st-btn danger" id="btnDeleteAll">Delete everything</button></div>
+</section>
+
+</div>
+<%- include('partials/cookie-consent') %>
+<%- include('partials/footer') %>
+<script src="/js/global.js"></script>
+<script src="/js/pages/study-common.js"></script>
+<script src="/js/pages/study-connections.js"></script>
+</body>
+</html>

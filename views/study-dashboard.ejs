@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Study Hub | FlazOfficial26</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/pages/study.css">
+    <link rel="stylesheet" href="/css/pages/cookie-consent.css">
+    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon">
+    <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<%- include('partials/sidebar', { isLoggedIn }) %>
+<div class="content study-content">
+<%- include('partials/study-nav', { active: 'dashboard', pageTitle: 'Study Hub', pageSub: 'Your day at a glance.' }) %>
+
+<div class="st-grid dash-grid" id="dash">
+    <section class="st-card wide"><h3><i class="fa-solid fa-chalkboard-user"></i> Today's classes</h3><div id="dClasses"><div class="st-empty">Loading…</div></div></section>
+    <section class="st-card"><h3><i class="fa-solid fa-hourglass-half"></i> Focus today</h3><div class="big-num" id="dFocus">—</div><div class="st-small st-dim" id="dFocusSub" style="margin:6px 0 14px"></div><a class="st-btn primary" href="/study/pomodoro"><i class="fa-solid fa-play"></i> Start a session</a></section>
+    <section class="st-card half"><h3><i class="fa-solid fa-list-check"></i> Tasks <span class="st-chip" id="dTaskCount"></span></h3><div id="dTasks"></div></section>
+    <section class="st-card half"><h3><i class="fa-solid fa-calendar-check"></i> Coming up <span class="st-chip warn" id="dPending" style="display:none"></span></h3><div id="dUpcoming"></div></section>
+    <section class="st-card"><h3><i class="fa-solid fa-chart-line"></i> CGPA</h3><div class="big-num" id="dCgpa">—</div><div class="st-small st-dim" id="dCgpaSub" style="margin:6px 0 14px"></div><a class="st-btn" href="/study/cgpa">Open calculator</a></section>
+    <section class="st-card wide" id="dSetup"></section>
+</div>
+
+</div>
+<%- include('partials/cookie-consent') %>
+<%- include('partials/footer') %>
+<script src="/js/global.js"></script>
+<script src="/js/pages/study-common.js"></script>
+<script src="/js/pages/study-dashboard.js"></script>
+</body>
+</html>

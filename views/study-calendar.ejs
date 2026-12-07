@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Calendar Sync | FlazOfficial26</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/pages/study.css">
+    <link rel="stylesheet" href="/css/pages/cookie-consent.css">
+    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon">
+    <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<%- include('partials/sidebar', { isLoggedIn }) %>
+<div class="content study-content">
+<%- include('partials/study-nav', { active: 'calendar', pageTitle: 'Calendar Sync', pageSub: 'Lecturer announcements become Google Calendar events — after you approve them.' }) %>
+
+<div id="calBanner"></div>
+<div class="st-grid src-grid" id="srcGrid"></div>
+
+<div class="st-grid" style="grid-template-columns:1fr 340px;align-items:start" id="calMain">
+  <section class="st-card">
+    <div class="st-row" style="margin-bottom:14px">
+        <div class="st-tabs" id="calTabs"><button data-t="pending" class="active">To review <span id="pendCount"></span></button><button data-t="history">History</button></div>
+        <span class="st-spacer"></span>
+        <button class="st-btn sm good" id="btnApproveAll" style="display:none"><i class="fa-solid fa-check-double"></i> Add all</button>
+        <button class="st-btn sm" id="btnScan"><i class="fa-solid fa-magnifying-glass"></i> Scan now</button>
+    </div>
+    <div id="evtList"></div>
+  </section>
+
+  <div class="st-grid">
+    <section class="st-card">
+        <h3><i class="fa-solid fa-paste"></i> Paste an announcement</h3>
+        <p class="st-small st-dim" style="margin:-6px 0 12px">WhatsApp can't be read automatically — copy the lecturer's message and paste it here. Works for any text.</p>
+        <div class="st-field"><select class="st-select" id="pasteSource" aria-label="Source"><option value="whatsapp">WhatsApp</option><option value="outlook">Outlook email</option><option value="ebwise">eBwise announcement</option><option value="other">Other</option></select></div>
+        <div class="st-field"><textarea class="st-textarea" id="pasteText" maxlength="4000" placeholder="e.g. Dear students, the TCP1101 tutorial this Thursday is replaced by a class on Friday 2pm at CQAR2001…"></textarea></div>
+        <button class="st-btn primary" id="btnParse" style="width:100%"><i class="fa-solid fa-wand-magic-sparkles"></i> Detect events</button>
+    </section>
+    <section class="st-card">
+        <h3><i class="fa-solid fa-gear"></i> Automation</h3>
+        <label class="st-switch" style="margin-bottom:12px"><input type="checkbox" id="optAuto"><span class="track"></span> Scan Outlook &amp; eBwise every 15 min</label>
+        <label class="st-switch" style="margin-bottom:6px"><input type="checkbox" id="optApprove"><span class="track"></span> Add confident events automatically</label>
+        <p class="st-small st-faint" style="margin:0 0 4px 48px">Only if confidence ≥ <b id="confVal">85%</b>. Cancellations always wait for you.</p>
+        <input type="range" id="optConf" min="50" max="100" step="5" style="width:100%;margin:6px 0 12px">
+        <p class="st-small st-faint" style="margin:0">Last scan — Outlook: <span id="lastOut">never</span> · eBwise: <span id="lastEb">never</span></p>
+    </section>
+  </div>
+</div>
+
+</div>
+<%- include('partials/cookie-consent') %>
+<%- include('partials/footer') %>
+<script src="/js/global.js"></script>
+<script src="/js/pages/study-common.js"></script>
+<script src="/js/pages/study-calendar.js"></script>
+</body>
+</html>

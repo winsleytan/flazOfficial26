@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>CGPA Calculator | FlazOfficial26</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/pages/study.css">
+    <link rel="stylesheet" href="/css/pages/cookie-consent.css">
+    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon">
+    <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<%- include('partials/sidebar', { isLoggedIn }) %>
+<div class="content study-content">
+<%- include('partials/study-nav', { active: 'cgpa', pageTitle: 'CGPA Calculator', pageSub: 'Type your results in or import them — it saves automatically.' }) %>
+
+<div class="st-card cgpa-hero">
+    <div class="cgpa-num"><b id="cgpaVal">—</b><span id="cgpaSub">Add your first semester</span><div style="margin-top:12px"><span class="st-chip blue" id="credChip">0 credit hours</span></div></div>
+    <div style="height:150px"><canvas id="trendChart" aria-label="GPA trend by semester" role="img"></canvas></div>
+</div>
+
+<div class="st-row" style="margin-bottom:14px">
+    <button class="st-btn primary" id="btnAddSem"><i class="fa-solid fa-plus"></i> Add semester</button>
+    <label class="st-btn" for="fileIn"><i class="fa-solid fa-file-import"></i> Import CSV / Excel</label>
+    <input type="file" id="fileIn" accept=".csv,.xlsx,.xls,.txt" style="display:none">
+    <button class="st-btn" id="btnTemplate"><i class="fa-solid fa-download"></i> Template</button>
+    <button class="st-btn" id="btnExport"><i class="fa-solid fa-file-csv"></i> Export</button>
+    <span class="st-spacer"></span><span class="save-state" id="saveState"></span>
+</div>
+
+<div class="st-grid" style="grid-template-columns:1fr 320px;align-items:start" id="cgMain">
+  <div id="semList"></div>
+  <div class="st-grid">
+    <section class="st-card">
+        <h3><i class="fa-solid fa-bullseye"></i> Target planner</h3>
+        <div class="st-field"><label class="st-label" for="tgtCgpa">Target CGPA</label><input class="st-input" id="tgtCgpa" type="number" step="0.01" min="0" max="4" placeholder="e.g. 3.50"></div>
+        <div class="st-field"><label class="st-label" for="tgtCredits">Credit hours next semester</label><input class="st-input" id="tgtCredits" type="number" min="1" max="30" value="15"></div>
+        <div class="st-banner info" id="tgtResult" style="margin:0"><i class="fa-solid fa-circle-info"></i><div>Enter a target to see the GPA you'd need.</div></div>
+    </section>
+    <section class="st-card">
+        <h3><i class="fa-solid fa-sliders"></i> Grade scale</h3>
+        <div class="st-banner warn" style="font-size:.78rem"><i class="fa-solid fa-triangle-exclamation"></i><div>Defaults are a common MMU-style scale. <b>Check them against your faculty handbook</b> and edit if different.</div></div>
+        <div class="scale-grid" id="scaleGrid"></div>
+        <button class="st-btn sm" id="btnResetScale" style="margin-top:12px">Reset to default</button>
+    </section>
+  </div>
+</div>
+
+</div>
+<%- include('partials/cookie-consent') %>
+<%- include('partials/footer') %>
+<script src="/js/global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/js/study-parsers.js"></script>
+<script src="/js/pages/study-common.js"></script>
+<script src="/js/pages/study-cgpa.js"></script>
+</body>
+</html>

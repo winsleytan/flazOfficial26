@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Pomodoro & Tasks | FlazOfficial26</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/pages/study.css">
+    <link rel="stylesheet" href="/css/pages/cookie-consent.css">
+    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon">
+    <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<%- include('partials/sidebar', { isLoggedIn }) %>
+<div class="content study-content">
+<%- include('partials/study-nav', { active: 'pomodoro', pageTitle: 'Pomodoro & Tasks', pageSub: 'Focus in sessions, tied to the tasks you actually need to finish.' }) %>
+
+<div class="pomo-layout">
+  <div class="st-grid">
+    <section class="st-card pomo-card" id="pomoCard" data-mode="focus">
+        <div class="st-tabs" id="modeTabs" role="tablist" aria-label="Timer mode">
+            <button data-mode="focus" class="active" role="tab">Focus</button>
+            <button data-mode="short" role="tab">Short break</button>
+            <button data-mode="long" role="tab">Long break</button>
+        </div>
+        <div class="pomo-ring">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="45"/><circle class="fg" id="ringFg" cx="50" cy="50" r="45" stroke-dasharray="282.74" stroke-dashoffset="0"/></svg>
+            <div class="pomo-time" role="timer" aria-live="off"><b id="timeText">25:00</b><span id="taskLabel">No task selected</span></div>
+        </div>
+        <div class="cycle-dots" id="cycleDots" aria-label="Pomodoros completed in this set"></div>
+        <div class="pomo-controls">
+            <button class="st-btn icon" id="btnReset" title="Reset" aria-label="Reset" disabled><i class="fa-solid fa-rotate-left"></i></button>
+            <button class="st-btn go" id="btnGo"><i class="fa-solid fa-play"></i> <span>Start</span></button>
+            <button class="st-btn icon" id="btnSkip" title="Skip to next" aria-label="Skip"><i class="fa-solid fa-forward-step"></i></button>
+        </div>
+        <div class="st-small st-faint">Space to start / pause · syncs across your devices</div>
+        <div class="pomo-stats">
+            <div><b id="stToday">0m</b><span>Focused today</span></div>
+            <div><b id="stSessions">0</b><span>Sessions</span></div>
+            <div><b id="stStreak">0</b><span>Day streak</span></div>
+        </div>
+        <div class="week-bars" id="weekBars" title="Last 7 days"></div>
+    </section>
+
+    <section class="st-card">
+        <h3><i class="fa-solid fa-sliders"></i> Timer settings</h3>
+        <div class="settings-grid">
+            <div><label class="st-label" for="setFocus">Focus (min)</label><input class="st-input" id="setFocus" type="number" min="1" max="180"></div>
+            <div><label class="st-label" for="setShort">Short break</label><input class="st-input" id="setShort" type="number" min="1" max="60"></div>
+            <div><label class="st-label" for="setLong">Long break</label><input class="st-input" id="setLong" type="number" min="1" max="120"></div>
+            <div><label class="st-label" for="setEvery">Long break every</label><input class="st-input" id="setEvery" type="number" min="2" max="10"></div>
+        </div>
+        <label class="st-switch" style="margin:14px 0"><input type="checkbox" id="setAuto"><span class="track"></span> Auto-start the next phase</label>
+        <button class="st-btn" id="btnSaveSettings"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+    </section>
+  </div>
+
+  <section class="st-card">
+    <h3><i class="fa-solid fa-list-check"></i> Tasks</h3>
+    <div class="sync-row" id="syncRow"></div>
+    <div class="task-add">
+        <input class="st-input" id="newTitle" placeholder="What are you working on?" maxlength="200" aria-label="New task title">
+        <button class="st-btn primary" id="btnAdd"><i class="fa-solid fa-plus"></i> Add</button>
+    </div>
+    <div class="task-add-more">
+        <input class="st-input" id="newDue" type="date" aria-label="Due date">
+        <select class="st-select" id="newPrio" aria-label="Priority"><option value="med">Medium priority</option><option value="high">High priority</option><option value="low">Low priority</option></select>
+        <input class="st-input" id="newEst" type="number" min="0" max="20" placeholder="🍅 est." aria-label="Estimated pomodoros">
+    </div>
+    <div class="st-row" style="margin-bottom:8px">
+        <div class="st-tabs" id="filterTabs"><button data-f="open" class="active">Open</button><button data-f="done">Done</button><button data-f="all">All</button></div>
+        <span class="st-spacer"></span><span class="st-small st-faint" id="taskCount"></span>
+    </div>
+    <div id="taskList"></div>
+  </section>
+</div>
+
+</div>
+<%- include('partials/cookie-consent') %>
+<%- include('partials/footer') %>
+<script src="/js/global.js"></script>
+<script src="/js/pages/study-common.js"></script>
+<script src="/js/pages/study-pomodoro.js"></script>
+</body>
+</html>

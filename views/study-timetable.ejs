@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Timetable | FlazOfficial26</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/pages/study.css">
+    <link rel="stylesheet" href="/css/pages/cookie-consent.css">
+    <link rel="icon" href="/assets/flazLogo.svg" type="image/x-icon">
+    <script src="https://kit.fontawesome.com/6009becf6b.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<%- include('partials/sidebar', { isLoggedIn }) %>
+<div class="content study-content">
+<%- include('partials/study-nav', { active: 'timetable', pageTitle: 'Timetable', pageSub: 'Import once from CLiC, see your week, and sync it to your calendar.' }) %>
+
+<div class="st-grid" style="grid-template-columns:1fr 320px;align-items:start" id="ttMain">
+  <div class="st-grid">
+    <section class="st-card" id="importCard">
+        <h3><i class="fa-solid fa-file-import"></i> Import your CLiC timetable</h3>
+        <div class="st-tabs" id="impTabs" style="margin-bottom:14px"><button data-t="file" class="active">Upload file</button><button data-t="paste">Paste from CLiC</button><button data-t="manual">Add manually</button></div>
+
+        <div id="impFile">
+            <label class="import-drop" id="dropZone" for="ttFile"><i class="fa-solid fa-cloud-arrow-up"></i><b>Drop a file or click to choose</b><div class="st-small" style="margin-top:4px">.ics calendar export or .csv</div></label>
+            <input type="file" id="ttFile" accept=".ics,.csv,.txt" style="display:none">
+            <div class="st-small st-dim" style="margin-top:10px">No file? <a href="#" id="lnkTemplate" style="color:var(--st-blue-soft)">Download the CSV template</a>.</div>
+        </div>
+        <div id="impPaste" style="display:none">
+            <ol class="steps st-small st-dim" style="margin:0 0 12px;padding:0">
+                <li>Open your timetable in CLiC and press <b>Ctrl+A</b>, then <b>Ctrl+C</b> (select all, copy).</li>
+                <li>Paste it below — tables are read automatically.</li>
+                <li>Check the preview and fix anything before saving.</li>
+            </ol>
+            <textarea class="st-textarea" id="pasteBox" placeholder="Paste your timetable here…" style="min-height:130px"></textarea>
+            <button class="st-btn primary" id="btnDetect" style="margin-top:10px"><i class="fa-solid fa-wand-magic-sparkles"></i> Read timetable</button>
+        </div>
+        <div id="impManual" style="display:none"><button class="st-btn" id="btnManual"><i class="fa-solid fa-plus"></i> Add a class row</button></div>
+
+        <div id="previewWrap" style="display:none">
+            <div class="st-banner info" id="parseNote" style="margin-top:16px"></div>
+            <div style="overflow-x:auto"><table class="preview-table"><thead><tr><th>Day</th><th>Start</th><th>End</th><th>Code</th><th>Name</th><th>Type</th><th>Venue</th><th>Lecturer</th><th></th></tr></thead><tbody id="previewBody"></tbody></table></div>
+            <div class="st-row"><button class="st-btn primary" id="btnSave"><i class="fa-solid fa-floppy-disk"></i> Save timetable</button><button class="st-btn" id="btnAddRow"><i class="fa-solid fa-plus"></i> Row</button><button class="st-btn" id="btnCancel">Cancel</button></div>
+        </div>
+    </section>
+
+    <section class="st-card" id="gridCard">
+        <div class="st-row" style="margin-bottom:12px"><h3 style="margin:0"><i class="fa-solid fa-table-cells"></i> This week</h3><span class="st-spacer"></span><button class="st-btn sm" id="btnEdit"><i class="fa-solid fa-pen"></i> Edit classes</button></div>
+        <div class="tt-wrap"><div id="ttGrid"></div></div>
+    </section>
+  </div>
+
+  <div class="st-grid">
+    <section class="st-card">
+        <h3><i class="fa-solid fa-calendar-days"></i> Semester</h3>
+        <div class="st-field"><label class="st-label" for="semName">Name</label><input class="st-input" id="semName" placeholder="Trimester 2610" maxlength="60"></div>
+        <div class="st-field"><label class="st-label" for="semStart">First day of classes</label><input class="st-input" id="semStart" type="date"></div>
+        <div class="st-field"><label class="st-label" for="semEnd">Last day of classes</label><input class="st-input" id="semEnd" type="date"></div>
+        <button class="st-btn" id="btnSaveSem" style="width:100%">Save dates</button>
+    </section>
+    <section class="st-card">
+        <h3><i class="fa-solid fa-share-from-square"></i> Take it with you</h3>
+        <button class="st-btn primary" id="btnPush" style="width:100%;margin-bottom:8px"><i class="fa-brands fa-google"></i> Add to Google Calendar</button>
+        <button class="st-btn" id="btnIcs" style="width:100%"><i class="fa-solid fa-download"></i> Download .ics</button>
+        <p class="st-small st-faint" style="margin:12px 0 0;line-height:1.5">Creates one weekly repeating event per class between your semester dates. Running it twice won't duplicate anything. Public holidays aren't skipped — delete those occurrences in Google Calendar.</p>
+    </section>
+  </div>
+</div>
+
+</div>
+<%- include('partials/cookie-consent') %>
+<%- include('partials/footer') %>
+<script src="/js/global.js"></script>
+<script src="/js/study-parsers.js"></script>
+<script src="/js/pages/study-common.js"></script>
+<script src="/js/pages/study-timetable.js"></script>
+</body>
+</html>
